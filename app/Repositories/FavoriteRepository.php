@@ -2,20 +2,16 @@
 
 namespace App\Repositories;
 
-use App\Repositories\Interfaces\FavoriteRepositoryInterface;
 use App\Favorite;
-use App\Exceptions\RepositoryException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Image;
+use App\Repositories\Interfaces\FavoriteRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
 class FavoriteRepository implements FavoriteRepositoryInterface
 {
     public function deleteAllForImage(int $imageId): void
     {
-        try {
-            Favorite::where('image_id', $imageId)->delete();
-        } catch (\Exception $e) {
-            throw RepositoryException::deleteError($imageId, $e);
-        }
+        Favorite::where('image_id', $imageId)->delete();
     }
 
     public function getFavoritesCountForImage(int $imageId): int
@@ -23,37 +19,20 @@ class FavoriteRepository implements FavoriteRepositoryInterface
         return Favorite::where('image_id', $imageId)->count();
     }
 
-    public function removeFavorite(int $userId, int $imageId): void
+    public function removeFavorite(int $userId, int $imageId): bool
     {
-        try {
-            $favorite = Favorite::where('user_id', $userId)
-                ->where('image_id', $imageId)
-                ->firstOrFail();
-                
-            $favorite->delete();
-        } catch (ModelNotFoundException $e) {
-            throw RepositoryException::notFound($userId, $imageId, $e);
-        } catch (\Exception $e) {
-            throw RepositoryException::deleteError("user: $userId, image: $imageId", $e);
-        }
+        return Favorite::where('user_id', $userId)->where('image_id', $imageId)->delete() > 0;
     }
 
-    public function addFavorite(int $userId, int $imageId): void
+    public function addFavorite(int $userId, int $imageId): bool
     {
-        try {
-            Favorite::create([
-                'user_id' => $userId,
-                'image_id' => $imageId
-            ]);
-        } catch (\Exception $e) {
-            throw RepositoryException::createError("user: $userId, image: $imageId", $e);
-        }
-    }
+        return DB::transaction(function () use ($userId, $imageId): bool {
+            Image::whereHas('album', fn ($album) => $album->where(
+                fn ($visible) => $visible->where('user_id', $userId)
+                    ->orWhereHas('user.profile', fn ($profile) => $profile->where('public', true))
+            ))->lockForUpdate()->findOrFail($imageId);
 
-    public function userHasFavorite(int $userId, int $imageId): bool
-    {
-        return Favorite::where('user_id', $userId)
-            ->where('image_id', $imageId)
-            ->exists();
+            return Favorite::firstOrCreate(['user_id' => $userId, 'image_id' => $imageId])->wasRecentlyCreated;
+        }, 3);
     }
 }

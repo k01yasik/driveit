@@ -3,19 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Services\RipService;
-use Illuminate\Http\Request;
 use App\Http\Requests\RipRequest;
-use App\Services\SeoService;
 
 class RipController extends Controller
 {
-    protected SeoService $seoService;
-    protected RipService $ripService;
-
-    public function __construct(SeoService $seoService, RipService $ripService)
+    public function __construct(private readonly RipService $ripService)
     {
-        $this->seoService = $seoService;
-        $this->ripService = $ripService;
     }
 
     public function store(RipRequest $request)
@@ -31,9 +24,9 @@ class RipController extends Controller
             ];
     }
 
-    public function destroy(Request $request)
+    public function destroy(RipRequest $request)
     {
-        $id = $request->query('id');
+        $id = $request->validated('id');
 
         $this->ripService->delete($id);
 

@@ -4,17 +4,11 @@ namespace App\Services;
 
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
-use App\Repositories\Interfaces\RipRepositoryInterface;
 
 class UserService
 {
-    private UserRepositoryInterface $userRepository;
-    private RipRepositoryInterface $ripRepository;
-
-    public function __construct(UserRepositoryInterface $userRepository, RipRepositoryInterface $ripRepository)
+    public function __construct(private readonly UserRepositoryInterface $userRepository)
     {
-        $this->userRepository = $userRepository;
-        $this->ripRepository = $ripRepository;
     }
 
     public function getCurrentUserWithProfile(int $id): array
@@ -29,15 +23,7 @@ class UserService
 
     public function getAllUnbannedUsers(): array
     {
-        $ripIds = [];
-
-        $rips = $this->ripRepository->getAll();
-
-        foreach ($rips as $rip) {
-            $ripIds[] = $rip['user_id'];
-        }
-
-        return $this->userRepository->getAllUnbannedUsers($ripIds);
+        return $this->userRepository->getAllUnbannedUsers();
     }
 
     public function getVerifiedUsers(): array
@@ -52,15 +38,7 @@ class UserService
 
     public function getBannedUsers(): array
     {
-        $ripIds = [];
-
-        $rips = $this->ripRepository->getAll();
-
-        foreach ($rips as $rip) {
-            $ripIds[] = $rip['user_id'];
-        }
-
-        return $this->userRepository->getBannedUsers($ripIds);
+        return $this->userRepository->getBannedUsers();
     }
 
     public function getUserByUsername(string $username): array

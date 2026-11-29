@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class RipRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ class RipRequest extends FormRequest
     public function rules()
     {
         return [
-            'id' => 'required|string'
+            'id' => ['required', 'integer', 'exists:users,id', Rule::notIn([$this->user()->id])],
         ];
     }
 }

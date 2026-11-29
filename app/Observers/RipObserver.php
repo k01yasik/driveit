@@ -2,71 +2,20 @@
 
 namespace App\Observers;
 
-use App\Rip;
+use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Cache;
 
-class RipObserver
+class RipObserver implements ShouldHandleEventsAfterCommit
 {
-    /**
-     * Handle the rip "created" event.
-     *
-     * @param  \App\Rip  $rip
-     * @return void
-     */
-    public function created(Rip $rip)
+    public function created(): void
     {
-        Cache::forget('all-users');
-        Cache::forget('unbanned-users');
-        Cache::forget('verified-users');
-        Cache::forget('unverified-users');
-        Cache::forget('banned-users');
+        foreach (['all-users', 'unbanned-users', 'verified-users', 'unverified-users', 'banned-users'] as $key) {
+            Cache::forget($key);
+        }
     }
 
-    /**
-     * Handle the rip "updated" event.
-     *
-     * @param  \App\Rip  $rip
-     * @return void
-     */
-    public function updated(Rip $rip)
+    public function deleted(): void
     {
-
-    }
-
-    /**
-     * Handle the rip "deleted" event.
-     *
-     * @param  \App\Rip  $rip
-     * @return void
-     */
-    public function deleted(Rip $rip)
-    {
-        Cache::forget('all-users');
-        Cache::forget('unbanned-users');
-        Cache::forget('verified-users');
-        Cache::forget('unverified-users');
-        Cache::forget('banned-users');
-    }
-
-    /**
-     * Handle the rip "restored" event.
-     *
-     * @param  \App\Rip  $rip
-     * @return void
-     */
-    public function restored(Rip $rip)
-    {
-        //
-    }
-
-    /**
-     * Handle the rip "force deleted" event.
-     *
-     * @param  \App\Rip  $rip
-     * @return void
-     */
-    public function forceDeleted(Rip $rip)
-    {
-        //
+        $this->created();
     }
 }

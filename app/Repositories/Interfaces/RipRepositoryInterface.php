@@ -8,5 +8,4 @@ interface RipRepositoryInterface
 
     public function delete(int $userId): void;
 
-    public function getAll(): array;
 }
