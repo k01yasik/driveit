@@ -52,6 +52,57 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: vendor/bin/phpunit
 
+  infrastructure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: driveit-test
+          MYSQL_DATABASE: driveit_test
+          MYSQL_ROOT_HOST: "%"
+        ports: ['33306:3306']
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=5s --health-timeout=5s --health-retries=12
+      redis:
+        image: redis:7-alpine
+        ports: ['36379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=12
+
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '33306'
+      DB_DATABASE: driveit_test
+      DB_USERNAME: root
+      DB_PASSWORD: driveit-test
+      CACHE_DRIVER: redis
+      REDIS_PORT: '36379'
+      QUEUE_CONNECTION: redis
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: curl, dom, gd, mbstring, pdo_mysql, xml
+          tools: composer:v2
+          coverage: none
+
+      - name: Generate an application key
+        run: php -r 'echo "APP_KEY=base64:", base64_encode(random_bytes(32)), PHP_EOL;' >> "$GITHUB_ENV"
+
+      - name: Install locked dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Test MySQL migrations, Redis cache and queued broadcasts
+        run: vendor/bin/phpunit tests/Integration
+
   assets:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

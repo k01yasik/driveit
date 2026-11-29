@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
@@ -106,14 +107,50 @@ class Post extends Model
         return $date->diffForHumans(null,  false, false, 1);
     }
 
-    public function isPublished()
+    public function scopePublicationEnabled(Builder $query): Builder
     {
-        return (bool) $this->is_published && $this->archived_at === null;
+        return $query->where('posts.is_published', true)->whereNull('posts.archived_at');
     }
 
-    public function shouldBeSearchable()
+    public static function nextScheduledPublication(): ?Carbon
+    {
+        $date = static::query()->publicationEnabled()
+            ->where('posts.date_published', '>', now())->toBase()->min('posts.date_published');
+
+        return $date === null ? null : Carbon::parse($date);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->publicationEnabled()->where(function (Builder $dates): void {
+            $dates->whereNull('posts.date_published')->orWhere('posts.date_published', '<=', now());
+        });
+    }
+
+    public function scopeWithCardStats(Builder $query): Builder
+    {
+        return $query->withCount([
+            'rating as rating_count' => fn (Builder $votes) => $votes->where('rating', 1),
+            'comments as comments_count' => fn (Builder $comments) => $comments->verified(),
+        ]);
+    }
+
+    public function isPublished(): bool
+    {
+        $date = $this->getAttributes()['date_published'] ?? null;
+
+        return (bool) $this->is_published && $this->archived_at === null
+            && ($date === null || Carbon::parse($date)->lte(now()));
+    }
+
+    public function shouldBeSearchable(): bool
     {
         return $this->isPublished();
+    }
+
+    protected function makeAllSearchableUsing(Builder $query): Builder
+    {
+        return $query->published();
     }
 
     public function toSearchableArray()

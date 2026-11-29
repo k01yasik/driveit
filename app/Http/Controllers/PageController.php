@@ -70,7 +70,7 @@ class PageController extends Controller
         $week = $period === 'week';
         $title = $week ? __('Top posts of the week') : __('Top posts of the month');
         $posts = $ratingService->topPosts($week ? 7 : 30, config('pagination.postsPerPage'));
-        $posts->through(fn ($post) => $this->postService->calculatePostStats($post->toArray()));
+        $this->postService->withPaginatedPostStats($posts);
 
         return view('posts.list', [
             'seo' => ['title' => $title, 'description' => $title],

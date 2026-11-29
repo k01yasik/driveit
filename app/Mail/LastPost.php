@@ -22,7 +22,7 @@ class LastPost extends Mailable
      */
     public function __construct()
     {
-        $this->post = Post::orderByDesc('date_published')->first();
+        $this->post = Post::published()->orderByDesc('date_published')->first();
     }
 
     /**

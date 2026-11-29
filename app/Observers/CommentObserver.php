@@ -22,7 +22,6 @@ class CommentObserver implements ShouldHandleEventsAfterCommit
 
     public function saved(Comment $comment)
     {
-        Cache::forget('latest-posts');
         Cache::forget('comments_verified');
         Cache::forget('comments_not_verified');
         Cache::forget('comment_'.$comment->id);

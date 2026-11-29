@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Repositories\Interfaces\PostDashboardRepositoryInterface;
 use Illuminate\Support\Facades\DB;
+use App\Post;
 
 class PostDashboardRepository implements PostDashboardRepositoryInterface
 {
@@ -15,14 +16,12 @@ class PostDashboardRepository implements PostDashboardRepositoryInterface
             default => ['YEAR(date_published)', 'MONTH(date_published)'],
         };
 
-        return DB::table('posts')
+        return Post::query()->published()
             ->selectRaw("$year AS year, $month AS month, COUNT(*) AS count")
-            ->where('is_published', true)
-            ->whereNull('archived_at')
-            ->where('date_published', '<=', now())
+            ->whereNotNull('posts.date_published')
             ->groupByRaw("$year, $month")
             ->orderBy('year')->orderBy('month')
-            ->get()
+            ->toBase()->get()
             ->map(fn ($row): array => ['year' => (int) $row->year, 'month' => (int) $row->month, 'count' => (int) $row->count])
             ->all();
     }

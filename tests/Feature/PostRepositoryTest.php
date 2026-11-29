@@ -9,6 +9,8 @@ use App\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -145,6 +147,65 @@ class PostRepositoryTest extends TestCase
             ->assertJsonPath('pagination.last', 2)
             ->assertJsonPath('pagination.current', 2)
             ->assertJsonPath('posts.0.slug', 'first');
+    }
+
+    public function test_scheduled_visibility_expires_cached_listings_and_preserves_legacy_posts(): void
+    {
+        $this->freezeSecond();
+        config(['scout.driver' => 'database']);
+        $author = User::factory()->create();
+        $legacy = \App\Post::factory()->for($author)->create(['name' => 'Visibility fixture', 'views' => 5]);
+        $scheduled = \App\Post::factory()->for($author)->create([
+            'name' => 'Visibility fixture', 'date_published' => now()->addMinute(),
+        ]);
+        $archived = \App\Post::factory()->for($author)->create([
+            'name' => 'Visibility fixture', 'archived_at' => now(),
+        ]);
+        $repository = app(PostRepositoryInterface::class);
+
+        $this->assertTrue($legacy->shouldBeSearchable());
+        $this->assertFalse($scheduled->shouldBeSearchable());
+        $this->assertFalse($archived->shouldBeSearchable());
+        $this->get(route('posts.show', $scheduled->slug))->assertNotFound();
+        $this->get(route('amp.show', $archived->slug))->assertNotFound();
+        $this->assertSame([$legacy->id], array_column($repository->search('Visibility fixture'), 'id'));
+        $this->assertSame([$legacy->slug], array_column($repository->getPostsForSitemap(), 'slug'));
+        $this->assertSame(5, $repository->getTopPosts(10)[0]['views']);
+
+        $version = Cache::get('post-listings-version');
+        $repository->incrementViews($legacy->id);
+        $this->assertSame($version, Cache::get('post-listings-version'));
+        $this->assertSame(6, $repository->getTopPosts(10)[0]['views']);
+
+        $this->travel(1)->minute();
+        $this->assertTrue($scheduled->shouldBeSearchable());
+        $this->assertContains($scheduled->id, array_column($repository->search('Visibility fixture'), 'id'));
+        $this->assertSame([$scheduled->id, $legacy->id], array_column($repository->getTopPosts(10), 'id'));
+        $this->assertSame([$scheduled->slug, $legacy->slug], array_column($repository->getPostsForSitemap(), 'slug'));
+    }
+
+    public function test_scheduler_adds_due_posts_to_the_tntsearch_index(): void
+    {
+        $this->freezeSecond();
+        $disk = Storage::fake('scheduled-search');
+        config([
+            'scout.driver' => 'tntsearch',
+            'scout.tntsearch.storage' => $disk->path(''),
+        ]);
+        $author = User::factory()->create();
+        \App\Post::factory()->for($author)->create([
+            'name' => 'Baseline post', 'date_published' => now(),
+        ]);
+        $scheduled = \App\Post::factory()->for($author)->create([
+            'name' => 'Scheduled gearbox', 'date_published' => now()->addMinute(),
+        ]);
+        $repository = app(PostRepositoryInterface::class);
+
+        $this->artisan('posts:sync-scheduled-search')->assertSuccessful();
+        $this->assertSame([], $repository->search('gearbox'));
+        $this->travel(1)->minute();
+        $this->artisan('posts:sync-scheduled-search')->assertSuccessful();
+        $this->assertSame([$scheduled->id], array_column($repository->search('gearbox'), 'id'));
     }
 
     private function postEntity(?int $id, string $title): Post

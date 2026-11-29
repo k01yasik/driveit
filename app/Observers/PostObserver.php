@@ -11,9 +11,7 @@ class PostObserver implements ShouldHandleEventsAfterCommit
 {
     public function saved(): void
     {
-        Cache::forget('latest-posts');
         Cache::forget('posts_count_cart');
-        Cache::forget('posts-for-sitemap');
         CachedPostDashboardRepository::clearCache();
         CachedPostRepository::invalidateListings();
     }

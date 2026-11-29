@@ -6,6 +6,8 @@ use App\Services\SortService\PostOrder;
 use App\Entities\Post as PostEntity;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Rating;
+use Illuminate\Support\Facades\Auth;
 
 class PostService
 {
@@ -45,7 +47,7 @@ class PostService
     {
         $posts = $this->postRepository->getPaginatedPostsByCategoryId($categoryId, $id, config('pagination.postsPerPage'));
 
-        return $posts->through(fn ($post) => $this->addPostStats($post->toArray()));
+        return $this->withPaginatedPostStats($posts);
     }
 
     public function store(PostEntity $postEntity, int $userId, array $postCategoriesId): void
@@ -199,19 +201,29 @@ class PostService
 
     public function calculatePostStats(array $posts): array
     {
-        if (array_key_exists('rating', $posts)) {
-            return $this->addPostStats($posts);
+        $single = array_key_exists('rating_count', $posts) || array_key_exists('rating', $posts);
+        $cards = $single ? [$posts] : array_values($posts);
+        $viewer = Auth::id();
+        $ids = array_column($cards, 'id');
+        $voted = $viewer !== null && $ids !== []
+            ? Rating::where('user_id', $viewer)->where('rating', 1)->whereIn('post_id', $ids)
+                ->pluck('post_id')->flip()->all()
+            : [];
+
+        foreach ($cards as &$card) {
+            $card['rating_count'] ??= $this->countPostRating($card['rating'] ?? []);
+            $card['comments_count'] ??= $this->countPostComments($card['comments'] ?? []);
+            $card['viewer_voted'] = isset($voted[$card['id'] ?? 0]);
         }
 
-        return array_map($this->addPostStats(...), array_values($posts));
+        return $single ? $cards[0] : $cards;
     }
 
-    private function addPostStats(array $post): array
+    public function withPaginatedPostStats(LengthAwarePaginator $posts): LengthAwarePaginator
     {
-        $post['rating_count'] = $this->countPostRating($post['rating']);
-        $post['comments_count'] = $this->countPostComments($post['comments']);
+        $items = $posts->getCollection()->map(fn ($post) => $post->toArray())->all();
 
-        return $post;
+        return $posts->setCollection(collect($this->calculatePostStats($items)));
     }
 
     public function getPagesCount(): int
@@ -225,7 +237,7 @@ class PostService
     {
         $posts = $this->postRepository->paginateRankedPosts($order, $page, config('pagination.postsPerPage'));
 
-        return $posts->through(fn ($post) => $this->addPostStats($post->toArray()));
+        return $this->withPaginatedPostStats($posts);
     }
 
     public function calculateAndPaginate(array $posts, int $page): LengthAwarePaginator

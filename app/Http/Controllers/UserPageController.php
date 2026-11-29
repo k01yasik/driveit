@@ -35,13 +35,9 @@ class UserPageController extends Controller
 
         $posts = $section === 'journal'
             ? $profileUser->posts()
-                ->where('is_published', true)
-                ->whereNull('archived_at')
+                ->published()
                 ->with(['user.profile', 'categories', 'rating' => fn ($votes) => $votes->where('user_id', $request->user()->id)])
-                ->withCount([
-                    'rating as rating_count' => fn ($votes) => $votes->where('rating', 1),
-                    'comments as comments_count' => fn ($comments) => $comments->verified(),
-                ])
+                ->withCardStats()
                 ->orderByDesc('date_published')
                 ->orderByDesc('posts.id')
                 ->paginate(config('pagination.postsPerPage'))

@@ -1,9 +1,9 @@
 @php
     $viewer = Auth::id();
-    $canVote = $viewer !== null && !empty($post['is_published']) && empty($post['archived_at']);
-    $voted = $viewer !== null && collect($post['rating'] ?? [])->contains(
+    $canVote = $viewer !== null && !empty($post['is_published']) && empty($post['archived_at']) && ($post['publication_due'] ?? true);
+    $voted = $post['viewer_voted'] ?? ($viewer !== null && collect($post['rating'] ?? [])->contains(
         fn ($vote) => (int) $vote['user_id'] === (int) $viewer && (int) $vote['rating'] === 1
-    );
+    ));
     $tag = $canVote ? 'button' : 'div';
 @endphp
 <{{ $tag }} class="rating-block post-vote {{ $canVote ? 'rating-auth' : 'rating-guest' }}"

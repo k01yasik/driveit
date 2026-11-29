@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('QUEUE_DRIVER', 'sync'),
+    'default' => env('QUEUE_CONNECTION', env('QUEUE_DRIVER', 'sync')),
 
     /*
     |--------------------------------------------------------------------------
@@ -64,6 +64,7 @@ return [
             'queue' => 'default',
             'retry_after' => 90,
             'block_for' => 5,
+            'after_commit' => true,
         ],
 
     ],

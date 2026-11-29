@@ -18,7 +18,6 @@ class ProfileObserver implements ShouldHandleEventsAfterCommit
             'verified-users',
             'unverified-users',
             'banned-users',
-            'latest-posts',
         ] as $key) {
             Cache::forget($key);
         }

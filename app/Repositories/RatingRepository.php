@@ -33,11 +33,11 @@ class RatingRepository implements RatingRepositoryInterface
             ->selectRaw('post_id, COUNT(*) AS period_rating_count')
             ->groupBy('post_id');
 
-        return Post::query()->where('posts.is_published', true)->whereNull('posts.archived_at')
+        return Post::query()->published()
             ->joinSub($votes, 'period_votes', 'period_votes.post_id', '=', 'posts.id')
-            ->with(['user.profile', 'categories', 'rating', 'comments'])
+            ->with(['user.profile', 'categories'])
             ->orderByDesc('period_votes.period_rating_count')->orderByDesc('posts.date_published')->orderByDesc('posts.id')
-            ->paginate($perPage, ['posts.*', 'period_votes.period_rating_count']);
+            ->select('posts.*', 'period_votes.period_rating_count')->withCardStats()->paginate($perPage);
     }
 
     public function countActiveVotes(int $postId): int

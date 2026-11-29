@@ -6,9 +6,12 @@ use App\Observers\PostObserver;
 use App\Repositories\CachedPostRepository;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class CachedPostRepositoryTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_listing_cache_varies_by_limit_and_is_invalidated_on_post_save(): void
     {
         $inner = $this->createMock(PostRepositoryInterface::class);
