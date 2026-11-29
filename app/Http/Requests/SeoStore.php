@@ -24,9 +24,9 @@ class SeoStore extends FormRequest
     public function rules()
     {
         return [
-            'route' => 'required|string|unique:seo,route_name',
-            'title' => 'required|string',
-            'description' => 'required|string'
+            'route' => 'required|string|max:191|unique:seo,route_name',
+            'title' => 'required|string|max:191',
+            'description' => 'required|string|max:191'
         ];
     }
 }

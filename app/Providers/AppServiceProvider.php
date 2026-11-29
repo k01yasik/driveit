@@ -13,10 +13,12 @@ use App\Observers\ProfileObserver;
 use App\Observers\RatingObserver;
 use App\Observers\RipObserver;
 use App\Observers\UserObserver;
+use App\Observers\SeoObserver;
 use App\Post;
 use App\Profile;
 use App\Rating;
 use App\Rip;
+use App\Seo;
 use App\User;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         Rip::observe(RipObserver::class);
         User::observe(UserObserver::class);
         Profile::observe(ProfileObserver::class);
+        Seo::observe(SeoObserver::class);
     }
 
     /**

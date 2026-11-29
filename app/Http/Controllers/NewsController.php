@@ -2,108 +2,66 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\NewsService;
-use App\News;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Str;
 use App\Http\Requests\NewsRequest;
+use App\News;
+use App\Services\NewsService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\Response;
 
 class NewsController extends Controller
 {
-    public function __construct(
-        private NewsService $newsService
-    ) {
+    public function __construct(private readonly NewsService $newsService)
+    {
     }
 
     public function index(): View
     {
-        $news = $this->newsService->getLastNews();
-        return view('news.index', compact('news'));
+        return view('news.index', [
+            'news' => $this->newsService->getPaginatedNews(),
+            'seo' => ['title' => __('News'), 'description' => __('News')],
+        ]);
     }
 
     public function adminIndex(): View
     {
-        return view('news.admin-index', ['news' => News::query()->latest('id')->paginate(15)]);
+        return view('news.admin-index', ['news' => $this->newsService->getAdminNews()]);
     }
 
-    public function list(): View
+    public function edit(News $news): View
     {
-        $news = $this->newsService->getPaginatedNews();
-        return view('news.list', compact('news'));
+        return view('news.create', compact('news'));
     }
 
     public function store(NewsRequest $request): JsonResponse|RedirectResponse
     {
-        try {
-            $data = $request->validated();
-            $data += ['image_path' => '', 'is_published' => false];
-            $data['image_path'] ??= '';
-            $data['slug'] = Str::limit(Str::slug($data['title']), 145, '').'-'.Str::uuid();
-            $data['name'] = $data['title'];
-            $data['caption'] = $data['description'];
-            $data['user_id'] = $request->user()->id;
-            $data['views'] = 0;
+        $news = $this->newsService->create($request->validated(), $request->user()->id);
 
-            if ($data['is_published']) {
-                $data['date_published'] ??= now();
-            }
-
-            $news = $this->newsService->create($data);
-
-            if (! $request->expectsJson()) {
-                return redirect()->route('admin.news.index');
-            }
-
-            return response()->json($news, Response::HTTP_CREATED);
-        } catch (\Exception $e) {
-            if (! $request->expectsJson()) {
-                report($e);
-                return back()->withInput()->withErrors(['title' => __('Failed to create news')]);
-            }
-
-            return response()->json([
-                'message' => 'Failed to create news'
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        return $request->expectsJson()
+            ? response()->json($news, 201)
+            : redirect()->route('admin.news.index');
     }
 
-    public function update(NewsRequest $request, int $id): JsonResponse
+    public function update(NewsRequest $request, int $id): JsonResponse|RedirectResponse
     {
-        try {
-            $data = $request->validated();
-            $success = $this->newsService->update($id, $data);
-            return response()->json(['success' => $success]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Failed to update news'
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        return $this->respond($request, $this->newsService->update($id, $request->validated()));
     }
 
-    public function delete(int $id): JsonResponse
+    public function delete(Request $request, int $id): JsonResponse|RedirectResponse
     {
-        try {
-            $success = $this->newsService->delete($id);
-            return response()->json(['success' => $success]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Failed to delete news'
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        return $this->respond($request, $this->newsService->delete($id));
     }
 
-    public function publishToggle(int $id): JsonResponse
+    public function publishToggle(Request $request, int $id): JsonResponse|RedirectResponse
     {
-        try {
-            $success = $this->newsService->togglePublish($id);
-            return response()->json(['success' => $success]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Failed to toggle publish status'
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        return $this->respond($request, $this->newsService->togglePublish($id));
+    }
+
+    private function respond(Request $request, bool $success): JsonResponse|RedirectResponse
+    {
+        return $request->expectsJson()
+            ? response()->json(['success' => $success])
+            : redirect()->route('admin.news.index');
     }
 }

@@ -9,6 +9,19 @@
             <h2>{{ $item->title }}</h2>
             <p>{{ $item->description }}</p>
             <small>{{ $item->is_published ? __('Published') : __('Draft') }}</small>
+            <div class="admin-section-actions">
+                <a href="{{ route('news.edit', $item) }}">{{ __('Edit') }}</a>
+                <form method="POST" action="{{ route('news.toggle', $item->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit">{{ $item->is_published ? __('Unpublish') : __('Publish') }}</button>
+                </form>
+                <form method="POST" action="{{ route('news.delete', $item->id) }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit">{{ __('Delete') }}</button>
+                </form>
+            </div>
         </article>
     @empty
         <div class="empty-state"><p>{{ __('No news yet') }}</p></div>

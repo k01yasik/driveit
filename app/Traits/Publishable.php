@@ -19,6 +19,6 @@ trait Publishable
 
     public function isPublished(): bool
     {
-        return $this->is_published && $this->date_published <= now();
+        return $this->is_published && $this->date_published !== null && $this->date_published <= now();
     }
 }

@@ -18,12 +18,11 @@ class AdminController extends Controller
                                 private UserService $userService,
                                 private PostDashboardService $postDashboardService,
                                 private CommentService $commentService,
-                                private GoogleAnalyticsService $googleAnalyticsService,
                                 private PostService $postService,
                                 private PaginatorService $paginatorService)
     {}
 
-    public function index(Request $request)
+    public function index(Request $request, GoogleAnalyticsService $googleAnalyticsService)
     {
         $seo = $this->seoService->getSeoData($request);
 
@@ -35,33 +34,12 @@ class AdminController extends Controller
 
         $commentsAll = $commentsVerified + $commentsNotVerified;
 
-        /*$analyticData = $this->googleAnalyticsService->getAnalyticData();
-
-        $datesQuery = $analyticData[0];
-        $usersQuery = $analyticData[1];
-        $sessionQuery = $analyticData[2];
-        $hitsQuery = $analyticData[3];
-
-        $countryData = $this->googleAnalyticsService->getAnalyticCountryData();
-
-        $countryQueryLabels = $countryData[0];
-        $countryQueryData = $countryData[1];
-
-        $cityData = $this->googleAnalyticsService->getCityByCountry('Russia');
-
-        $cityQueryLabels = $cityData[0];
-        $cityQueryData = $cityData[1];*/
-
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
-
         $activeItem = $this->seoService->getRouteName($request);
-        /*
+        $analytics = $googleAnalyticsService->getDashboardData();
+
         return view('admin.index', compact('seo', 'user', 'posts', 'commentsVerified',
-            'commentsNotVerified', 'commentsAll', 'datesQuery', 'usersQuery', 'sessionQuery', 'hitsQuery',
-            'countryQueryData', 'countryQueryLabels', 'cityQueryLabels', 'cityQueryData', 'activeItem'));
-        */
-        return view('admin.index', compact('seo', 'user', 'posts', 'commentsVerified',
-            'commentsNotVerified', 'commentsAll', 'activeItem'));
+            'commentsNotVerified', 'commentsAll', 'activeItem', 'analytics'));
     }
 
     public function users(Request $request)

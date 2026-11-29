@@ -17,4 +17,7 @@ Existing Redis/Socket.IO installations can continue using their previous
 `BROADCAST_DRIVER` setting with `MIX_REVERB_APP_KEY` unset.
 
 Analytics uses a GA4 property ID in `ANALYTICS_PROPERTY_ID` and a service account
-that has access to that property.
+that has access to that property. Enable the Google Analytics Data API for the
+service account’s Google Cloud project. Place the service account JSON at
+`storage/app/analytics/service-account-credentials.json` or set
+`ANALYTICS_CREDENTIALS_PATH` to its readable path on the server.

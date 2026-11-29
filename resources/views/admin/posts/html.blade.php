@@ -13,7 +13,7 @@
                         @csrf
                         @method('PUT')
                         <label for="body" class="required">{{ __('Post html code')}}</label>
-                        <textarea name="body" id="body" type="text" rows="20" required>{!! $post['body'] !!}</textarea>
+                        <textarea name="body" id="body" type="text" rows="20" required>{{ old('body', $post['body']) }}</textarea>
                         <button type="submit" class="button btn-post-height">{{ __('Update a post') }}</button>
                     </form>
                 </div>

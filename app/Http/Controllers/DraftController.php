@@ -2,58 +2,51 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Services\DraftService;
-use App\Http\Requests\DraftRequest;
-use App\Services\SeoService;
-use Illuminate\Support\Facades\Auth;
 use App\DTO\DraftDTO;
-use App\Draft;
+use App\Http\Requests\DraftRequest;
+use App\Services\DraftService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DraftController extends Controller
 {
-    protected DraftService $draftService;
-    protected SeoService $seoService;
-
-    public function __construct(DraftService $draftService, 
-                                SeoService $seoService)
+    public function __construct(private readonly DraftService $draftService)
     {
-        $this->draftService = $draftService;
-        $this->seoService = $seoService;
     }
 
-    public function index(Request $request, $username)
+    public function index(Request $request): View
     {
-        $drafts = $this->draftService->getUserDrafts(Auth::id());
-
-        $seo = $this->seoService->getSeoData($request);
-
-        return view('draft.index', compact('drafts', 'seo'));
+        return view('draft.index', [
+            'drafts' => $this->draftService->getUserDrafts($request->user()->id),
+            'seo' => ['title' => __('Drafts'), 'description' => __('Drafts')],
+        ]);
     }
 
-    public function store(DraftRequest $draftRequest)
+    public function store(DraftRequest $request, string $username): RedirectResponse
     {
-        $data = $draftRequest->validated();
-
-        $draft = new DraftDTO(
+        $data = $request->validated();
+        $this->draftService->save(new DraftDTO(
             $data['slug'],
-            $data['title'],
-            $data['description'],
-            $data['name'],
-            $data['caption'],
-            $data['body'],
-            $data['image']
-        );
+            $data['title'] ?? null,
+            $data['description'] ?? null,
+            $data['name'] ?? null,
+            $data['caption'] ?? null,
+            $data['body'] ?? null,
+            $data['image'] ?? null
+        ), $request->user()->id);
 
-        $this->draftService->save($draft, Auth::id());
-
-        return redirect()->route('draft.index');
+        return redirect()->route('draft.index', $username);
     }
 
-    public function show(Request $request, $username, Draft $draft)
+    public function show(Request $request, string $username, int $draft): View
     {
-        $seo = $this->seoService->getSeoData($request);
+        $draft = $this->draftService->getDraft($request->user()->id, $draft);
+        $title = $draft['title'] ?: $draft['slug'];
 
-        return view('draft.show', compact('seo', 'draft'));
+        return view('draft.show', [
+            'draft' => $draft,
+            'seo' => ['title' => $title, 'description' => $draft['description'] ?? $title],
+        ]);
     }
 }

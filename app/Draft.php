@@ -43,6 +43,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Draft extends Model
 {
+    protected $fillable = ['slug', 'title', 'description', 'name', 'caption', 'body', 'image_path'];
+
     public function user()
     {
         return $this->belongsTo('App\User');
