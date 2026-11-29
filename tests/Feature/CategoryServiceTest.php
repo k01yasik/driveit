@@ -81,9 +81,21 @@ class CategoryServiceTest extends TestCase
             ->assertViewHas('lastNumberPage', 2)->assertSee(route('category.show', 'auto'));
         $this->get($pageTwo)->assertOk()->assertViewHas('posts', fn ($posts) => $posts->items()[0]['slug'] === 'first');
         $this->getJson(route('category.paginate', ['repair', 1]))->assertOk()->assertJsonPath('posts.0.slug', 'second');
+        $first = Post::where('slug', 'first')->firstOrFail();
+        $first->comments()->forceCreate([
+            'user_id' => $author->id, 'message' => 'Pending moderation',
+            'is_verified' => false, 'level' => 0,
+        ]);
+        $first->rating()->forceCreate(['user_id' => $author->id, 'rating' => 1]);
+
         $this->getJson($pageTwo)->assertOk()
             ->assertJsonPath('posts.0.slug', 'first')
             ->assertJsonPath('posts.0.pivot.category_id', $this->child->id)
+            ->assertJsonPath('posts.0.rating_count', 1)
+            ->assertJsonPath('posts.0.comments_count', 0)
+            ->assertJsonMissingPath('posts.0.user.email')
+            ->assertJsonMissingPath('posts.0.comments')
+            ->assertJsonMissingPath('posts.0.rating')
             ->assertJsonPath('pagination.last', 2)
             ->assertJsonPath('pagination.current', 2);
     }

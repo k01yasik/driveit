@@ -56,18 +56,18 @@ class RatingServiceTest extends TestCase
         $user = $this->user('alice');
         $post = $this->createPost($user);
         $repository = app(PostRepositoryInterface::class);
-        $this->assertSame([], $repository->getAllPublishedPosts()[0]['rating']);
-        $this->assertSame([], $repository->getPostsByMonth()[0]['rating']);
-        $this->assertSame([], $repository->getTopPosts(3)[0]['rating']);
+        $this->assertSame(0, $repository->getAllPublishedPosts()[0]['rating_count']);
+        $this->assertSame(0, $repository->getPostsByMonth()[0]['rating_count']);
+        $this->assertSame(0, $repository->getTopPosts(3)[0]['rating_count']);
 
         $service = app(RatingService::class);
         $this->assertSame(1, $service->toggleRating($post, $user->id));
-        $this->assertEquals(1, $repository->getAllPublishedPosts()[0]['rating'][0]['rating']);
-        $this->assertEquals(1, $repository->getPostsByMonth()[0]['rating'][0]['rating']);
-        $this->assertEquals(1, $repository->getTopPosts(3)[0]['rating'][0]['rating']);
+        $this->assertEquals(1, $repository->getAllPublishedPosts()[0]['rating_count']);
+        $this->assertEquals(1, $repository->getPostsByMonth()[0]['rating_count']);
+        $this->assertEquals(1, $repository->getTopPosts(3)[0]['rating_count']);
 
         $this->assertSame(0, $service->toggleRating($post, $user->id));
-        $this->assertEquals(0, $repository->getTopPosts(3)[0]['rating'][0]['rating']);
+        $this->assertEquals(0, $repository->getTopPosts(3)[0]['rating_count']);
     }
 
     public function test_a_rolled_back_vote_preserves_the_cached_listings(): void
@@ -88,7 +88,7 @@ class RatingServiceTest extends TestCase
         }
 
         $this->assertDatabaseCount('ratings', 0);
-        $this->assertTrue(Cache::has('latest-posts'));
+        $this->assertTrue(Cache::has("post-listings:v2:{$cacheVersion}:all"));
         $this->assertSame($cacheVersion, Cache::get('post-listings-version'));
     }
 

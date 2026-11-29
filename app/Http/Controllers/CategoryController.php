@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\PostCardResource;
 use App\Services\CategoryService;
 use App\Services\PaginatorService;
 use App\Services\PostService;
@@ -25,7 +26,7 @@ class CategoryController extends Controller
         $pages = $this->paginatorService->calculatePages($posts);
 
         if ($request->routeIs('category.paginate') && $request->expectsJson()) {
-            return response()->json(['posts' => $posts->items(), 'pagination' => $pages]);
+            return response()->json(['posts' => PostCardResource::collection($posts->items())->resolve($request), 'pagination' => $pages]);
         }
 
         $title = 'Статьи в категории ' . $category->displayName;

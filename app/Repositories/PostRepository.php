@@ -11,7 +11,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 
 class PostRepository implements PostRepositoryInterface
 {
@@ -63,7 +62,7 @@ class PostRepository implements PostRepositoryInterface
             $post = Post::lockForUpdate()->findOrFail($postId);
             abort_if($published && $post->archived_at !== null, 409, 'Восстановите пост из архива перед публикацией.');
 
-            if ($post->isPublished() !== $published) {
+            if ($published ? !$post->isPublished() : (bool) $post->is_published) {
                 $post->is_published = $published;
                 $post->date_published = $published ? now() : null;
                 $post->save();
@@ -96,7 +95,9 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostByIdWithUserData(int $postId): array
     {
-        return Post::with(['user', 'categories', 'user.profile', 'rating', 'comments'])->findOrFail($postId)->toArray();
+        $post = Post::with(['user.profile', 'categories'])->withCardStats()->findOrFail($postId);
+
+        return $post->toArray() + ['publication_due' => $post->isPublished()];
     }
 
     public function getPostByIdWithCategories(int $postId): array
@@ -120,32 +121,16 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostBySlugWithUserData(string $slug): array
     {
-        $post = Post::with([
-            'user', 
-            'categories', 
-            'user.profile', 
-            'rating', 
-            'comments', 
-            'suggest'
-        ])
-        ->where('slug', $slug)
-        ->where('is_published', 1)
-        ->first(); 
-    
-        if (!$post) {
-            abort(404);
-        }
-
-        return $post->toArray();
+        return Post::with(['user.profile', 'categories', 'suggest'])->withCardStats()
+            ->published()->where('slug', $slug)->firstOrFail()->toArray();
     }
 
     public function getPaginatedPostsByCategoryId(int $categoryId, int $pageId, int $numberPosts): LengthAwarePaginator
     {
         return Category::findOrFail($categoryId)
             ->posts()
-            ->with(['user.profile', 'categories', 'rating', 'comments'])
-            ->where('posts.is_published', true)
-            ->whereNull('posts.archived_at')
+            ->with(['user.profile', 'categories'])->withCardStats()
+            ->published()
             ->orderByDesc('posts.date_published')
             ->orderByDesc('posts.id')
             ->paginate($numberPosts, page: $pageId);
@@ -153,7 +138,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function getAllPublishedPosts(): array
     {
-        return Post::with(['user', 'categories', 'user.profile', 'rating', 'comments'])->where('is_published', 1)->orderByDesc('date_published')->get()->toArray();
+        return Post::with(['user.profile', 'categories'])->withCardStats()->published()->orderByDesc('date_published')->get()->toArray();
     }
 
     public function getPostsByMonth(): array
@@ -169,38 +154,35 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostsForShow(string $slug): array
     {
-        return Post::with(['user', 'categories', 'user.profile', 'rating', 'comments', 'suggest'])->where([['slug', $slug], ['is_published', 1]])->get()->toArray();
+        return Post::with(['user.profile', 'categories', 'suggest'])->withCardStats()->published()->where('slug', $slug)->get()->toArray();
     }
 
     public function getSuggests(array $ids): array
     {
-        return Post::with(['user', 'categories', 'user.profile', 'rating', 'comments'])->where('is_published', true)->find($ids)->toArray();
+        return Post::with(['user.profile', 'categories'])->withCardStats()->published()->find($ids)->toArray();
     }
 
     public function search(string $query): array
     {
-        return Post::search($query)->get()->filter(fn (Post $post): bool => $post->isPublished())->values()->load(['user', 'categories', 'user.profile', 'rating', 'comments'])->toArray();
+        return Post::search($query)
+            ->query(fn (Builder $posts) => $posts->published()->with(['user.profile', 'categories'])->withCardStats())
+            ->get()->toArray();
     }
 
     public function getPostsForSitemap(): array
     {
-        return Post::select(['slug', 'name', 'image_path', 'caption'])->where('is_published', 1)->orderByDesc('date_published')->get()->toArray();
+        return Post::select(['slug', 'name', 'image_path', 'caption'])->published()->orderByDesc('date_published')->get()->toArray();
     }
 
     public function incrementViews(int $postId): void
     {
-        if (DB::table('posts')->where('id', $postId)->increment('views')) {
-            DB::afterCommit(function () {
-                Cache::forget('latest-posts');
-                CachedPostRepository::invalidateListings();
-            });
-        }
+        DB::table('posts')->where('id', $postId)->increment('views');
     }
 
     public function getTopPosts(int $count): array
     {
-        return Post::with(['user', 'categories', 'user.profile', 'rating', 'comments'])
-            ->where('is_published', true)
+        return Post::with(['user.profile', 'categories'])->withCardStats()
+            ->published()
             ->orderByDesc('date_published')
             ->take($count)
             ->get()
@@ -209,8 +191,8 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostsForPage(int $pageId, int $numberPosts): array
     {
-        return Post::with(['user', 'categories', 'user.profile', 'rating', 'comments'])
-            ->where('is_published', true)
+        return Post::with(['user.profile', 'categories'])->withCardStats()
+            ->published()
             ->orderByDesc('date_published')
             ->orderByDesc('posts.id')
             ->skip(($pageId - 1) * $numberPosts)
@@ -226,17 +208,12 @@ class PostRepository implements PostRepositoryInterface
 
     private function rankedPosts(PostOrder $order): Builder
     {
-        $posts = Post::with(['user.profile', 'categories', 'rating', 'comments'])
-            ->where('posts.is_published', true)
-            ->whereNull('posts.archived_at');
+        $posts = Post::with(['user.profile', 'categories'])->withCardStats()
+            ->published();
 
         match ($order) {
-            PostOrder::Rating => $posts
-                ->withCount(['rating as rating_count' => fn (Builder $votes) => $votes->where('rating', 1)])
-                ->orderByDesc('rating_count'),
-            PostOrder::Comments => $posts
-                ->withCount(['comments as comments_count' => fn (Builder $comments) => $comments->verified()])
-                ->orderByDesc('comments_count'),
+            PostOrder::Rating => $posts->orderByDesc('rating_count'),
+            PostOrder::Comments => $posts->orderByDesc('comments_count'),
             PostOrder::Views => $posts->orderByDesc('views'),
         };
 

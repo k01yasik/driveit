@@ -13,6 +13,7 @@ use App\Post;
 use App\Entities\Post as PostEntity;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as Paginator;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,35 @@ final class CachedPostRepository implements PostRepositoryInterface
             $version = Cache::get(self::LISTING_VERSION_KEY, $candidate);
         }
 
-        return "post-listings:{$version}:{$suffix}";
+        return "post-listings:v2:{$version}:{$suffix}";
+    }
+
+    private function rememberListing(string $key, callable $load, bool $withViews = true): array
+    {
+        $rows = Cache::get($key);
+
+        if ($rows === null) {
+            $next = Post::nextScheduledPublication();
+            $expiresAt = now()->addSeconds(self::LISTING_TTL);
+            $rows = $load();
+            if ($withViews) {
+                foreach ($rows as &$row) {
+                    unset($row['views']);
+                }
+                unset($row);
+            }
+            Cache::put($key, $rows, $next !== null && $next->lt($expiresAt) ? $next : $expiresAt);
+        }
+
+        $ids = $withViews ? array_column($rows, 'id') : [];
+        if ($ids !== []) {
+            $views = DB::table('posts')->whereIn('id', $ids)->pluck('views', 'id');
+            foreach ($rows as &$row) {
+                $row['views'] = (int) ($views[$row['id']] ?? 0);
+            }
+        }
+
+        return $rows;
     }
 
     protected PostRepositoryInterface $postRepository;
@@ -94,14 +123,14 @@ final class CachedPostRepository implements PostRepositoryInterface
 
     public function getAllPublishedPosts(): array
     {
-        return Cache::rememberForever('latest-posts', function () {
+        return $this->rememberListing(self::listingCacheKey('all'), function () {
             return $this->postRepository->getAllPublishedPosts();
         });
     }
 
     public function getPostsByMonth(): array
     {
-        return Cache::remember(self::listingCacheKey('monthly-comments:'.now()->format('Y-m')), self::LISTING_TTL, function () {
+        return $this->rememberListing(self::listingCacheKey('monthly-comments:'.now()->format('Y-m')), function () {
             return $this->postRepository->getPostsByMonth();
         });
     }
@@ -123,9 +152,8 @@ final class CachedPostRepository implements PostRepositoryInterface
 
     public function getPostsForSitemap(): array
     {
-        return Cache::rememberForever('posts-for-sitemap', function () {
-            return $this->postRepository->getPostsForSitemap();
-        });
+        return $this->rememberListing(self::listingCacheKey('sitemap'),
+            fn () => $this->postRepository->getPostsForSitemap(), withViews: false);
     }
 
     public function incrementViews(int $postId): void
@@ -135,18 +163,16 @@ final class CachedPostRepository implements PostRepositoryInterface
 
     public function getTopPosts(int $count): array
     {
-        return Cache::remember(
+        return $this->rememberListing(
             self::listingCacheKey("top:{$count}"),
-            self::LISTING_TTL,
             fn () => $this->postRepository->getTopPosts($count)
         );
     }
 
     public function getPostsForPage(int $pageId, int $numberPosts): array
     {
-        return Cache::remember(
+        return $this->rememberListing(
             self::listingCacheKey("page:{$pageId}:{$numberPosts}"),
-            self::LISTING_TTL,
             fn () => $this->postRepository->getPostsForPage($pageId, $numberPosts)
         );
     }

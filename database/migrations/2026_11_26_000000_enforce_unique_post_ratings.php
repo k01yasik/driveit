@@ -39,6 +39,14 @@ return new class extends Migration {
 
     public function down(): void
     {
+        // InnoDB can replace implicit foreign-key indexes with the indexes added by up().
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)
+            && !Schema::hasIndex('ratings', 'ratings_post_id_foreign')) {
+            Schema::table('ratings', function (Blueprint $table): void {
+                $table->index('post_id', 'ratings_post_id_foreign');
+            });
+        }
+
         Schema::table('ratings', function (Blueprint $table) {
             $table->dropUnique('ratings_post_user_unique');
             $table->dropIndex('ratings_post_value_index');
