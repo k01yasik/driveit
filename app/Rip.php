@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Rip extends Model
 {
+    protected $fillable = ['user_id', 'rip_date'];
+
     public function user()
     {
         return $this->belongsTo('App\User');

@@ -12,7 +12,7 @@ interface UserRepositoryInterface
 
     public function getUnverifiedUsers(): array;
 
-    public function getBannedUsers(array $ripIds): array;
+    public function getBannedUsers(): array;
 
     public function getUserByUsername(string $username): array;
 
@@ -20,7 +20,7 @@ interface UserRepositoryInterface
 
     public function getAllPublicUsers(int $id): array;
 
-    public function getAllUnbannedUsers(array $ripIds): array;
+    public function getAllUnbannedUsers(): array;
 
     public function getUsersWithFriends(int $id): array;
 

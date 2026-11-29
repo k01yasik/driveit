@@ -129,11 +129,6 @@ class RepositoryServiceProvider extends ServiceProvider
             DraftRepositoryInterface::class,
             DraftRepository::class
         );
-
-        $this->app->bind(
-            FavoriteRepositoryInterface::class,
-            FavoriteRepository::class
-        );
     }
 
     /**

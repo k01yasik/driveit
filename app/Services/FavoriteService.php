@@ -21,20 +21,16 @@ class FavoriteService
 
     public function addFavorite(int $userId, int $imageId): void
     {
-        if ($this->favoriteRepository->userHasFavorite($userId, $imageId)) {
+        if (!$this->favoriteRepository->addFavorite($userId, $imageId)) {
             throw FavoriteException::alreadyExists($userId, $imageId);
         }
-
-        $this->favoriteRepository->addFavorite($userId, $imageId);
     }
 
     public function removeFavorite(int $userId, int $imageId): void
     {
-        if (!$this->favoriteRepository->userHasFavorite($userId, $imageId)) {
+        if (!$this->favoriteRepository->removeFavorite($userId, $imageId)) {
             throw FavoriteException::notFound($userId, $imageId);
         }
-
-        $this->favoriteRepository->removeFavorite($userId, $imageId);
     }
 
     public function deleteAllFavoritesForImage(int $imageId): void

@@ -31,9 +31,9 @@ class UserRepository implements UserRepositoryInterface
         return User::with('profile', 'rip')->whereNull('email_verified_at')->get()->toArray();
     }
 
-    public function getBannedUsers(array $ripIds): array
+    public function getBannedUsers(): array
     {
-        return User::with('profile', 'rip')->whereIn('id', $ripIds)->get()->toArray();
+        return User::with('profile', 'rip')->whereHas('rip')->get()->toArray();
     }
 
     public function getUserByUsername(string $username): array
@@ -51,6 +51,8 @@ class UserRepository implements UserRepositoryInterface
         return Profile::with('user:id,username')
             ->where('public', true)
             ->where('user_id', '<>', $id)
+            ->whereHas('user', fn ($users) => $users->whereDoesntHave('rip'))
+            ->orderBy('user_id')
             ->get()
             ->toArray();
     }
@@ -65,8 +67,8 @@ class UserRepository implements UserRepositoryInterface
         return User::with('profile', 'albums')->where('username', $username)->firstOrFail()->toArray();
     }
 
-    public function getAllUnbannedUsers(array $ripIds): array
+    public function getAllUnbannedUsers(): array
     {
-        return User::with('profile')->whereNotIn('id', $ripIds)->get()->toArray();
+        return User::with('profile')->whereDoesntHave('rip')->get()->toArray();
     }
 }

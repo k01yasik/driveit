@@ -8,9 +8,8 @@ interface FavoriteRepositoryInterface
     
     public function getFavoritesCountForImage(int $imageId): int;
     
-    public function removeFavorite(int $userId, int $imageId): void;
+    public function removeFavorite(int $userId, int $imageId): bool;
     
-    public function addFavorite(int $userId, int $imageId): void;
+    public function addFavorite(int $userId, int $imageId): bool;
     
-    public function userHasFavorite(int $userId, int $imageId): bool;
 }

@@ -40,6 +40,7 @@ class PublicUsersController extends Controller
         $user = Auth::user();
 
         $recipient = User::whereHas('profile', fn ($query) => $query->where('public', true))
+            ->whereDoesntHave('rip')
             ->findOrFail($validated['friend_id']);
 
         if ($this->friendService->sendFriendRequest($user->id, $recipient->id)) {

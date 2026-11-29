@@ -4,16 +4,11 @@ namespace App\Services;
 
 
 use App\Repositories\Interfaces\RipRepositoryInterface;
-use Illuminate\Database\Eloquent\Model;
-use App\Rip;
 
 class RipService
 {
-    protected RipRepositoryInterface $ripRepository;
-
-    public function __construct(RipRepositoryInterface $ripRepository)
+    public function __construct(private readonly RipRepositoryInterface $ripRepository)
     {
-        $this->ripRepository = $ripRepository;
     }
 
     public function store(int $userId): void

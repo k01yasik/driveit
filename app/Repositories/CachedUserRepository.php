@@ -28,9 +28,9 @@ final class CachedUserRepository implements UserRepositoryInterface
         });
     }
 
-    public function getAllUnbannedUsers(array $ripIds): array
+    public function getAllUnbannedUsers(): array
     {
-        return Cache::rememberForever('unbanned-users', function () use ($ripIds) {
+        return Cache::rememberForever('unbanned-users', function () {
            return $this->userRepository->getAllUnbannedUsers();
         });
     }
@@ -49,10 +49,10 @@ final class CachedUserRepository implements UserRepositoryInterface
         });
     }
 
-    public function getBannedUsers(array $ripIds): array
+    public function getBannedUsers(): array
     {
-        return Cache::rememberForever('banned-users', function () use ($ripIds) {
-            return $this->userRepository->getBannedUsers($ripIds);
+        return Cache::rememberForever('banned-users', function () {
+            return $this->userRepository->getBannedUsers();
         });
     }
 
