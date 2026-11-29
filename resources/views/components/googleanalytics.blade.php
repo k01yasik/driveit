@@ -1,7 +1,10 @@
+@props(['posts', 'commentsVerified', 'commentsNotVerified', 'analytics' => []])
+
 <script>
-    window.dashboardData = {
-        posts: @json($posts ?? null),
-        commentsVerified: @json($commentsVerified ?? null),
-        commentsNotVerified: @json($commentsNotVerified ?? null)
-    };
+    window.dashboardData = {{ \Illuminate\Support\Js::from([
+        'posts' => $posts,
+        'commentsVerified' => $commentsVerified,
+        'commentsNotVerified' => $commentsNotVerified,
+        ...$analytics,
+    ]) }};
 </script>

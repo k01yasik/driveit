@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CommentService;
+use App\Services\GoogleAnalyticsService;
 use App\Services\PaginatorService;
 use App\Services\PostDashboardService;
 use App\Services\PostService;
@@ -21,7 +22,7 @@ class AdminController extends Controller
                                 private PaginatorService $paginatorService)
     {}
 
-    public function index(Request $request)
+    public function index(Request $request, GoogleAnalyticsService $googleAnalyticsService)
     {
         $seo = $this->seoService->getSeoData($request);
 
@@ -35,9 +36,10 @@ class AdminController extends Controller
 
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
         $activeItem = $this->seoService->getRouteName($request);
+        $analytics = $googleAnalyticsService->getDashboardData();
 
         return view('admin.index', compact('seo', 'user', 'posts', 'commentsVerified',
-            'commentsNotVerified', 'commentsAll', 'activeItem'));
+            'commentsNotVerified', 'commentsAll', 'activeItem', 'analytics'));
     }
 
     public function users(Request $request)
