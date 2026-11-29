@@ -29,6 +29,9 @@ return [
             'AutoFormat.AutoParagraph' => false,
             'AutoFormat.RemoveEmpty'   => true,
         ],
+        'author_post' => [
+            'HTML.Allowed' => 'div,p,br,b,strong,i,em,u,h2,h3,blockquote,ul,ol,li,a[href|title],img[src|alt|width|height]',
+        ],
         'test'    => [
             'Attr.EnableID' => 'true',
         ],

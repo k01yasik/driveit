@@ -21,6 +21,13 @@
             <li class="flex flex-v-center">{{ __('All posts') }}</li>
         </ul>
     </div>
+    @auth
+        @if (auth()->user()->hasVerifiedEmail())
+            <div class="author-posts-heading">
+                <a class="author-post-button" href="{{ route('user.posts.create', auth()->user()->username) }}">Новый пост</a>
+            </div>
+        @endif
+    @endauth
     @each('components.post', $posts, 'post')
     @if ($posts->hasPages())
         <div class="pagination-wrapper">

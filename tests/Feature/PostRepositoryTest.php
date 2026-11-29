@@ -53,7 +53,7 @@ class PostRepositoryTest extends TestCase
             SQL);
 
         try {
-            $repository->update($this->postEntity($postId, 'Changed'), $userId, $postId, [$categoryId + 1]);
+            $repository->update($this->postEntity($postId, 'Changed'), $postId, [$categoryId + 1]);
             $this->fail('Expected the category insert to fail.');
         } catch (QueryException) {
             $this->assertDatabaseHas('posts', ['id' => $postId, 'title' => 'Original']);

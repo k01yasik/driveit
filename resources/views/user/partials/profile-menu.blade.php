@@ -9,6 +9,7 @@
     </li>
     @if($currentUserProfile)
         <li><a href="{{ route('users', ['username' => $user['username']]) }}">{{ __('Find friends') }}</a></li>
+        <li><a href="{{ route('user.posts.index', $user['username']) }}">Мои посты</a></li>
         <li><a href="{{ route('draft.index', ['username' => $user['username']]) }}">{{ __('Drafts') }}</a></li>
         <li>
             <a href="{{ route('user.messages', ['username' => $user['username']]) }}">{{ __('Messages') }}</a>

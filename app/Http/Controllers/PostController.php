@@ -54,7 +54,7 @@ class PostController extends Controller
     {
         list($postEntity, $postCategoriesId) = $this->handler($request);
 
-        $this->postService->update($postEntity, Auth::id(), $id, $postCategoriesId);
+        $this->postService->update($postEntity, $id, $postCategoriesId);
 
         return redirect()->route('admin.posts.show', ['id' => $id]);
     }

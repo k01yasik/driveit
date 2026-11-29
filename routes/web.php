@@ -14,6 +14,7 @@ use App\Http\Controllers\{
     ImageUploadController,
     CommentController,
     DraftController,
+    AuthorPostController,
     AdminController,
     RipController,
     AdminCommentController,
@@ -138,6 +139,18 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
         Route::get('/{friend}', [UserPageController::class, 'friendMessages'])->name('user.friend.messages');
         Route::post('/store', [MessageController::class, 'store'])->name('message.store');
         Route::patch('/{friend}/read', [UserPageController::class, 'readMessage'])->name('message.read');
+    });
+
+    Route::middleware('current')->prefix('{username}/posts')->name('user.posts.')->group(function () {
+        Route::get('/', [AuthorPostController::class, 'index'])->name('index');
+        Route::get('/create', [AuthorPostController::class, 'create'])->name('create');
+        Route::post('/', [AuthorPostController::class, 'store'])->name('store');
+
+        Route::prefix('{post}')->where(['post' => '[0-9]+'])->middleware('can:manage,post')->group(function () {
+            Route::get('/edit', [AuthorPostController::class, 'edit'])->name('edit');
+            Route::put('/', [AuthorPostController::class, 'update'])->name('update');
+            Route::put('/unpublish', [AuthorPostController::class, 'unpublish'])->name('unpublish');
+        });
     });
 
     // Черновики

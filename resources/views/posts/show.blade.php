@@ -39,7 +39,7 @@
         <header>
             <div class="header-top v-h-3 flex flex-v-center">
                 <a href="{{ route('user.profile', ['username' => $post['user']['username']]) }}" class="user-avatar-link">
-                    <img src="{{ $post['user']['profile']['avatar'] }}" class="user-avatar" alt="{{ $post['user']['username'] }}" />
+                    <img src="{{ $post['user']['profile']['avatar'] ?? asset('storage/avatars/user.svg') }}" class="user-avatar" alt="{{ $post['user']['username'] }}" />
                 </a>
                 <a href="{{ route('user.profile', ['username' => $post['user']['username']]) }}" class="post-author margin-h-1 flex flex-v-center">{{ $post['user']['username'] }}</a>
                 <div class="date-published margin-left-auto flex flex-v-center">{{ $post['date_published'] }}</div>
