@@ -137,10 +137,25 @@ class Post extends Model
 
     public function isPublished(): bool
     {
+        return (bool) $this->is_published && $this->archived_at === null
+            && ($this->publicationDate()?->lte(now()) ?? true);
+    }
+
+    public function changePublication(bool $published): void
+    {
+        abort_if($published && $this->archived_at !== null, 409, 'Восстановите пост из архива перед публикацией.');
+
+        if ($published ? !$this->isPublished() : (bool) $this->is_published) {
+            $this->is_published = $published;
+            $this->date_published = $published ? now() : null;
+        }
+    }
+
+    public function publicationDate(): ?Carbon
+    {
         $date = $this->getAttributes()['date_published'] ?? null;
 
-        return (bool) $this->is_published && $this->archived_at === null
-            && ($date === null || Carbon::parse($date)->lte(now()));
+        return $date === null ? null : Carbon::parse($date);
     }
 
     public function shouldBeSearchable(): bool

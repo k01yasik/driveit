@@ -44,7 +44,7 @@
     <header class="header">
         <x-sitetop />
     </header>
-    <main class="main">
+    <main class="main @yield('main-class')">
         <div class="container">
             @yield('content')
         </div>

@@ -55,9 +55,9 @@ class PostService
         $this->postRepository->store($postEntity, $userId, $postCategoriesId);
     }
 
-    public function update(PostEntity $postEntity, int $userId, int $postId, array $postCategoriesId): void
+    public function update(PostEntity $postEntity, int $postId, array $postCategoriesId): void
     {
-        $this->postRepository->update($postEntity, $userId, $postId, $postCategoriesId);
+        $this->postRepository->update($postEntity, $postId, $postCategoriesId);
     }
 
     public function updateHtml(string $body, int $postId): void

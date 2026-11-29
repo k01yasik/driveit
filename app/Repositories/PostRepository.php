@@ -34,9 +34,9 @@ class PostRepository implements PostRepositoryInterface
         });
     }
 
-    public function update(PostEntity $postEntity, int $userId, int $postId, array $postCategoriesId): void
+    public function update(PostEntity $postEntity, int $postId, array $postCategoriesId): void
     {
-        DB::transaction(function () use ($postEntity, $userId, $postId, $postCategoriesId): void {
+        DB::transaction(function () use ($postEntity, $postId, $postCategoriesId): void {
             $post = Post::lockForUpdate()->findOrFail($postId);
             $post->title = $postEntity->getTitle();
             $post->description = $postEntity->getDescription();
@@ -44,7 +44,6 @@ class PostRepository implements PostRepositoryInterface
             $post->caption = $postEntity->getCaption();
             $post->body = $postEntity->getBody();
             $post->image_path = $postEntity->getImagePath();
-            $post->user_id = $userId;
             $post->save();
 
             $post->categories()->sync($postCategoriesId);
@@ -60,11 +59,8 @@ class PostRepository implements PostRepositoryInterface
     {
         DB::transaction(function () use ($postId, $published): void {
             $post = Post::lockForUpdate()->findOrFail($postId);
-            abort_if($published && $post->archived_at !== null, 409, 'Восстановите пост из архива перед публикацией.');
-
-            if ($published ? !$post->isPublished() : (bool) $post->is_published) {
-                $post->is_published = $published;
-                $post->date_published = $published ? now() : null;
+            $post->changePublication($published);
+            if ($post->isDirty()) {
                 $post->save();
             }
         });
@@ -232,6 +228,6 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPublishedPostsCount(): int
     {
-        return Post::where('is_published', true)->count();
+        return Post::published()->count();
     }
 }

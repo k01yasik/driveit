@@ -1,3 +1,4 @@
+require('./author-post');
 require('./bootstrap');
 require('./post-upload-image');
 require('./editor');
