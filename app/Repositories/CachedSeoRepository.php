@@ -5,8 +5,6 @@ namespace App\Repositories;
 
 
 use App\Repositories\Interfaces\SeoRepositoryInterface;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
 final class CachedSeoRepository implements SeoRepositoryInterface
@@ -20,9 +18,19 @@ final class CachedSeoRepository implements SeoRepositoryInterface
 
     public function getSeoData(string $name): array
     {
-        return Cache::rememberForever($name, function () use ($name) {
+        return Cache::rememberForever(self::cacheKey($name), function () use ($name) {
             return $this->seoRepository->getSeoData($name);
         });
+    }
+
+    public static function invalidate(string $name): void
+    {
+        Cache::forget(self::cacheKey($name));
+    }
+
+    private static function cacheKey(string $name): string
+    {
+        return 'seo:'.$name;
     }
 
     public function getAllData(): array

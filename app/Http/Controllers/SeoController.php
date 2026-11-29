@@ -6,6 +6,7 @@ use App\Http\Requests\SeoStore;
 use App\Http\Requests\SeoUpdate;
 use App\Services\SeoService;
 use App\Services\UserService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,7 +23,7 @@ class SeoController extends Controller
 
     public function index(Request $request)
     {
-        $seo = $this->seoService->getSeoData($request);
+        $seo = $this->pageSeo($request);
 
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
 
@@ -35,7 +36,7 @@ class SeoController extends Controller
 
     public function create(Request $request)
     {
-        $seo = $this->seoService->getSeoData($request);
+        $seo = $this->pageSeo($request);
 
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
 
@@ -97,14 +98,23 @@ class SeoController extends Controller
      */
     private function handler(Request $request, $id): array
     {
-        $seo = $this->seoService->getSeoData($request);
-
-        $seo['title'] = $seo['title'] . ' ' . $id;
-        $seo['description'] = $seo['description'] . ' ' . $id;
+        $result = $this->seoService->getSeoById($id);
+        $seo = $this->pageSeo($request, (string) $id);
 
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
 
-        $result = $this->seoService->getSeoById($id);
         return array($seo, $user, $result);
     }
+
+    private function pageSeo(Request $request, ?string $suffix = null): array
+    {
+        try {
+            return $this->seoService->getSeoData($request, $suffix);
+        } catch (ModelNotFoundException) {
+            $title = $suffix === null ? 'SEO' : 'SEO '.$suffix;
+
+            return ['title' => $title, 'description' => $title];
+        }
+    }
+
 }

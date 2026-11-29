@@ -21,6 +21,7 @@ class ViewServiceProvider extends ServiceProvider
                 'user.profile',
                 'user.albums.index',
                 'draft.index',
+                'draft.show',
                 'user.friends',
                 'user.public',
                 'user.messages',

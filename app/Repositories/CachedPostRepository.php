@@ -57,9 +57,9 @@ final class CachedPostRepository implements PostRepositoryInterface
         $this->postRepository->update($post, $userId, $postId, $postCategoriesId);
     }
 
-    public function updateHtml(PostEntity $postEntity, int $postId): void
+    public function updateHtml(string $body, int $postId): void
     {
-        $this->postRepository->updateHtml($postEntity, $postId);
+        $this->postRepository->updateHtml($body, $postId);
     }
 
     public function getPostByIdWithUserData(int $postId): array

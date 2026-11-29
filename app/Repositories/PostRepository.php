@@ -11,6 +11,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 class PostRepository implements PostRepositoryInterface
 {
@@ -86,10 +87,10 @@ class PostRepository implements PostRepositoryInterface
         });
     }
 
-    public function updateHtml(PostEntity $postEntity, int $postId): void
+    public function updateHtml(string $body, int $postId): void
     {
         $post = Post::findOrFail($postId);
-        $post->body = clean($postEntity->getBody());
+        $post->body = clean($body);
         $post->save();
     }
 
@@ -188,11 +189,11 @@ class PostRepository implements PostRepositoryInterface
 
     public function incrementViews(int $postId): void
     {
-        $post = Post::find($postId);
-
-        if ($post instanceof Model) {
-            $post->views += 1;
-            $post->save();
+        if (DB::table('posts')->where('id', $postId)->increment('views')) {
+            DB::afterCommit(function () {
+                Cache::forget('latest-posts');
+                CachedPostRepository::invalidateListings();
+            });
         }
     }
 

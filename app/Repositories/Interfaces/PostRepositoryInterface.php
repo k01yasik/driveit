@@ -16,7 +16,7 @@ interface PostRepositoryInterface
 
     public function update(PostEntity $post, int $userId, int $postId, array $postCategoriesId): void;
 
-    public function updateHtml(PostEntity $postEntity, int $postId): void;
+    public function updateHtml(string $body, int $postId): void;
 
     public function getPostByIdWithUserData(int $postId): array;
 

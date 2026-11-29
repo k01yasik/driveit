@@ -5,28 +5,26 @@ namespace App\Repositories;
 use App\Draft as DraftModel;
 use App\DTO\DraftDTO;
 use App\Repositories\Interfaces\DraftRepositoryInterface;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class DraftRepository implements DraftRepositoryInterface
 {
     public function getUserDrafts(int $userId): array
     {
         return DraftModel::where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
+            ->latest()->orderByDesc('id')
             ->get()
             ->toArray();
     }
 
+    public function getDraft(int $userId, int $draftId): array
+    {
+        return DraftModel::where('user_id', $userId)->findOrFail($draftId)->toArray();
+    }
+
     public function save(DraftDTO $draft, int $userId): void
     {
-        $model = new DraftModel();
-        $model->fill(array_merge(
-            $draft->toArray(),
-            ['user_id' => $userId]
-        ));
-        
-        if (!$model->save()) {
-            throw new \RuntimeException('Failed to save draft');
-        }
+        $model = new DraftModel($draft->toArray());
+        $model->user_id = $userId;
+        $model->saveOrFail();
     }
 }

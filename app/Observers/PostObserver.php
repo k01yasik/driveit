@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Repositories\CachedPostRepository;
+use App\Repositories\CachedPostDashboardRepository;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 use Illuminate\Support\Facades\Cache;
 
@@ -13,7 +14,7 @@ class PostObserver implements ShouldHandleEventsAfterCommit
         Cache::forget('latest-posts');
         Cache::forget('posts_count_cart');
         Cache::forget('posts-for-sitemap');
-        Cache::forget('posts_dashboard_stats');
+        CachedPostDashboardRepository::clearCache();
         CachedPostRepository::invalidateListings();
     }
 

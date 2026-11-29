@@ -141,7 +141,11 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
     });
 
     // Черновики
-    Route::get('/{username}/drafts', [DraftController::class, 'index'])->middleware('current')->name('draft.index');
+    Route::middleware('current')->prefix('{username}/drafts')->name('draft.')->group(function () {
+        Route::get('/', [DraftController::class, 'index'])->name('index');
+        Route::post('/', [DraftController::class, 'store'])->name('store');
+        Route::get('/{draft}', [DraftController::class, 'show'])->whereNumber('draft')->name('show');
+    });
 
     // Изображения
     Route::delete('/image/delete', [ImageUploadController::class, 'deleteImage'])->name('user.image.delete');
@@ -188,7 +192,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::put('/{id}/unpublish', [PostController::class, 'unpublish'])->whereNumber('id')->name('admin.posts.unpublish');
         Route::put('/{id}/archive', [PostController::class, 'archive'])->whereNumber('id')->name('admin.posts.archive');
         Route::put('/{id}/restore', [PostController::class, 'restore'])->whereNumber('id')->name('admin.posts.restore');
-        Route::put('/html/{id}', [PostController::class, 'updateHtml'])->name('admin.posts.html.update');
+        Route::put('/html/{id}', [PostController::class, 'updateHtml'])->whereNumber('id')->name('admin.posts.html.update');
         Route::put('/{id}', [PostController::class, 'update'])->name('admin.posts.update');
         Route::get('/{id}', [PostController::class, 'show'])->name('admin.posts.show');
 
@@ -212,20 +216,21 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::get('/', [SeoController::class, 'index'])->name('admin.seo');
         Route::get('/create', [SeoController::class, 'create'])->name('seo.create');
         Route::post('/', [SeoController::class, 'store'])->name('seo.store');
-        Route::get('/{id}', [SeoController::class, 'show'])->name('seo.show');
-        Route::get('/{id}/edit', [SeoController::class, 'edit'])->name('seo.edit');
-        Route::put('/{id}', [SeoController::class, 'update'])->name('seo.update');
-        Route::delete('/{id}', [SeoController::class, 'destroy'])->name('seo.destroy');
+        Route::get('/{id}', [SeoController::class, 'show'])->whereNumber('id')->name('seo.show');
+        Route::get('/{id}/edit', [SeoController::class, 'edit'])->whereNumber('id')->name('seo.edit');
+        Route::put('/{id}', [SeoController::class, 'update'])->whereNumber('id')->name('seo.update');
+        Route::delete('/{id}', [SeoController::class, 'destroy'])->whereNumber('id')->name('seo.destroy');
     });
 
     // Новости
     Route::prefix('news')->group(function () {
         Route::get('/', [NewsController::class, 'adminIndex'])->name('admin.news.index');
         Route::view('/create', 'news.create')->name('news.create');
+        Route::get('/{news}/edit', [NewsController::class, 'edit'])->whereNumber('news')->name('news.edit');
         Route::post('/', [NewsController::class, 'store'])->name('news.store');
-        Route::put('/{id}', [NewsController::class, 'update'])->name('news.update');
-        Route::delete('/{id}', [NewsController::class, 'delete'])->name('news.delete');
-        Route::patch('/{id}/toggle', [NewsController::class, 'publishToggle'])->name('news.toggle');
+        Route::put('/{id}', [NewsController::class, 'update'])->whereNumber('id')->name('news.update');
+        Route::delete('/{id}', [NewsController::class, 'delete'])->whereNumber('id')->name('news.delete');
+        Route::patch('/{id}/toggle', [NewsController::class, 'publishToggle'])->whereNumber('id')->name('news.toggle');
     });
 });
 

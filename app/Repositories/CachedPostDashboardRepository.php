@@ -4,11 +4,10 @@ namespace App\Repositories;
 
 use Illuminate\Support\Facades\Cache;
 use App\Repositories\Interfaces\PostDashboardRepositoryInterface;
-use Illuminate\Support\Collection;
 
 final class CachedPostDashboardRepository implements PostDashboardRepositoryInterface
 {
-    private const CACHE_KEY = 'posts_dashboard_stats';
+    private const CACHE_KEY = 'posts_dashboard_stats:v2';
     private const CACHE_TTL = 86400; // 24 hours in seconds
 
     public function __construct(
@@ -25,7 +24,7 @@ final class CachedPostDashboardRepository implements PostDashboardRepositoryInte
         );
     }
     
-    public function clearCache(): void
+    public static function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);
     }

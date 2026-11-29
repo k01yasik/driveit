@@ -14,6 +14,8 @@ interface DraftRepositoryInterface
      */
     public function getUserDrafts(int $userId): array;
 
+    public function getDraft(int $userId, int $draftId): array;
+
     /**
      * Save a draft
      *

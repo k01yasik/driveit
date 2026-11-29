@@ -59,11 +59,10 @@ class PostController extends Controller
         return redirect()->route('admin.posts.show', ['id' => $id]);
     }
 
-    public function updateHtml($id, PostStore $request)
+    public function updateHtml(int $id, Request $request)
     {
-        list($postEntity, ) = $this->handler($request);
-
-        $this->postService->updateHtml($postEntity, $id);
+        $data = $request->validate(['body' => 'required|string']);
+        $this->postService->updateHtml($data['body'], $id);
 
         return redirect()->route('admin.posts.show', ['id' => $id]);
     }
