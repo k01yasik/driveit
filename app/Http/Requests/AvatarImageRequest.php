@@ -16,17 +16,17 @@ class AvatarImageRequest extends FormRequest
     {
         return [
             'avatar_upload' => 'required|image|max:5000',
-            'x' => 'required|integer|min:0',
-            'y' => 'required|integer|min:0',
-            'width' => 'required|integer|min:1',
-            'height' => 'required|integer|min:1',
+            'x' => 'required_with:y,width,height|integer|min:0',
+            'y' => 'required_with:x,width,height|integer|min:0',
+            'width' => 'required_with:x,y,height|integer|min:1',
+            'height' => 'required_with:x,y,width|integer|min:1',
         ];
     }
 
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty()) {
+            if ($validator->errors()->isNotEmpty() || !$this->has('width')) {
                 return;
             }
 
