@@ -11,6 +11,10 @@
         </div>
     @endif
     <p>{{ __('Before proceeding, please check your email for a verification link.') }}</p>
-    <p>{{ __('If you did not receive the email') }}, <a href="{{ route('verification.resend') }}" class="verify-link">{{ __('click here to request another') }}</a>.</p>
+    <p>{{ __('If you did not receive the email') }}.</p>
+    <form method="POST" action="{{ route('verification.resend') }}">
+        @csrf
+        <button type="submit" class="button verify-link">{{ __('click here to request another') }}</button>
+    </form>
 </div>
 @endsection
