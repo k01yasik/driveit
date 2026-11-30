@@ -68,7 +68,7 @@ final class CachedCommentRepository implements CommentRepositoryInterface, Cache
 
     public function getVerifiedCount(): int
     {
-        return Cache::remember(
+        return (int) Cache::remember(
             'comments_verified_count',
             self::CACHE_TTL,
             fn() => $this->commentRepository->getVerifiedCount()
@@ -77,7 +77,7 @@ final class CachedCommentRepository implements CommentRepositoryInterface, Cache
 
     public function getUnverifiedCount(): int
     {
-        return Cache::remember(
+        return (int) Cache::remember(
             'comments_unverified_count',
             self::CACHE_TTL,
             fn() => $this->commentRepository->getUnverifiedCount()
