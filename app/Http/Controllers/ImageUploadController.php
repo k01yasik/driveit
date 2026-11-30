@@ -6,6 +6,7 @@ use App\Dto\ImageUploadDTO;
 use App\Http\Requests\{AvatarImageRequest, BodyImageUpload, PostImageUpload};
 use App\Services\ImageUploadService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ImageUploadController extends Controller
@@ -33,11 +34,15 @@ class ImageUploadController extends Controller
         return response()->json(['url' => $url]);
     }
 
-    public function uploadAvatar(AvatarImageRequest $request): JsonResponse
+    public function uploadAvatar(AvatarImageRequest $request): JsonResponse|RedirectResponse
     {
         $dto = ImageUploadDTO::fromAvatarRequest($request);
         $avatarUrl = $this->imageUploadService->handleAvatarUpload($dto);
         
+        if ($request->boolean('profile_form')) {
+            return redirect()->route('user.profile', ['username' => $request->user()->username]);
+        }
+
         return response()->json(['url' => $avatarUrl]);
     }
 

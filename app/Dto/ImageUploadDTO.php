@@ -25,15 +25,20 @@ class ImageUploadDTO
 
     public static function fromAvatarRequest(AvatarImageRequest $request): self
     {
-        return new self(
-            file: $request->file('avatar_upload'),
-            userId: $request->user()->id,
-            cropData: [
-                'x' => $request->x,
-                'y' => $request->y,
-                'width' => $request->width,
-                'height' => $request->height
-            ]
-        );
+        $file = $request->file('avatar_upload');
+        $crop = $request->safe()->only(['x', 'y', 'width', 'height']);
+
+        if ($crop === []) {
+            [$width, $height] = $file->dimensions();
+            $size = min($width, $height);
+            $crop = [
+                'x' => intdiv($width - $size, 2),
+                'y' => intdiv($height - $size, 2),
+                'width' => $size,
+                'height' => $size,
+            ];
+        }
+
+        return new self(file: $file, userId: $request->user()->id, cropData: $crop);
     }
 }
