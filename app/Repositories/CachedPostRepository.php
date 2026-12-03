@@ -135,14 +135,9 @@ final class CachedPostRepository implements PostRepositoryInterface
         });
     }
 
-    public function getPostsForShow(string $slug): array
+    public function getRelatedPosts(int $postId, int $limit): array
     {
-        return $this->postRepository->getPostsForShow($slug);
-    }
-
-    public function getSuggests(array $ids): array
-    {
-        return $this->postRepository->getSuggests($ids);
+        return $this->postRepository->getRelatedPosts($postId, $limit);
     }
 
     public function search(string $query): array

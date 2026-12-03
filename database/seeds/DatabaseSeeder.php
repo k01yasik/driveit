@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             //UserTableSeeder::class,
-            //SuggestTableSeeder::class,
             //\Database\Seeders\PostImagePath::class
             //ChangePasswords::class
             //\Database\Seeders\FireBroadcastEvent::class,

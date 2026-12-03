@@ -89,7 +89,6 @@ class PostRepositoryTest extends TestCase
             'id' => $id, 'title' => 'Original', 'archived_at' => $archivedAt, 'is_published' => false,
         ]);
         $this->assertSame([], $repository->getPostsForSitemap());
-        $this->assertSame([], $repository->getSuggests([$id]));
         $this->get(route('posts.show', 'repository-test'))->assertNotFound();
         $this->putJson(route('admin.posts.publish', $id))->assertConflict();
 

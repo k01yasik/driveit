@@ -2,18 +2,22 @@
 
 namespace App\Services;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Repositories\Interfaces\PostRepositoryInterface;
 
 class SuggestsService
 {
-    public function getSuggestsIds(array $post)
+    private const LIMIT = 3;
+
+    public function __construct(
+        private readonly PostRepositoryInterface $posts,
+        private readonly PostService $postService,
+    ) {
+    }
+
+    public function forPost(int $postId): array
     {
-        $suggestIds = [];
-
-        foreach ($post['suggest'] as $suggest) {
-            $suggestIds[] = $suggest['suggest'];
-        }
-
-        return $suggestIds;
+        return $this->postService->calculatePostStats(
+            $this->posts->getRelatedPosts($postId, self::LIMIT)
+        );
     }
 }
