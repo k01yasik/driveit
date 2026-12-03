@@ -111,7 +111,7 @@ final class CachedPostRepository implements PostRepositoryInterface
         return $this->postRepository->getById($postId);
     }
 
-    public function getPaginatedPostsOrderedById(int $pageId, int $numberPosts): array
+    public function getPaginatedPostsOrderedById(int $pageId, int $numberPosts): Paginator
     {
         return $this->postRepository->getPaginatedPostsOrderedById($pageId, $numberPosts);
     }
@@ -175,11 +175,6 @@ final class CachedPostRepository implements PostRepositoryInterface
             self::listingCacheKey("page:{$pageId}:{$numberPosts}"),
             fn () => $this->postRepository->getPostsForPage($pageId, $numberPosts)
         );
-    }
-
-    public function getPostsCount(): int
-    {
-        return $this->postRepository->getPostsCount();
     }
 
     public function getPublishedPostsCount(): int

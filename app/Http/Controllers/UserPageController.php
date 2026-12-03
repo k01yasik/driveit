@@ -40,7 +40,7 @@ class UserPageController extends Controller
                 ->withCardStats()
                 ->orderByDesc('date_published')
                 ->orderByDesc('posts.id')
-                ->paginate(config('pagination.postsPerPage'))
+                ->paginate(config('pagination.postsPerPage'))->withQueryString()
                 ->fragment('profile-content')
             : null;
 

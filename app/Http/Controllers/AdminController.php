@@ -122,91 +122,35 @@ class AdminController extends Controller
         return view('admin.user.delete', compact('seo', 'user', 'data'));
     }
 
-    public function posts(Request $request)
+    public function posts(Request $request, int $id = 1)
     {
-        $seo = $this->seoService->getSeoData($request);
-
-        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
-
-        $posts = $this->postService->getPaginatedPostsOrderedById(1);
-
-        ['previous' => $previousNumberPage, 'next' => $nextNumberPage, 'last' => $lastNumberPage] = $this->paginatorService->calculatePages($posts);
-
-        $items = $posts;
-        $items_to_display = 3;
-        $paginated_route = '/admin/posts';
-
-        $activeItem = $this->seoService->getRouteName($request);
-
-        return view('admin.posts', compact('seo', 'user', 'posts', 'previousNumberPage',
-            'nextNumberPage', 'lastNumberPage', 'items', 'paginated_route', 'items_to_display', 'activeItem'));
-    }
-
-    public function paginate(Request $request, $id)
-    {
-        $seo = [
-            "title" => "Все статьи. Страница - ".$id.".",
-            "description" => "Все статьи. Страница - ".$id.".",
-        ];
-
-        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
-
         $posts = $this->postService->getPaginatedPostsOrderedById($id);
+        $this->paginatorService->ensurePageExists($posts);
 
-        ['previous' => $previousNumberPage, 'next' => $nextNumberPage, 'last' => $lastNumberPage] = $this->paginatorService->calculatePages($posts);
+        $title = "Все статьи. Страница - {$id}.";
+        $seo = $request->routeIs('admin.posts')
+            ? $this->seoService->getSeoData($request)
+            : ['title' => $title, 'description' => $title];
+        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
+        $activeItem = 'admin.posts';
 
-        $items = $posts;
-        $items_to_display = 3;
-        $paginated_route = '/admin/posts';
-
-        return view('admin.posts', compact('seo', 'user', 'posts', 'previousNumberPage', 'nextNumberPage', 'lastNumberPage', 'items', 'paginated_route', 'items_to_display'));
+        return view('admin.posts', compact('seo', 'user', 'posts', 'activeItem'));
     }
 
-    public function comments(Request $request)
+    public function comments(Request $request, int $id = 1)
     {
-        $seo = $this->seoService->getSeoData($request);
+        $comments = $this->commentService->getPaginatedComments($id);
+        $this->paginatorService->ensurePageExists($comments);
 
+        $title = "Все комментарии. Страница - {$id}.";
+        $seo = $request->routeIs('admin.comments')
+            ? $this->seoService->getSeoData($request)
+            : ['title' => $title, 'description' => $title];
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
-
-        $comments = $this->commentService->getPaginatedComments(true);
-
         $unpublish_comments_count = $this->commentService->getCommentsNotVerifiedCount();
-
-        ['previous' => $previousNumberPage, 'next' => $nextNumberPage, 'last' => $lastNumberPage] = $this->paginatorService->calculatePages($comments);
-
-        $items = $comments;
-        $items_to_display = 3;
-        $paginated_route = '/admin/comments';
-
-        $activeItem = $this->seoService->getRouteName($request);
-
-        return view('admin.comments', compact('seo', 'comments', 'previousNumberPage',
-            'nextNumberPage', 'lastNumberPage', 'user', 'unpublish_comments_count',
-        'items', 'items_to_display', 'paginated_route', 'activeItem'));
-    }
-
-    public function commentsPaginate(Request $request, $id)
-    {
-        $seo = [
-            "title" => "Все комментарии. Страница - ".$id.".",
-            "description" => "Все комментарии. Страница - ".$id.".",
-        ];
-
-        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
         $activeItem = 'admin.comments';
 
-        $comments = $this->commentService->getPaginatedComments(false, $id);
-        $unpublish_comments_count = $this->commentService->getCommentsNotVerifiedCount();
-
-        ['previous' => $previousNumberPage, 'next' => $nextNumberPage, 'last' => $lastNumberPage] = $this->paginatorService->calculatePages($comments);
-
-        $items = $comments;
-        $items_to_display = 3;
-        $paginated_route = '/admin/comments';
-
-        return view('admin.comments', compact('seo', 'comments', 'previousNumberPage', 'nextNumberPage', 'lastNumberPage',
-            'user', 'unpublish_comments_count', 'activeItem', 'items', 'items_to_display', 'paginated_route'
-        ));
+        return view('admin.comments', compact('seo', 'comments', 'user', 'unpublish_comments_count', 'activeItem'));
     }
 
     public function unpublished(Request $request)

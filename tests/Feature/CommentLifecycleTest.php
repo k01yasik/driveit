@@ -154,6 +154,22 @@ class CommentLifecycleTest extends TestCase
             ->assertViewHas('unpublish_comments_count', 1);
     }
 
+    public function test_comment_pages_have_a_stable_order_when_timestamps_match(): void
+    {
+        $this->freezeSecond();
+        config(['pagination.comments_per_page' => 1]);
+        $this->seedComment('Earlier comment', true);
+        $this->seedComment('Later comment', true);
+        DB::table('seo')->insert(['route_name' => 'admin.comments', 'title' => 'Comments', 'description' => 'Test']);
+
+        $this->actingAs($this->admin())->get(route('admin.comments'))
+            ->assertOk()->assertSee('Later comment')->assertDontSee('Earlier comment');
+        $this->get(route('admin.comments.paginate', 2))
+            ->assertOk()->assertSee('Earlier comment')->assertDontSee('Later comment')
+            ->assertSee('href="'.route('admin.comments').'" rel="prev"', false);
+        $this->get(route('admin.comments.paginate', 3))->assertNotFound();
+    }
+
     public function test_moderation_requires_admin_and_valid_comment_id(): void
     {
         $comment = $this->seedComment('Pending text', false);

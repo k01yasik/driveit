@@ -29,34 +29,36 @@ use App\Http\Controllers\{
     Auth\LoginController
 };
 
+$pageNumberPattern = '[1-9][0-9]{0,8}';
+
 // Главные страницы
 Route::get('/', [PageController::class, 'home'])->name('page.home');
 Route::get('/about', [PageController::class, 'about'])->name('page.about');
 Route::get('/rules', [PageController::class, 'rules'])->name('page.rules');
 
 // Лучший контент
-Route::prefix('best')->group(function () {
+Route::prefix('best')->group(function () use ($pageNumberPattern) {
     Route::get('/rated', [PageController::class, 'bestRated'])->name('posts.rated');
     Route::get('/rated/{period}', [PageController::class, 'bestRatedByPeriod'])
         ->whereIn('period', ['week', 'month'])->name('posts.rated.period');
-    Route::get('/rated/page/{id}', [PageController::class, 'ratedPaginate'])->where('id', '[1-9][0-9]*')->name('best.rated.paginate');
+    Route::get('/rated/page/{id}', [PageController::class, 'ratedPaginate'])->where('id', $pageNumberPattern)->name('best.rated.paginate');
     Route::get('/views', [PageController::class, 'bestViews'])->name('posts.views');
-    Route::get('/views/page/{id}', [PageController::class, 'viewsPaginate'])->where('id', '[1-9][0-9]*')->name('best.views.paginate');
+    Route::get('/views/page/{id}', [PageController::class, 'viewsPaginate'])->where('id', $pageNumberPattern)->name('best.views.paginate');
     Route::get('/comments', [PageController::class, 'bestComments'])->name('posts.comments');
-    Route::get('/comments/page/{id}', [PageController::class, 'commentsPaginate'])->where('id', '[1-9][0-9]*')->name('best.comments.paginate');
+    Route::get('/comments/page/{id}', [PageController::class, 'commentsPaginate'])->where('id', $pageNumberPattern)->name('best.comments.paginate');
     Route::get('/of-the-month-by-comments', [PageController::class, 'bestCommentsByMonth'])->name('best.comments.month');
 });
 
 // Посты и категории
-Route::prefix('posts')->group(function () {
+Route::prefix('posts')->group(function () use ($pageNumberPattern) {
     Route::get('/', [PageController::class, 'index'])->name('posts.index');
-    Route::get('/page/{id}', [PageController::class, 'paginate'])->where('id', '[1-9][0-9]*')->name('posts.paginate');
+    Route::get('/page/{id}', [PageController::class, 'paginate'])->where('id', $pageNumberPattern)->name('posts.paginate');
     Route::get('/{slug}', [PageController::class, 'show'])->name('posts.show');
 });
 
-Route::prefix('category/{category}')->group(function () {
+Route::prefix('category/{category}')->group(function () use ($pageNumberPattern) {
     Route::get('/', [CategoryController::class, 'show'])->name('category.show');
-    Route::get('/page/{id}', [CategoryController::class, 'show'])->where('id', '[1-9][0-9]*')->name('category.paginate');
+    Route::get('/page/{id}', [CategoryController::class, 'show'])->where('id', $pageNumberPattern)->name('category.paginate');
 });
 
 // Аутентификация пользователей
@@ -174,7 +176,7 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
 });
 
 // Админ панель
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () use ($pageNumberPattern) {
     Route::get('/', [AdminController::class, 'index'])->name('admin.index');
 
     // Управление пользователями
@@ -194,9 +196,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     });
 
     // Управление постами
-    Route::prefix('posts')->group(function () {
+    Route::prefix('posts')->group(function () use ($pageNumberPattern) {
         Route::get('/', [AdminController::class, 'posts'])->name('admin.posts');
-        Route::get('/page/{id}', [AdminController::class, 'paginate'])->where('id', '[1-9][0-9]*')->name('admin.posts.paginate');
+        Route::get('/page/{id}', [AdminController::class, 'posts'])->where('id', $pageNumberPattern)->name('admin.posts.paginate');
         Route::get('/create', [PostController::class, 'create'])->name('admin.posts.create');
         Route::post('/', [PostController::class, 'store'])->name('admin.posts.store');
         Route::get('/{id}/edit', [PostController::class, 'edit'])->name('admin.posts.edit');
@@ -214,9 +216,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     });
 
     // Управление комментариями
-    Route::prefix('comments')->group(function () {
+    Route::prefix('comments')->group(function () use ($pageNumberPattern) {
         Route::get('/', [AdminController::class, 'comments'])->name('admin.comments');
-        Route::get('/page/{id}', [AdminController::class, 'commentsPaginate'])->where('id', '[1-9][0-9]*')->name('admin.comments.paginate');
+        Route::get('/page/{id}', [AdminController::class, 'comments'])->where('id', $pageNumberPattern)->name('admin.comments.paginate');
         Route::put('/publish', [AdminCommentController::class, 'publish'])->name('admin.comments.publish');
         Route::get('/unpublished', [AdminController::class, 'unpublished'])->name('admin.comments.unpublished');
         Route::get('/{comment}/edit', [AdminCommentController::class, 'edit'])->whereNumber('comment')->name('admin.comment.edit');

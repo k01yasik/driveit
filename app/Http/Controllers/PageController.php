@@ -13,7 +13,6 @@ use App\Services\{
     PaginatorService
 };
 use App\Services\SortService\PostOrder;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -40,24 +39,18 @@ class PageController extends Controller
 
     public function index(Request $request): View
     {
-        $posts = $this->postService->getPostsForPage(1, config('pagination.postsPerPage'));
-        $posts = $this->postService->calculateAndPaginate($posts, 1);
-
-        return view('posts.index', array_merge(
-            ['seo' => $this->seoService->getSeoData($request)],
-            $this->getPaginationData($posts)
-        ));
+        return $this->paginate(1, $request);
     }
 
     public function paginate(int $id, Request $request): View
     {
-        $posts = $this->postService->getPostsForPage($id, config('pagination.postsPerPage'));
-        $posts = $this->postService->calculateAndPaginate($posts, $id);
+        $posts = $this->postService->paginatePublishedPosts($id);
+        $this->paginatorService->ensurePageExists($posts);
 
-        return view('posts.index', array_merge(
-            ['seo' => $this->seoService->getSeoData($request)],
-            $this->getPaginationData($posts)
-        ));
+        return view('posts.index', [
+            'seo' => $this->seoService->getSeoData($request),
+            'posts' => $posts,
+        ]);
     }
 
     public function bestRated(Request $request): View
@@ -70,6 +63,7 @@ class PageController extends Controller
         $week = $period === 'week';
         $title = $week ? __('Top posts of the week') : __('Top posts of the month');
         $posts = $ratingService->topPosts($week ? 7 : 30, config('pagination.postsPerPage'));
+        $this->paginatorService->ensurePageExists($posts);
         $this->postService->withPaginatedPostStats($posts);
 
         return view('posts.list', [
@@ -178,26 +172,15 @@ class PageController extends Controller
             PostOrder::Views => [__('Best posts by views'), 'posts.views', 'best.views.paginate'],
         };
 
-        return view('posts.list', array_merge(
-            [
-                'seo' => $this->seoService->getSeoData($request),
-                'breadcrumb' => $breadcrumb,
-                'rankingRoute' => $route,
-                'rankingPageRoute' => $pageRoute,
-            ],
-            $this->getPaginationData($this->postService->paginateRankedPosts($order, $page))
-        ));
-    }
+        $posts = $this->postService->paginateRankedPosts($order, $page);
+        $this->paginatorService->ensurePageExists($posts);
 
-    private function getPaginationData(LengthAwarePaginator $posts): array
-    {
-        $pages = $this->paginatorService->calculatePages($posts);
-        
-        return [
+        return view('posts.list', [
+            'seo' => $this->seoService->getSeoData($request),
+            'breadcrumb' => $breadcrumb,
+            'rankingRoute' => $route,
+            'rankingPageRoute' => $pageRoute,
             'posts' => $posts,
-            'previousNumberPage' => $pages['previous'],
-            'nextNumberPage' => $pages['next'],
-            'lastNumberPage' => $pages['last']
-        ];
+        ]);
     }
 }

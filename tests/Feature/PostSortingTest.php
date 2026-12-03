@@ -51,6 +51,26 @@ class PostSortingTest extends TestCase
         $this->get($pageThree)->assertOk()->assertViewHas('posts', fn ($posts) => $posts->items()[0]['id'] === $third->id);
     }
 
+    public function test_public_pagination_preserves_query_parameters_and_limits_the_number_of_links(): void
+    {
+        config(['pagination.postsPerPage' => 1]);
+        for ($number = 1; $number <= 20; $number++) {
+            $this->createPost("page-post-{$number}");
+        }
+
+        $firstPage = route('posts.index', ['source' => 'feed']);
+        $lastPage = route('posts.paginate', ['id' => 20, 'source' => 'feed']);
+        $this->get(route('posts.paginate', 2).'?source=feed&page=9')->assertOk()
+            ->assertSee('href="'.$firstPage.'" rel="prev"', false)
+            ->assertDontSee(route('posts.paginate', ['id' => 1, 'source' => 'feed']))
+            ->assertSee($lastPage)
+            ->assertSee('&hellip;', false)
+            ->assertDontSee(route('posts.paginate', ['id' => 12, 'source' => 'feed']));
+        $this->get(route('posts.paginate', 21))->assertNotFound();
+        $this->get(route('posts.paginate', '999999999999999999999'))->assertNotFound();
+        $this->get(route('best.views.paginate', 21))->assertNotFound();
+    }
+
     public function test_comment_and_view_rankings_are_stable_for_equal_counts(): void
     {
         config(['pagination.postsPerPage' => 2]);

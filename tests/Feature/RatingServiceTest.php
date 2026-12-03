@@ -169,6 +169,7 @@ class RatingServiceTest extends TestCase
         config(['pagination.postsPerPage' => 1]);
         $this->get($month)->assertOk()->assertSee($month.'?page=2');
         $this->assertSame([$weekPost => 1], $this->rankings($month.'?page=2'));
+        $this->get($month.'?page=3')->assertNotFound();
 
 
         $this->actingAs($alice)->postJson(route('rating.post'), ['id' => $weekPost])->assertHeader('X-Rating-Voted', '0');

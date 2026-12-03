@@ -82,13 +82,8 @@ class CommentRepository implements CommentRepositoryInterface
     public function getPaginated(?int $page = null): LengthAwarePaginator
     {
         return Comment::with(['user.profile', 'post'])
-            ->latest()
-            ->paginate(
-                config('pagination.comments_per_page'),
-                ['*'],
-                'page',
-                $page
-            );
+            ->latest()->orderByDesc('id')
+            ->paginate(config('pagination.comments_per_page'), page: $page);
     }
 
     public function getUnverified(): array

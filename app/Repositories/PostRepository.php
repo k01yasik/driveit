@@ -106,13 +106,10 @@ class PostRepository implements PostRepositoryInterface
         return Post::findOrFail($postId)->toArray();
     }
 
-    public function getPaginatedPostsOrderedById(int $pageId, int $numberPosts): array
+    public function getPaginatedPostsOrderedById(int $pageId, int $numberPosts): LengthAwarePaginator
     {
-        return Post::orderByDesc('id')
-            ->skip(($pageId - 1) * $numberPosts)
-            ->take($numberPosts)
-            ->get()
-            ->toArray();
+        return Post::orderByDesc('id')->paginate($numberPosts, page: $pageId)
+            ->through(fn (Post $post) => $post->toArray());
     }
 
     public function getPostBySlugWithUserData(string $slug): array
@@ -219,11 +216,6 @@ class PostRepository implements PostRepositoryInterface
         }
 
         return $posts->orderByDesc('posts.id');
-    }
-
-    public function getPostsCount(): int
-    {
-        return Post::count();
     }
 
     public function getPublishedPostsCount(): int

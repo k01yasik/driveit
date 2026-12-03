@@ -72,7 +72,7 @@
                         </div>
                     @endforeach
                 </div>
-                @include('components.pagination')
+                @include('components.pagination', ['paginator' => $posts, 'firstRoute' => 'admin.posts', 'pageRoute' => 'admin.posts.paginate'])
             </div>
         </div>
     </div>
