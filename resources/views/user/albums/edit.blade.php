@@ -21,7 +21,11 @@
                         @method('PUT')
                         @csrf
                         <label for="name" class="required">{{ __('Album name')}}</label>
-                        <input name="name" id="name" type="text" value="{{$album->name}}" required>
+                        <input name="name" id="name" type="text" value="{{ is_string(old('name')) ? old('name') : $album->name }}" maxlength="191" required
+                               @error('name') aria-invalid="true" aria-describedby="album-name-error" @enderror>
+                        @error('name')
+                            <p id="album-name-error" role="alert">{{ $message }}</p>
+                        @enderror
                         <button type="submit" class="button btn-post-height right">{{ __('Update an album') }}</button>
                     </form>
                 </div>

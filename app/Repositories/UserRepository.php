@@ -62,11 +62,6 @@ class UserRepository implements UserRepositoryInterface
         return User::with('friends')->findOrFail($id)->toArray();
     }
 
-    public function getUserForAlbums(string $username): array
-    {
-        return User::with('profile', 'albums')->where('username', $username)->firstOrFail()->toArray();
-    }
-
     public function getAllUnbannedUsers(): array
     {
         return User::with('profile')->whereDoesntHave('rip')->get()->toArray();

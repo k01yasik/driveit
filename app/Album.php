@@ -8,7 +8,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Album extends Model
 {
+    public const POSTS_NAME = 'posts';
+
     protected $fillable = ['name', 'path', 'cover', 'user_id'];
+
+    public function isPostAlbum(): bool
+    {
+        return strtolower($this->name) === self::POSTS_NAME;
+    }
 
     public function user(): BelongsTo
     {

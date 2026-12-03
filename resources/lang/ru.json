@@ -146,6 +146,8 @@
   "Create an album": "Создать альбом",
   "New album": "Новый альбом",
   "Album name": "Название альбома",
+  "This album name is reserved.": "Это название альбома зарезервировано.",
+  "An album with this name already exists.": "Альбом с таким названием уже существует.",
   "Editing an album": "Редактирование альбома",
   "Update an album": "Обновить альбом",
   "No results found": "Результаты не найдены",
