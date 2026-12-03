@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Dto\ImageUploadDTO;
+use App\DTO\ImageUploadDTO;
 use App\Http\Requests\{AvatarImageRequest, BodyImageUpload, PostImageUpload};
+use App\Services\ImageService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -12,14 +13,14 @@ use Illuminate\Http\Request;
 class ImageUploadController extends Controller
 {
     public function __construct(
-        private ImageUploadService $imageUploadService
+        private readonly ImageUploadService $imageUploadService,
+        private readonly ImageService $imageService
     ) {}
 
     public function uploadPostImage(PostImageUpload $request): JsonResponse
     {
-        $dto = ImageUploadDTO::fromPostRequest($request);
-        $result = $this->imageUploadService->handlePostImageUpload($dto);
-        
+        $result = $this->imageUploadService->handlePostImageUpload($request->file('post_upload'));
+
         return response()->json($result);
     }
 
@@ -68,7 +69,7 @@ class ImageUploadController extends Controller
             'album' => 'required|integer',
             'id' => 'required|integer',
         ]);
-        $this->imageUploadService->deleteImage($request->user()->id, $data['album'], $data['id']);
+        $this->imageService->deleteImage($request->user()->id, $data['album'], $data['id']);
 
         return response()->json(['status' => 'success']);
     }

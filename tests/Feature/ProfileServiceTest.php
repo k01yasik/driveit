@@ -133,10 +133,16 @@ class ProfileServiceTest extends TestCase
 
         $this->actingAs($user)->postJson($route, array_replace($upload(), ['width' => 71]))
             ->assertUnprocessable()->assertJsonValidationErrors('avatar_upload');
-        Storage::disk('public')->assertMissing("avatars/{$user->id}.jpg");
+        $disk = Storage::disk('public');
+        $directory = "avatars/{$user->id}";
+        $this->assertSame([], $disk->allFiles($directory));
 
         $first = $this->postJson($route, $upload())->assertOk()->json('url');
+        $previousPaths = $disk->allFiles($directory);
+        $this->assertCount(1, $previousPaths);
         $second = $this->postJson($route, array_replace($upload(), ['height' => 40]))->assertOk()->json('url');
+        $disk->assertMissing($previousPaths[0]);
+        $this->assertCount(1, $disk->allFiles($directory));
         $this->assertNotSame($first, $second);
         $this->assertSame($second, $user->profile()->firstOrFail()->avatar);
     }

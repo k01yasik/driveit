@@ -7,8 +7,12 @@ use App\Image;
 interface ImageRepositoryInterface
 {
     public function create(array $imageData): Image;
-    public function getByPath(string $path): Image;
-    public function deleteByUserAndAlbum(int $userId, int $albumId, int $imageId): void;
-    public function deleteByUserAlbumNameAndUrl(int $userId, string $albumName, string $url): void;
+
+    public function findOwnedForUpdate(int $userId, int $albumId, int $imageId): Image;
+
+    public function delete(Image $image): void;
+
+    public function referencesPath(string $path): bool;
+
     public function getAllByAlbumId(int $albumId): array;
 }

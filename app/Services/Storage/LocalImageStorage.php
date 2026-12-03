@@ -5,6 +5,7 @@ namespace App\Services\Storage;
 use App\Contracts\ImageStorageInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class LocalImageStorage implements ImageStorageInterface
 {
@@ -18,14 +19,26 @@ class LocalImageStorage implements ImageStorageInterface
         return $path;
     }
 
-    public function storeAvatar($imageData, int $userId): string
+    public function storeAvatar(string $imageData, int $userId): string
     {
-        $path = 'avatars/'.$userId.'.jpg';
+        $path = 'avatars/'.$userId.'/'.Str::uuid().'.jpg';
         if (!Storage::disk('public')->put($path, $imageData)) {
             throw new \RuntimeException('Could not store the avatar.');
         }
 
         return $path;
+    }
+
+    public function getOwnedAvatarPath(string $url, int $userId): ?string
+    {
+        $url = explode('?', $url, 2)[0];
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!is_string($path) || !preg_match("~(?:^|/)(avatars/{$userId}(?:/[a-f0-9-]{36})?\\.jpg)$~D", $path, $matches)) {
+            return null;
+        }
+
+        // Match the disk URL as well, so external avatars with similar paths are ignored.
+        return $this->getUrl($matches[1]) === $url ? $matches[1] : null;
     }
 
     public function delete(string $path): bool

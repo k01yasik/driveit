@@ -2,12 +2,10 @@
 
 namespace App\Services\Interfaces;
 
-use Intervention\Image\Image as InterventionImage;
-use Psr\Http\Message\StreamInterface;
+use Illuminate\Http\UploadedFile;
 
 interface ImageProcessorInterface
 {
-    public function crop(mixed $imageSource, int $width, int $height, int $x, int $y): InterventionImage;
-    public function fit(mixed $imageSource, int $width, int $height): InterventionImage;
-    public function createStream(InterventionImage $image): StreamInterface;
+    /** @param array{x: int, y: int, width: int, height: int}|null $crop */
+    public function avatarJpeg(UploadedFile $file, ?array $crop): string;
 }

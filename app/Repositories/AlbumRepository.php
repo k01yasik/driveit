@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Repositories\Interfaces\AlbumRepositoryInterface;
 use App\Album;
+use App\User;
 use App\Dto\AlbumDTO;
 use Illuminate\Support\Str;
 
@@ -15,6 +16,16 @@ class AlbumRepository implements AlbumRepositoryInterface
             ['user_id', $userId],
             ['name', $albumName]
         ])->first();
+    }
+
+    public function getOrCreatePostAlbum(int $userId): Album
+    {
+        $user = User::lockForUpdate()->findOrFail($userId);
+
+        return $user->albums()->orderBy('id')->firstOrCreate(
+            ['name' => 'posts'],
+            ['path' => Str::random(10)]
+        );
     }
 
     public function save(AlbumDTO $albumDTO): Album

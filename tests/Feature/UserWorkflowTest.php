@@ -146,7 +146,10 @@ class UserWorkflowTest extends TestCase
             'height' => 50,
         ])->assertOk();
 
-        Storage::disk('public')->assertExists("avatars/{$alice->id}.jpg");
+        $disk = Storage::disk('public');
+        $paths = $disk->allFiles("avatars/{$alice->id}");
+        $this->assertCount(1, $paths);
+        $this->assertSame($disk->url($paths[0]), $response->json('url'));
         $this->assertSame($response->json('url'), $users->getCurrentUserWithProfile($alice->id)['profile']['avatar']);
     }
 
