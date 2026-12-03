@@ -152,16 +152,6 @@ class PostService
         return $this->postRepository->getPostsByMonth();
     }
 
-    public function getPostsForShow(string $slug): array
-    {
-        return $this->postRepository->getPostsForShow($slug);
-    }
-
-    public function getSuggestsWithStats(array $suggestIds): array
-    {
-        return $this->calculatePostStats($this->postRepository->getSuggests($suggestIds));
-    }
-
     public function incrementViews(int $postId): void
     {
         $this->postRepository->incrementViews($postId);

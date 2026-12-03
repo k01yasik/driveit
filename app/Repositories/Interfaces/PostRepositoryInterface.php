@@ -34,9 +34,7 @@ interface PostRepositoryInterface
 
     public function getPostsByMonth(): array;
 
-    public function getPostsForShow(string $slug): array;
-
-    public function getSuggests(array $ids): array;
+    public function getRelatedPosts(int $postId, int $limit): array;
 
     public function search(string $query): array;
 

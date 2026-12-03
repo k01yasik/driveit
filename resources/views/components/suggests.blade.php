@@ -6,7 +6,7 @@
         <div class="suggest-block col s12 m6 offset-m3 l4">
             <div class="suggest-top v-h-3 flex flex-v-center">
                 <a href="{{ route('user.profile', ['username' => $post['user']['username']]) }}" class="suggest-avatar-link">
-                    <img src="{{ $post['user']['profile']['avatar'] }}" class="suggest-avatar" alt="{{ $post['user']['username'] }}" />
+                    <img src="{{ $post['user']['profile']['avatar'] ?? asset('storage/avatars/user.svg') }}" class="suggest-avatar" alt="{{ $post['user']['username'] }}" />
                 </a>
                 <a href="{{ route('user.profile', ['username' => $post['user']['username']]) }}" class="suggest-post-author">{{ $post['user']['username'] }}</a>
             </div>

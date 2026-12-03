@@ -19,7 +19,7 @@ class PageControllerTest extends TestCase
         $seoService = $this->createStub(SeoService::class);
 
         $postSlug = 'test-post';
-        $expectedPost = ['id' => 1, 'title' => 'Test Post', 'description' => 'Test', 'image_path' => '/test.jpg', 'suggest' => []];
+        $expectedPost = ['id' => 1, 'title' => 'Test Post', 'description' => 'Test', 'image_path' => '/test.jpg'];
         $expectedComments = [['id' => 1, 'message' => 'Test comment']];
 
         $postService->expects($this->once())
@@ -32,12 +32,15 @@ class PageControllerTest extends TestCase
             ->with($expectedPost['id'])
             ->willReturn($expectedComments);
 
+        $suggestsService = $this->createMock(SuggestsService::class);
+        $suggestsService->expects($this->once())->method('forPost')->with(1)->willReturn([]);
+
         $controller = new PageController(
             $seoService,
             $commentService,
             $postService,
             $this->createStub(PaginatorService::class),
-            new SuggestsService(),
+            $suggestsService,
         );
 
         $response = $controller->show($postSlug);

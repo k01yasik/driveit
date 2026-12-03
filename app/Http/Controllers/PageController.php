@@ -139,19 +139,13 @@ class PageController extends Controller
             'post' => $post,
             'sortedComments' => $this->commentService->getNestedComments($post['id']),
             'authenticated' => Auth::check(),
-            'suggestPosts' => $this->getSuggestedPosts($post)
+            'suggestPosts' => $this->suggestsService->forPost($post['id'])
         ]);
     }
 
     public function notFound(): Response
     {
         return response()->view('errors.404', [], 404);
-    }
-
-    private function getSuggestedPosts(array $post): array
-    {
-        $suggestIds = $this->suggestsService->getSuggestsIds($post);
-        return $this->postService->getSuggestsWithStats($suggestIds);
     }
 
     private function getPostSeoData(array $post): array

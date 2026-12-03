@@ -114,7 +114,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostBySlugWithUserData(string $slug): array
     {
-        return Post::with(['user.profile', 'categories', 'suggest'])->withCardStats()
+        return Post::with(['user.profile', 'categories'])->withCardStats()
             ->published()->where('slug', $slug)->firstOrFail()->toArray();
     }
 
@@ -145,14 +145,32 @@ class PostRepository implements PostRepositoryInterface
             ->toArray();
     }
 
-    public function getPostsForShow(string $slug): array
+    public function getRelatedPosts(int $postId, int $limit): array
     {
-        return Post::with(['user.profile', 'categories', 'suggest'])->withCardStats()->published()->where('slug', $slug)->get()->toArray();
-    }
+        $saved = DB::table('suggests')->where('post_id', $postId)
+            ->selectRaw('suggest as post_id, id as first_link_id, NULL as shared_categories');
 
-    public function getSuggests(array $ids): array
-    {
-        return Post::with(['user.profile', 'categories'])->withCardStats()->published()->find($ids)->toArray();
+        $overlap = DB::table('category_post as source')
+            ->join('category_post as candidate', 'candidate.category_id', '=', 'source.category_id')
+            ->where('source.post_id', $postId)
+            ->where('candidate.post_id', '<>', $postId)
+            ->selectRaw('candidate.post_id, NULL as first_link_id, COUNT(*) as shared_categories')
+            ->groupBy('candidate.post_id');
+
+        $matches = DB::query()->fromSub($saved->unionAll($overlap), 'matches')
+            ->selectRaw('post_id, MIN(first_link_id) as first_link_id, MAX(shared_categories) as shared_categories')
+            ->groupBy('post_id');
+
+        return Post::query()->select('posts.*')->published()
+            ->joinSub($matches, 'related', 'related.post_id', '=', 'posts.id')
+            ->where('posts.id', '<>', $postId)
+            ->orderByRaw('CASE WHEN related.first_link_id IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('related.first_link_id')
+            ->orderByDesc('related.shared_categories')
+            ->orderByDesc('posts.date_published')
+            ->orderByDesc('posts.id')
+            ->with(['user.profile', 'categories'])->withCardStats()
+            ->limit($limit)->get()->toArray();
     }
 
     public function search(string $query): array
