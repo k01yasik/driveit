@@ -3,25 +3,33 @@
 namespace App\Services;
 
 use App\Services\Interfaces\ImageProcessorInterface;
-use GuzzleHttp\Psr7\Utils;
-use Intervention\Image\Image;
+use Illuminate\Http\UploadedFile;
+use Intervention\Image\Exceptions\DecoderException;
 use Intervention\Image\ImageManager;
-use Psr\Http\Message\StreamInterface;
+use InvalidArgumentException;
 
 class ImageProcessor implements ImageProcessorInterface
 {
-    public function crop(mixed $imageSource, int $width, int $height, int $x, int $y): Image
+    public function avatarJpeg(UploadedFile $file, ?array $crop): string
     {
-        return ImageManager::gd()->read($imageSource)->crop($width, $height, $x, $y);
-    }
+        try {
+            $image = ImageManager::gd()->read($file);
+        } catch (DecoderException $exception) {
+            throw new InvalidArgumentException(__('The avatar image could not be decoded.'), previous: $exception);
+        }
 
-    public function fit(mixed $imageSource, int $width, int $height): Image
-    {
-        return ImageManager::gd()->read($imageSource)->cover($width, $height);
-    }
+        if ($crop === null) {
+            $image->coverDown(512, 512);
+        } else {
+            ['x' => $x, 'y' => $y, 'width' => $width, 'height' => $height] = $crop;
+            if ($x < 0 || $y < 0 || $width < 1 || $height < 1
+                || $width > $image->width() - $x || $height > $image->height() - $y) {
+                throw new InvalidArgumentException(__('The crop area must fit inside the avatar image.'));
+            }
 
-    public function createStream(Image $image): StreamInterface
-    {
-        return Utils::streamFor((string) $image->toJpeg());
+            $image->crop($width, $height, $x, $y)->scaleDown(width: 512, height: 512);
+        }
+
+        return (string) $image->toJpeg(80);
     }
 }

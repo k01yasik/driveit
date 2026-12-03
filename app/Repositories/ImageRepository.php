@@ -2,58 +2,47 @@
 
 namespace App\Repositories;
 
-use App\Album;
 use App\Image;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
-use App\Exceptions\ImageNotFoundException;
+use RuntimeException;
 
 class ImageRepository implements ImageRepositoryInterface
 {
     public function create(array $imageData): Image
     {
-        return Image::create($imageData);
-    }
-
-    public function getByPath(string $path): Image
-    {
-        $image = Image::where('path', $path)->first();
-        
-        if (!$image) {
-            throw new ImageNotFoundException("Image with path {$path} not found");
+        $image = new Image($imageData);
+        if (!$image->save()) {
+            throw new RuntimeException('Could not save the image.');
         }
-        
+
         return $image;
     }
 
-    public function deleteByUserAndAlbum(int $userId, int $albumId, int $imageId): void
+    public function findOwnedForUpdate(int $userId, int $albumId, int $imageId): Image
     {
-        $image = Album::where('user_id', $userId)
-            ->where('id', $albumId)
-            ->firstOrFail()
-            ->images()
-            ->where('id', $imageId)
-            ->firstOrFail();
-            
-        $image->delete();
+        return Image::where('album_id', $albumId)
+            ->whereHas('album', fn ($album) => $album->where('user_id', $userId))
+            ->lockForUpdate()->findOrFail($imageId);
     }
 
-    public function deleteByUserAlbumNameAndUrl(int $userId, string $albumName, string $url): void
+    public function delete(Image $image): void
     {
-        $image = Album::where('user_id', $userId)
-            ->where('name', $albumName)
-            ->firstOrFail()
-            ->images()
-            ->where('url', $url)
-            ->firstOrFail();
-            
-        $image->delete();
+        $image->favorites()->delete();
+        if (!$image->delete()) {
+            throw new RuntimeException('Could not delete the image.');
+        }
+    }
+
+    public function referencesPath(string $path): bool
+    {
+        return Image::where('path', $path)->orWhere('path_thumbnail', $path)->exists();
     }
 
     public function getAllByAlbumId(int $albumId): array
     {
         return Image::withCount('favorites')
             ->where('album_id', $albumId)
-            ->latest()
+            ->latest()->orderByDesc('id')
             ->get()
             ->toArray();
     }

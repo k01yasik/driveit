@@ -211,7 +211,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
         // Изображения постов
         Route::post('/image-upload', [ImageUploadController::class, 'uploadPostImage'])->name('admin.posts.image.upload');
-        Route::delete('/image-destroy', [ImageUploadController::class, 'deleteImage'])->name('admin.posts.image.destroy');
     });
 
     // Управление комментариями
