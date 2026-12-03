@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\DTO\ImageUploadDTO;
-use App\Http\Requests\{AvatarImageRequest, BodyImageUpload, PostImageUpload};
+use App\Http\Requests\{AlbumImageUploadRequest, AvatarImageRequest, BodyImageUpload, PostImageUpload};
+use App\Services\AvatarUploadService;
 use App\Services\ImageService;
 use App\Services\ImageUploadService;
 use Illuminate\Http\JsonResponse;
@@ -14,21 +14,22 @@ class ImageUploadController extends Controller
 {
     public function __construct(
         private readonly ImageUploadService $imageUploadService,
+        private readonly AvatarUploadService $avatarUploads,
         private readonly ImageService $imageService
     ) {}
 
     public function uploadPostImage(PostImageUpload $request): JsonResponse
     {
-        $result = $this->imageUploadService->handlePostImageUpload($request->file('post_upload'));
+        $result = $this->imageUploadService->uploadCover($request->file('post_upload'));
 
         return response()->json($result);
     }
 
     public function uploadBodyImage(BodyImageUpload $request): JsonResponse
     {
-        $url = $this->imageUploadService->handleBodyImageUpload(
+        $url = $this->imageUploadService->uploadEditorAttachment(
             $request->user()->id,
-            $request->validated('type'),
+            $request->attachmentType(),
             $request->file('upload_image_form_input')
         );
 
@@ -37,9 +38,12 @@ class ImageUploadController extends Controller
 
     public function uploadAvatar(AvatarImageRequest $request): JsonResponse|RedirectResponse
     {
-        $dto = ImageUploadDTO::fromAvatarRequest($request);
-        $avatarUrl = $this->imageUploadService->handleAvatarUpload($dto);
-        
+        $avatarUrl = $this->avatarUploads->upload(
+            $request->user()->id,
+            $request->file('avatar_upload'),
+            $request->crop(),
+        );
+
         if ($request->boolean('profile_form')) {
             return redirect()->route('user.profile', ['username' => $request->user()->username]);
         }
@@ -47,14 +51,10 @@ class ImageUploadController extends Controller
         return response()->json(['url' => $avatarUrl]);
     }
 
-    public function uploadToAlbum(Request $request): JsonResponse
+    public function uploadToAlbum(AlbumImageUploadRequest $request): JsonResponse
     {
-        $data = $request->validate([
-            'album_name' => 'required|string',
-            'images_upload' => 'required|array|min:1',
-            'images_upload.*' => 'required|image|mimes:jpeg,png|max:5000',
-        ]);
-        $this->imageUploadService->handleAlbumImageUpload(
+        $data = $request->validated();
+        $this->imageUploadService->uploadAlbumPhotos(
             $request->user()->id,
             $data['album_name'],
             $data['images_upload']

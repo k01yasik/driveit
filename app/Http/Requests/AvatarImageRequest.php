@@ -21,4 +21,12 @@ class AvatarImageRequest extends FormRequest
             'height' => 'required_with:x,y,width|integer|min:1',
         ];
     }
+
+    /** @return array{x: int, y: int, width: int, height: int}|null */
+    public function crop(): ?array
+    {
+        $crop = $this->safe()->only(['x', 'y', 'width', 'height']);
+
+        return $crop === [] ? null : array_map('intval', $crop);
+    }
 }
