@@ -78,8 +78,11 @@ class CategoryServiceTest extends TestCase
 
         $pageTwo = route('category.paginate', ['repair', 2]);
         $this->get(route('category.show', 'repair'))->assertOk()->assertSee($pageTwo)
-            ->assertViewHas('lastNumberPage', 2)->assertSee(route('category.show', 'auto'));
+            ->assertViewHas('posts', fn ($posts) => $posts->lastPage() === 2)->assertSee(route('category.show', 'auto'));
         $this->get($pageTwo)->assertOk()->assertViewHas('posts', fn ($posts) => $posts->items()[0]['slug'] === 'first');
+        $this->get($pageTwo.'?source=category')->assertOk()
+            ->assertSee('href="'.route('category.show', ['category' => 'repair', 'source' => 'category']).'" rel="prev"', false);
+        $this->getJson(route('category.paginate', ['repair', 3]))->assertNotFound();
         $this->getJson(route('category.paginate', ['repair', 1]))->assertOk()->assertJsonPath('posts.0.slug', 'second');
         $first = Post::where('slug', 'first')->firstOrFail();
         $first->comments()->forceCreate([

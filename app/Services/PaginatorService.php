@@ -6,6 +6,11 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class PaginatorService
 {
+    public function ensurePageExists(LengthAwarePaginator $paginator): void
+    {
+        abort_if($paginator->currentPage() > $paginator->lastPage(), 404);
+    }
+
     /**
      * Calculate pagination metadata
      *

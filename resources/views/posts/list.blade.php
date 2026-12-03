@@ -32,53 +32,7 @@
 
     @each('components.post', $posts, 'post')
 
-    @if (isset($ratingPeriod))
-        @if ($posts->hasPages())
-            <div class="pagination-wrapper">
-                @if (!$posts->onFirstPage())
-                    <a href="{{ $posts->previousPageUrl() }}" rel="prev">{{ __('pagination.previous') }}</a>
-                @endif
-                <span>{{ $posts->currentPage() }} / {{ $posts->lastPage() }}</span>
-                @if ($posts->hasMorePages())
-                    <a href="{{ $posts->nextPageUrl() }}" rel="next">{{ __('pagination.next') }}</a>
-                @endif
-            </div>
-        @endif
-    @elseif ($posts->hasPages())
-        <div class="pagination-wrapper">
-            <ul class="pagination">
-                @if ($posts->onFirstPage())
-                    <li class="page-item disabled" aria-disabled="true" aria-label="@lang('pagination.previous')">
-                        <span class="page-link" aria-hidden="true">&lsaquo;</span>
-                    </li>
-                @else
-                    <li class="page-item">
-                        <a class="page-link" href="{{ $previousNumberPage === 1 ? route($rankingRoute) : route($rankingPageRoute, $previousNumberPage) }}" rel="prev" aria-label="@lang('pagination.previous')">&lsaquo;</a>
-                    </li>
-                @endif
-
-                @for ($i = 1; $i <= $lastNumberPage; $i++)
-                    @if ($i == $posts->currentPage())
-                        <li class="page-item active" aria-current="page"><span class="page-link">{{ $i }}</span></li>
-                    @else
-                        @if ($i == 1)
-                            <li class="page-item"><a class="page-link" href="{{ route($rankingRoute) }}">{{ $i }}</a></li>
-                        @else
-                            <li class="page-item"><a class="page-link" href="{{ route($rankingPageRoute, $i) }}">{{ $i }}</a></li>
-                        @endif
-                    @endif
-                @endfor
-
-                @if ($posts->hasMorePages())
-                    <li class="page-item">
-                        <a class="page-link" href="{{ route($rankingPageRoute, $nextNumberPage) }}" rel="next" aria-label="@lang('pagination.next')">&rsaquo;</a>
-                    </li>
-                @else
-                    <li class="page-item disabled" aria-disabled="true" aria-label="@lang('pagination.next')">
-                        <span class="page-link" aria-hidden="true">&rsaquo;</span>
-                    </li>
-                @endif
-            </ul>
-        </div>
-    @endif
+    @include('components.pagination', [
+        'paginator' => $posts, 'firstRoute' => $rankingRoute ?? null, 'pageRoute' => $rankingPageRoute ?? null,
+    ])
 @endsection

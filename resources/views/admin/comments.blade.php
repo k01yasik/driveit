@@ -27,6 +27,6 @@
             @endforeach
         </div>
 
-        @include('components.pagination', ['paginator' => $comments])
+        @include('components.pagination', ['paginator' => $comments, 'firstRoute' => 'admin.comments', 'pageRoute' => 'admin.comments.paginate'])
     @endif
 @endsection

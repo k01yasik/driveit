@@ -26,7 +26,7 @@ interface PostRepositoryInterface
 
     public function getById(int $postId): array;
 
-    public function getPaginatedPostsOrderedById(int $pageId, int $numberPosts): array;
+    public function getPaginatedPostsOrderedById(int $pageId, int $numberPosts): Paginator;
 
     public function getPaginatedPostsByCategoryId(int $categoryId, int $pageId, int $numberPosts): Paginator;
 
@@ -47,8 +47,6 @@ interface PostRepositoryInterface
     public function getTopPosts(int $count): array;
 
     public function getPostsForPage(int $pageId, int $numberPosts): array;
-
-    public function getPostsCount(): int;
 
     public function getPublishedPostsCount(): int;
 

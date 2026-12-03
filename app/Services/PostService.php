@@ -134,29 +134,7 @@ class PostService
 
     public function getPaginatedPostsOrderedById(int $id): LengthAwarePaginator
     {
-        $perPage = config('pagination.postsPerPage');
-
-        return $this->paginate(
-            $this->postRepository->getPaginatedPostsOrderedById($id, $perPage),
-            $this->postRepository->getPostsCount(),
-            $perPage,
-            $id
-        );
-    }
-
-    public function getPostsForPage(int $pageId, int $numberPosts): array
-    {
-        return $this->postRepository->getPostsForPage($pageId, $numberPosts);
-    }
-
-    public function getPostsPaginator(array $posts, int $pageId, int $numberPosts): LengthAwarePaginator
-    {
-        return $this->paginate($posts, $this->postRepository->getPublishedPostsCount(), $numberPosts, $pageId);
-    }
-
-    private function paginate(array $posts, int $total, int $perPage, int $page): LengthAwarePaginator
-    {
-        return new LengthAwarePaginator($posts, $total, $perPage, $page);
+        return $this->postRepository->getPaginatedPostsOrderedById($id, config('pagination.postsPerPage'));
     }
 
     public function search(string $query): array
@@ -226,13 +204,6 @@ class PostService
         return $posts->setCollection(collect($this->calculatePostStats($items)));
     }
 
-    public function getPagesCount(): int
-    {
-        $numberPosts = $this->postRepository->getPostsCount();
-
-        return (int) ceil($numberPosts / config('pagination.postsPerPage'));
-    }
-
     public function paginateRankedPosts(PostOrder $order, int $page): LengthAwarePaginator
     {
         $posts = $this->postRepository->paginateRankedPosts($order, $page, config('pagination.postsPerPage'));
@@ -240,9 +211,11 @@ class PostService
         return $this->withPaginatedPostStats($posts);
     }
 
-    public function calculateAndPaginate(array $posts, int $page): LengthAwarePaginator
+    public function paginatePublishedPosts(int $page): LengthAwarePaginator
     {
-        $posts = $this->calculatePostStats($posts);
-        return $this->getPostsPaginator($posts, $page, config('pagination.postsPerPage'));
+        $perPage = config('pagination.postsPerPage');
+        $posts = $this->calculatePostStats($this->postRepository->getPostsForPage($page, $perPage));
+
+        return new LengthAwarePaginator($posts, $this->postRepository->getPublishedPostsCount(), $perPage, $page);
     }
 }

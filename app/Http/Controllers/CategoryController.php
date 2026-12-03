@@ -23,10 +23,10 @@ class CategoryController extends Controller
     {
         $category = $this->categoryService->getCategoryByName($category);
         $posts = $this->postService->getPaginatedPostsByCategoryId($category->id, $id);
-        $pages = $this->paginatorService->calculatePages($posts);
+        $this->paginatorService->ensurePageExists($posts);
 
         if ($request->routeIs('category.paginate') && $request->expectsJson()) {
-            return response()->json(['posts' => PostCardResource::collection($posts->items())->resolve($request), 'pagination' => $pages]);
+            return response()->json(['posts' => PostCardResource::collection($posts->items())->resolve($request), 'pagination' => $this->paginatorService->calculatePages($posts)]);
         }
 
         $title = 'Статьи в категории ' . $category->displayName;
@@ -35,9 +35,6 @@ class CategoryController extends Controller
 
         return view('category.show', [
             'categoryName' => $category->name,
-            'lastNumberPage' => $pages['last'],
-            'nextNumberPage' => $pages['next'],
-            'previousNumberPage' => $pages['previous'],
             'posts' => $posts,
             'categories' => $this->categoryService->getCategoryNameWithParentName($category),
             'seo' => ['title' => $title . $suffix, 'description' => $description . $suffix],

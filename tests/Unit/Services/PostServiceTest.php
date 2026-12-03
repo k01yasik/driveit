@@ -37,7 +37,7 @@ class PostServiceTest extends TestCase
 
     public function test_post_stats_count_boolean_and_legacy_verification_values(): void
     {
-        $this->postRepository->expects($this->never())->method("getPostsCount");
+        $this->postRepository->expects($this->never())->method('getPublishedPostsCount');
 
         $post = [
             'rating' => [['rating' => 1], ['rating' => -1]],
@@ -54,16 +54,19 @@ class PostServiceTest extends TestCase
         $this->assertSame([$result], $this->postService->calculatePostStats([$post]));
     }
 
-    public function testCalculateAndPaginate()
+    public function test_paginating_published_posts_uses_the_configured_page_size(): void
     {
         $posts = array_fill(0, 10, ['rating' => [], 'comments' => []]);
+        config(['pagination.postsPerPage' => 10]);
         $page = 1;
+        $this->postRepository->expects($this->once())
+            ->method('getPostsForPage')->with($page, 10)->willReturn($posts);
 
         $this->postRepository->expects($this->once())
             ->method('getPublishedPostsCount')
             ->willReturn(10);
 
-        $result = $this->postService->calculateAndPaginate($posts, $page);
+        $result = $this->postService->paginatePublishedPosts($page);
 
         $this->assertInstanceOf(LengthAwarePaginator::class, $result);
     }

@@ -22,7 +22,7 @@ class AuthorPostController extends Controller
     {
         return view('user.posts.index', [
             'posts' => $request->user()->posts()->latest('id')
-                ->paginate(config('pagination.postsPerPage')),
+                ->paginate(config('pagination.postsPerPage'))->withQueryString(),
             'seo' => $this->seo('Мои посты'),
         ]);
     }

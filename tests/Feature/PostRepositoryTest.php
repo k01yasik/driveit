@@ -138,7 +138,7 @@ class PostRepositoryTest extends TestCase
         }
 
         $this->assertSame(3, $service->getPaginatedPostsOrderedById(1)->total());
-        $this->assertSame(2, $service->calculateAndPaginate($service->getPostsForPage(1, 1), 1)->total());
+        $this->assertSame(2, $service->paginatePublishedPosts(1)->total());
 
         $parameters = ['category' => 'test-category', 'id' => 2];
         $this->get(route('category.show', ['category' => 'test-category']))->assertOk();
@@ -147,6 +147,28 @@ class PostRepositoryTest extends TestCase
             ->assertJsonPath('pagination.last', 2)
             ->assertJsonPath('pagination.current', 2)
             ->assertJsonPath('posts.0.slug', 'first');
+    }
+
+    public function test_admin_post_pagination_keeps_drafts_and_returns_to_the_first_page(): void
+    {
+        (new \SeoTableSeeder())->run();
+        config(['pagination.postsPerPage' => 1]);
+        $admin = User::findOrFail($this->userId());
+        $admin->forceFill(['email_verified_at' => now()])->save();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        app(\App\Services\ProfileService::class)->initialize($admin);
+        foreach (['First draft', 'Second draft'] as $name) {
+            \App\Post::factory()->for($admin)->create([
+                'name' => $name, 'is_published' => false, 'date_published' => null,
+            ]);
+        }
+
+        $this->actingAs($admin)->get(route('admin.posts'))->assertOk()
+            ->assertSee('Second draft')->assertDontSee('First draft');
+        $this->get(route('admin.posts.paginate', 2))->assertOk()
+            ->assertSee('First draft')->assertDontSee('Second draft')
+            ->assertSee('href="'.route('admin.posts').'" rel="prev"', false);
+        $this->get(route('admin.posts.paginate', 3))->assertNotFound();
     }
 
     public function test_scheduled_visibility_expires_cached_listings_and_preserves_legacy_posts(): void

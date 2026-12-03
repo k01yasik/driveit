@@ -19,14 +19,14 @@ class NewsController extends Controller
     public function index(): View
     {
         return view('news.index', [
-            'news' => $this->newsService->getPaginatedNews(),
+            'news' => $this->newsService->getPaginatedNews()->withQueryString(),
             'seo' => ['title' => __('News'), 'description' => __('News')],
         ]);
     }
 
     public function adminIndex(): View
     {
-        return view('news.admin-index', ['news' => $this->newsService->getAdminNews()]);
+        return view('news.admin-index', ['news' => $this->newsService->getAdminNews()->withQueryString()]);
     }
 
     public function edit(News $news): View
