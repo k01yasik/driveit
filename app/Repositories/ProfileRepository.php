@@ -13,9 +13,10 @@ class ProfileRepository implements ProfileRepositoryInterface
         return $user->profile()->firstOrCreate([], ['avatar' => $avatarUrl, 'public' => false]);
     }
 
-    public function replaceAvatar(int $userId, string $avatarUrl): string
+    public function replaceAvatar(int $userId, string $avatarUrl): ?string
     {
-        $profile = Profile::where('user_id', $userId)->lockForUpdate()->firstOrFail();
+        $user = User::query()->lockForUpdate()->findOrFail($userId, ['id']);
+        $profile = $user->profile()->lockForUpdate()->firstOrNew([], ['public' => false]);
         $previousUrl = $profile->avatar;
         $profile->avatar = $avatarUrl;
         if (!$profile->save()) {

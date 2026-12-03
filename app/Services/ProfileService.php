@@ -25,7 +25,7 @@ class ProfileService
         $this->profileRepository->update($userId, ['avatar' => $avatarUrl]);
     }
 
-    public function replaceAvatar(int $userId, string $avatarUrl): string
+    public function replaceAvatar(int $userId, string $avatarUrl): ?string
     {
         return $this->profileRepository->replaceAvatar($userId, $avatarUrl);
     }

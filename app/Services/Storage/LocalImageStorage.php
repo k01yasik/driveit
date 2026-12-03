@@ -11,7 +11,9 @@ class LocalImageStorage implements ImageStorageInterface
 {
     public function store(UploadedFile $file, string $directory): string
     {
-        $path = Storage::disk('public')->putFile($directory, $file);
+        $extension = $file->guessExtension();
+        $name = Str::random(40).($extension === null ? '' : '.'.$extension);
+        $path = Storage::disk('public')->putFileAs($directory, $file, $name);
         if ($path === false) {
             throw new \RuntimeException('Could not store the image.');
         }

@@ -2,30 +2,22 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EditorAttachmentType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BodyImageUpload extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'upload_image_form_input' => 'required|image|mimes:jpeg,png|max:5000',
-            'type' => 'required|in:post,comment'
+            'type' => ['required', Rule::enum(EditorAttachmentType::class)],
         ];
+    }
+
+    public function attachmentType(): EditorAttachmentType
+    {
+        return EditorAttachmentType::from($this->validated('type'));
     }
 }

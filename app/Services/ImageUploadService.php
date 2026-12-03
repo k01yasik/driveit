@@ -3,111 +3,58 @@
 namespace App\Services;
 
 use App\Album;
-use App\Contracts\ImageStorageInterface;
-use App\DTO\ImageUploadDTO;
+use App\Enums\EditorAttachmentType;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
-use App\Services\Interfaces\ImageProcessorInterface;
+use App\Services\Storage\ImageUploadStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
-use InvalidArgumentException;
-use Throwable;
 
 class ImageUploadService
 {
     public function __construct(
-        private readonly AlbumService $albumService,
-        private readonly ImageRepositoryInterface $imageRepository,
-        private readonly ImageStorageInterface $storage,
-        private readonly ImageProcessorInterface $imageProcessor,
-        private readonly ImageService $imageService,
-        private readonly ProfileService $profileService
+        private readonly AlbumService $albums,
+        private readonly ImageRepositoryInterface $images,
+        private readonly ImageUploadStorage $storage,
     ) {
     }
 
-    public function handlePostImageUpload(UploadedFile $file): array
+    /** @return array{url: string, path: string} */
+    public function uploadCover(UploadedFile $file): array
     {
-        $path = $this->storage->store($file, 'posts');
-
-        try {
-            return ['url' => $this->storage->getUrl($path), 'path' => $path];
-        } catch (Throwable $exception) {
-            $this->imageService->discardFiles([$path]);
-            throw $exception;
-        }
+        return $this->storage->store($file, 'posts');
     }
 
-    public function handleBodyImageUpload(int $userId, string $type, UploadedFile $file): string
+    public function uploadEditorAttachment(int $userId, EditorAttachmentType $type, UploadedFile $file): string
     {
-        return $this->uploadAlbumFiles(
-            fn () => $this->albumService->getOrCreatePostAlbum($userId),
-            [$file],
-            '/'.$type
-        )[0];
-    }
-
-    public function handleAlbumImageUpload(int $userId, string $albumName, array $files): void
-    {
-        $this->uploadAlbumFiles(
-            fn () => $this->albumService->getForOwner($userId, $albumName),
-            $files
-        );
-    }
-
-    public function handleAvatarUpload(ImageUploadDTO $dto): string
-    {
-        try {
-            $jpeg = $this->imageProcessor->avatarJpeg($dto->file, $dto->cropData);
-        } catch (InvalidArgumentException $exception) {
-            throw ValidationException::withMessages(['avatar_upload' => $exception->getMessage()]);
-        }
-
-        return DB::transaction(function () use ($dto, $jpeg): string {
-            $path = $this->storage->storeAvatar($jpeg, $dto->userId);
-            DB::afterRollBack(fn () => $this->imageService->discardFiles([$path]));
-            $url = $this->storage->getUrl($path);
-            $previous = $this->profileService->replaceAvatar($dto->userId, $url);
-
-            DB::afterCommit(function () use ($previous, $dto): void {
-                try {
-                    $path = $this->storage->getOwnedAvatarPath($previous, $dto->userId);
-                    if ($path !== null) {
-                        $this->imageService->discardFiles([$path], preserveReferences: true);
-                    }
-                } catch (Throwable $exception) {
-                    report($exception);
-                }
-            });
-
-            return $url;
+        return DB::transaction(function () use ($userId, $type, $file): string {
+            return $this->storeAlbumImage($this->albums->getOrCreatePostAlbum($userId), $file, $type);
         }, 3);
     }
 
-    /**
-     * @param callable(): Album $resolveAlbum
-     * @param list<UploadedFile> $files
-     * @return list<string>
-     */
-    private function uploadAlbumFiles(callable $resolveAlbum, array $files, string $suffix = ''): array
+    /** @param array<array-key, UploadedFile> $files */
+    public function uploadAlbumPhotos(int $userId, string $albumName, array $files): void
     {
-        return DB::transaction(function () use ($resolveAlbum, $files, $suffix): array {
-            $album = $resolveAlbum();
-            $urls = [];
-
+        DB::transaction(function () use ($userId, $albumName, $files): void {
+            $album = $this->albums->getForOwner($userId, $albumName);
             foreach ($files as $file) {
-                $path = $this->storage->store($file, "albums/{$album->path}{$suffix}");
-                DB::afterRollBack(fn () => $this->imageService->discardFiles([$path]));
-                $url = $this->storage->getUrl($path);
-                $this->imageRepository->create([
-                    'album_id' => $album->id,
-                    'url' => $url,
-                    'path' => $path,
-                    'name' => $file->getClientOriginalName(),
-                ]);
-                $urls[] = $url;
+                $this->storeAlbumImage($album, $file);
             }
-
-            return $urls;
         }, 3);
+    }
+
+    private function storeAlbumImage(Album $album, UploadedFile $file, ?EditorAttachmentType $type = null): string
+    {
+        $directory = "albums/{$album->path}";
+        if ($type !== null) {
+            $directory .= '/'.$type->value;
+        }
+
+        $stored = $this->storage->store($file, $directory);
+        $this->images->create($stored + [
+            'album_id' => $album->id,
+            'name' => $file->getClientOriginalName(),
+        ]);
+
+        return $stored['url'];
     }
 }
