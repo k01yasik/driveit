@@ -2,46 +2,45 @@
 
 namespace App\Repositories;
 
-use App\Repositories\Interfaces\AlbumRepositoryInterface;
 use App\Album;
+use App\Repositories\Interfaces\AlbumRepositoryInterface;
 use App\User;
-use App\Dto\AlbumDTO;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class AlbumRepository implements AlbumRepositoryInterface
 {
-    public function getUserAlbumByName(string $albumName, int $userId): ?Album
+    public function listForOwner(int $ownerId): Collection
     {
-        return Album::where([
-            ['user_id', $userId],
-            ['name', $albumName]
-        ])->first();
+        return Album::where('user_id', $ownerId)->orderBy('id')->get();
     }
 
-    public function getOrCreatePostAlbum(int $userId): Album
+    public function findByName(int $ownerId, string $name): ?Album
     {
-        $user = User::lockForUpdate()->findOrFail($userId);
-
-        return $user->albums()->orderBy('id')->firstOrCreate(
-            ['name' => 'posts'],
-            ['path' => Str::random(10)]
-        );
+        return Album::where('user_id', $ownerId)->where('name', $name)->orderBy('id')->first();
     }
 
-    public function save(AlbumDTO $albumDTO): Album
+    public function lockOwner(int $ownerId): void
     {
-        return Album::create([
-            'name' => $albumDTO->name,
-            'path' => Str::random(10),
-            'user_id' => $albumDTO->userId
-        ]);
+        User::query()->lockForUpdate()->findOrFail($ownerId, ['id']);
     }
 
-    public function updateName(string $oldAlbumName, string $newAlbumName, int $userId): void
+    public function create(int $ownerId, string $name): Album
     {
-        Album::where([
-            ['name', $oldAlbumName],
-            ['user_id', $userId]
-        ])->update(['name' => $newAlbumName]);
+        $album = new Album(['user_id' => $ownerId, 'name' => $name, 'path' => (string) Str::uuid()]);
+        if (!$album->save()) {
+            throw new RuntimeException('Could not create the album.');
+        }
+
+        return $album;
+    }
+
+    public function rename(Album $album, string $name): void
+    {
+        $album->name = $name;
+        if (!$album->save()) {
+            throw new RuntimeException('Could not rename the album.');
+        }
     }
 }

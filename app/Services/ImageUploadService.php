@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Album;
 use App\Contracts\ImageStorageInterface;
 use App\DTO\ImageUploadDTO;
-use App\Exceptions\AlbumNotFoundException;
-use App\Repositories\Interfaces\AlbumRepositoryInterface;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
 use App\Services\Interfaces\ImageProcessorInterface;
 use Illuminate\Http\UploadedFile;
@@ -18,7 +16,7 @@ use Throwable;
 class ImageUploadService
 {
     public function __construct(
-        private readonly AlbumRepositoryInterface $albumRepository,
+        private readonly AlbumService $albumService,
         private readonly ImageRepositoryInterface $imageRepository,
         private readonly ImageStorageInterface $storage,
         private readonly ImageProcessorInterface $imageProcessor,
@@ -42,7 +40,7 @@ class ImageUploadService
     public function handleBodyImageUpload(int $userId, string $type, UploadedFile $file): string
     {
         return $this->uploadAlbumFiles(
-            fn () => $this->albumRepository->getOrCreatePostAlbum($userId),
+            fn () => $this->albumService->getOrCreatePostAlbum($userId),
             [$file],
             '/'.$type
         )[0];
@@ -51,8 +49,7 @@ class ImageUploadService
     public function handleAlbumImageUpload(int $userId, string $albumName, array $files): void
     {
         $this->uploadAlbumFiles(
-            fn () => $this->albumRepository->getUserAlbumByName($albumName, $userId)
-                ?? throw new AlbumNotFoundException('Album not found'),
+            fn () => $this->albumService->getForOwner($userId, $albumName),
             $files
         );
     }

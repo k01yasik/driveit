@@ -3,13 +3,18 @@
 namespace App\Repositories\Interfaces;
 
 use App\Album;
-use App\Dto\AlbumDTO;
+use Illuminate\Database\Eloquent\Collection;
 
 interface AlbumRepositoryInterface
 {
-    public function getUserAlbumByName(string $albumName, int $userId): ?Album;
-    public function getOrCreatePostAlbum(int $userId): Album;
+    /** @return Collection<int, Album> */
+    public function listForOwner(int $ownerId): Collection;
 
-    public function save(AlbumDTO $albumDTO): Album;
-    public function updateName(string $oldAlbumName, string $newAlbumName, int $userId): void;
+    public function findByName(int $ownerId, string $name): ?Album;
+
+    public function lockOwner(int $ownerId): void;
+
+    public function create(int $ownerId, string $name): Album;
+
+    public function rename(Album $album, string $name): void;
 }

@@ -18,7 +18,11 @@
                     <form method="POST" action="{{ route('user.albums.store', ['username' => $user['username']]) }}">
                         @csrf
                         <label for="name" class="required">{{ __('Album name')}}</label>
-                        <input name="name" id="name" type="text" required>
+                        <input name="name" id="name" type="text" value="{{ is_string(old('name')) ? old('name') : '' }}" maxlength="191" required
+                               @error('name') aria-invalid="true" aria-describedby="album-name-error" @enderror>
+                        @error('name')
+                            <p id="album-name-error" role="alert">{{ $message }}</p>
+                        @enderror
                         <button type="submit" class="button btn-post-height right">{{ __('Create an album') }}</button>
                     </form>
                 </div>

@@ -60,9 +60,4 @@ class UserService
     {
         return $this->userRepository->getUsersWithFriends($id);
     }
-
-    public function getUserForAlbums(string $username): array
-    {
-        return $this->userRepository->getUserForAlbums($username);
-    }
 }

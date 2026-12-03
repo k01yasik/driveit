@@ -32,12 +32,12 @@
                     @endif
                 </div>
                 <div class="album-grid">
-                    @foreach($user['albums'] as $album)
+                    @foreach($albums as $album)
                         <div class="album-wrapper">
                             <div class="album-caption">
-                                <a href="{{ route('user.albums.show', ['username' => $user['username'], 'albumname' => $album['name']]) }}" class="album-caption-link">{{ mb_strtoupper(mb_substr($album['name'], 0, 1)) . mb_substr($album['name'], 1) }}</a>
-                                @if ($currentUserProfile)
-                                    <a href="{{ route('user.albums.edit', ['username' => $user['username'], 'albumname' => $album['name']]) }}" class="edit-album right">
+                                <a href="{{ route('user.albums.show', ['username' => $user['username'], 'albumname' => $album->name]) }}" class="album-caption-link">{{ mb_strtoupper(mb_substr($album->name, 0, 1)) . mb_substr($album->name, 1) }}</a>
+                                @if ($currentUserProfile && !$album->isPostAlbum())
+                                    <a href="{{ route('user.albums.edit', ['username' => $user['username'], 'albumname' => $album->name]) }}" class="edit-album right">
                                         <svg version="1.1" class="edit-album-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
                                             <g>
                                                 <g>
@@ -66,10 +66,10 @@
                                 @endif
                             </div>
                             <div class="album-cover">
-                                @if ($album['cover'])
-                                    <img src="{{ $album['cover'] }}" alt="{{ $album['name'] }}">
+                                @if ($album->cover)
+                                    <img src="{{ $album->cover }}" alt="{{ $album->name }}">
                                 @else
-                                    <img src="/storage/cover/album-cover.jpg" alt="{{ $album['name'] }}">
+                                    <img src="/storage/cover/album-cover.jpg" alt="{{ $album->name }}">
                                 @endif
                             </div>
                         </div>

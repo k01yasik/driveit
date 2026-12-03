@@ -6,37 +6,36 @@ use App\Http\Requests\NewAlbumRequest;
 use App\Services\AlbumService;
 use App\Services\ImageService;
 use App\Services\SeoService;
-use App\Services\UserService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class UserAlbumsController extends Controller
 {
     public function __construct(
-        private SeoService $seoService,
-        private UserService $userService,
-        private AlbumService $albumService,
-        private ImageService $imageService
+        private readonly SeoService $seoService,
+        private readonly AlbumService $albumService,
+        private readonly ImageService $imageService
     ) {}
 
-    public function index(Request $request, string $username)
+    public function index(Request $request, string $username): View
     {
         return view('user.albums.index', [
             'seo' => $this->seoService->getSeoData($request, $username),
-            'user' => $this->userService->getUserForAlbums($username),
+            'albums' => $this->albumService->listForOwner($request->attributes->get('profileUser')->id),
         ]);
     }
 
-    public function create(Request $request)
+    public function create(Request $request): View
     {
         return view('user.albums.create', [
             'seo' => $this->seoService->getSeoData($request)
         ]);
     }
 
-    public function show(Request $request, string $username, string $albumname)
+    public function show(Request $request, string $username, string $albumname): View
     {
-        $album = $this->albumService->getUserAlbumByName($albumname, $request->attributes->get('profileUser')->id);
+        $album = $this->albumService->getForOwner($request->attributes->get('profileUser')->id, $albumname);
 
         return view('user.albums.show', [
             'seo' => $this->seoService->getSeoData($request, $album->name),
@@ -45,17 +44,16 @@ class UserAlbumsController extends Controller
         ]);
     }
 
-    public function store(NewAlbumRequest $request, string $username)
+    public function store(NewAlbumRequest $request, string $username): RedirectResponse
     {
-        $cleanAlbumName = clean($request->validated()['name']);
-        $this->albumService->createAlbum($cleanAlbumName, Auth::id());
+        $this->albumService->createAlbum($request->user()->id, $request->validated('name'));
 
         return redirect()->route('user.albums.index', compact('username'));
     }
 
-    public function edit(Request $request, string $username, string $albumname)
+    public function edit(Request $request, string $username, string $albumname): View
     {
-        $album = $this->albumService->getUserAlbumByName($albumname, Auth::id());
+        $album = $this->albumService->getEditableAlbum($request->user()->id, $albumname);
 
         return view('user.albums.edit', [
             'seo' => $this->seoService->getSeoData($request),
@@ -63,10 +61,9 @@ class UserAlbumsController extends Controller
         ]);
     }
 
-    public function update(NewAlbumRequest $request, string $username, string $albumname)
+    public function update(NewAlbumRequest $request, string $username, string $albumname): RedirectResponse
     {
-        $cleanAlbumName = clean($request->validated()['name']);
-        $this->albumService->updateName($albumname, $cleanAlbumName, Auth::id());
+        $this->albumService->renameAlbum($request->user()->id, $albumname, $request->validated('name'));
 
         return redirect()->route('user.albums.index', compact('username'));
     }
