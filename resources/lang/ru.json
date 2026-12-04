@@ -247,5 +247,6 @@
   "Comment": "Комментарий",
   "No changes to the comment.": "Комментарий не изменился.",
   "Changes will be sent for moderation.": "Изменения будут отправлены на модерацию.",
+  "Enter a message.": "Введите сообщение.",
   "The message field is required.": "Введите текст комментария."
 }

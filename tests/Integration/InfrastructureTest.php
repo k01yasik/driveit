@@ -2,7 +2,7 @@
 
 namespace Tests\Integration;
 
-use App\Events\MessageSaved;
+use App\Friend;
 use App\Post;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use App\Services\MessageService;
@@ -40,13 +40,21 @@ class InfrastructureTest extends TestCase
         Log::spy();
         [$sender, $recipient] = User::factory()->count(2)->create()->all();
         $messages = app(MessageService::class);
-        $message = $messages->createMessage($sender->id, $recipient->id, 'Queue test');
+        Friend::create(['user_id' => $recipient->id, 'friend_id' => $sender->id, 'owner' => false, 'confirmed' => true]);
         $queue = Queue::connection('redis');
         $this->assertSame(0, $queue->size());
+        DB::beginTransaction();
+        try {
+            $text = str_repeat('а', 500);
+            $this->assertSame($text, $messages->send($sender, $recipient->id, $text)->refresh()->text);
+            $this->assertSame(0, $queue->size());
+        } finally {
+            DB::rollBack();
+        }
+        $this->assertSame(0, $queue->size());
 
-        DB::transaction(function () use ($messages, $message, $queue): void {
-            $id = $messages->addMessage($message);
-            broadcast(new MessageSaved($message, $id));
+        DB::transaction(function () use ($messages, $sender, $recipient, $queue): void {
+            $messages->send($sender, $recipient->id, 'Queue test');
             $this->assertSame(0, $queue->size());
         });
 
