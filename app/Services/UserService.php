@@ -55,9 +55,4 @@ class UserService
     {
         return $this->userRepository->getAllPublicUsers($id);
     }
-
-    public function getUsersWithFriends(int $id): array
-    {
-        return $this->userRepository->getUsersWithFriends($id);
-    }
 }

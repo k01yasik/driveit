@@ -3,13 +3,22 @@
 namespace App\Repositories;
 
 use App\Friend;
-use App\User;
 use App\Repositories\Interfaces\FriendRepositoryInterface;
+use App\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class FriendRepository implements FriendRepositoryInterface
 {
+    public function lockUsers(int $firstId, int $secondId): array
+    {
+        $first = User::whereKey(min($firstId, $secondId))->lockForUpdate()->firstOrFail();
+        $second = User::whereKey(max($firstId, $secondId))->lockForUpdate()->firstOrFail();
+
+        return $first->id === $firstId ? [$first, $second] : [$second, $first];
+    }
+
     public function getPendingRequestsCount(int $userId): int
     {
         return Friend::pendingRequestsToUser($userId)->distinct()->count('user_id');
@@ -17,94 +26,73 @@ class FriendRepository implements FriendRepositoryInterface
 
     public function createFriendRequest(int $senderId, int $recipientId): bool
     {
-        return DB::transaction(function () use ($senderId, $recipientId) {
-            $this->lockUsers($senderId, $recipientId);
+        $pair = $this->between($senderId, $recipientId);
+        $existing = (clone $pair)->where(fn (Builder $row) => $row->where('owner', true)->orWhere('confirmed', true))
+            ->lockForUpdate()->first(['id']);
+        if ($existing !== null) {
+            return false;
+        }
 
-            $existing = Friend::where('user_id', $senderId)->where('friend_id', $recipientId)->exists()
-                || Friend::where('user_id', $recipientId)->where('friend_id', $senderId)->exists();
-            if ($existing) {
-                return false;
-            }
+        // A pending mirror without the sender's row is left over from an incomplete request.
+        $pair->delete();
+        $this->save(new Friend(['user_id' => $senderId, 'friend_id' => $recipientId, 'owner' => true]));
+        $this->save(new Friend(['user_id' => $recipientId, 'friend_id' => $senderId, 'owner' => false]));
 
-            Friend::create(['user_id' => $senderId, 'friend_id' => $recipientId, 'owner' => true]);
-            Friend::create(['user_id' => $recipientId, 'friend_id' => $senderId, 'owner' => false]);
-
-            return true;
-        }, 3);
+        return true;
     }
 
     public function getPendingRequests(int $userId): Collection
     {
-        return Friend::with(['user', 'user.profile'])
-            ->pendingRequestsToUser($userId)
-            ->get()->unique('user_id')->values();
+        return Friend::with('user.profile')->pendingRequestsToUser($userId)
+            ->orderBy('id')->get()->unique('user_id')->values();
     }
 
     public function getFriends(int $userId): Collection
     {
-        return Friend::with(['user', 'user.profile'])
-            ->confirmedFriendsOfUser($userId)
-            ->get()->unique('user_id')->values();
+        return Friend::with('user.profile')->confirmedFriendsOfUser($userId)
+            ->orderBy('id')->get()->unique('user_id')->values();
     }
 
     public function confirmFriendRequest(int $senderId, int $recipientId): bool
     {
-        return DB::transaction(function () use ($senderId, $recipientId) {
-            $this->lockUsers($senderId, $recipientId);
+        $updated = Friend::pendingRequestsToUser($recipientId)
+            ->where('user_id', $senderId)->update(['confirmed' => true]);
 
-            $updated = Friend::pendingRequestsToUser($recipientId)
-                ->where('user_id', $senderId)
-                ->update(['confirmed' => true]);
+        if ($updated === 0) {
+            return false;
+        }
 
-            if ($updated === 0) {
-                return false;
-            }
+        $reverse = $this->direction($recipientId, $senderId);
+        if ((clone $reverse)->lockForUpdate()->first(['id']) !== null) {
+            $reverse->where('confirmed', false)->update(['confirmed' => true]);
+        } else {
+            $this->save(new Friend([
+                'user_id' => $recipientId, 'friend_id' => $senderId, 'owner' => false, 'confirmed' => true,
+            ]));
+        }
 
-            Friend::firstOrCreate(
-                ['user_id' => $recipientId, 'friend_id' => $senderId],
-                ['owner' => false, 'confirmed' => true]
-            );
-            Friend::where('user_id', $recipientId)->where('friend_id', $senderId)
-                ->where('confirmed', false)
-                ->update(['confirmed' => true]);
-
-            return true;
-        }, 3);
+        return true;
     }
 
     public function getOutgoingRequests(int $userId): Collection
     {
         return Friend::with('recipient.profile')->where('user_id', $userId)
             ->where('owner', true)->where('confirmed', false)
-            ->get()->unique('friend_id')->values();
+            ->orderBy('id')->get()->unique('friend_id')->values();
     }
 
-    public function dismissRequest(int $userId, int $otherId, bool $outgoing): void
+    public function dismissRequest(int $senderId, int $recipientId): void
     {
-        [$senderId, $recipientId] = $outgoing ? [$userId, $otherId] : [$otherId, $userId];
-
-        DB::transaction(function () use ($senderId, $recipientId) {
-            $this->lockUsers($senderId, $recipientId);
-            $pending = Friend::pendingRequestsToUser($recipientId)->where('user_id', $senderId);
-
-            if ($pending->delete()) {
-                Friend::where('user_id', $recipientId)->where('friend_id', $senderId)
-                    ->where('owner', false)->where('confirmed', false)->delete();
-            }
-        }, 3);
+        Friend::pendingRequestsToUser($recipientId)->where('user_id', $senderId)->delete();
+        $this->direction($recipientId, $senderId)->where('owner', false)->where('confirmed', false)->delete();
     }
 
     public function removeFriend(int $userId, int $friendId): void
     {
-        DB::transaction(function () use ($userId, $friendId) {
-            $this->lockUsers($userId, $friendId);
-
-            if ($this->areFriends($userId, $friendId) || $this->areFriends($friendId, $userId)) {
-                Friend::where(fn ($pair) => $pair->where('user_id', $userId)->where('friend_id', $friendId))
-                    ->orWhere(fn ($pair) => $pair->where('user_id', $friendId)->where('friend_id', $userId))
-                    ->delete();
-            }
-        }, 3);
+        $pair = $this->between($userId, $friendId);
+        if ((clone $pair)->where('confirmed', true)->lockForUpdate()->first(['id']) !== null) {
+            $pair->delete();
+        }
     }
 
     public function areFriends(int $userId, int $friendId): bool
@@ -112,9 +100,32 @@ class FriendRepository implements FriendRepositoryInterface
         return Friend::confirmedFriendsOfUser($userId)->where('user_id', $friendId)->exists();
     }
 
-    private function lockUsers(int $firstUserId, int $secondUserId): void
+    public function getDirectoryRelationships(int $userId): Collection
     {
-        User::whereKey(min($firstUserId, $secondUserId))->lockForUpdate()->firstOrFail();
-        User::whereKey(max($firstUserId, $secondUserId))->lockForUpdate()->firstOrFail();
+        return Friend::query()->where(function (Builder $rows) use ($userId): void {
+            $rows->where(fn (Builder $incoming) => $incoming->where('friend_id', $userId)
+                ->where(fn (Builder $row) => $row->where('owner', true)->orWhere('confirmed', true)))
+                ->orWhere(fn (Builder $outgoing) => $outgoing->where('user_id', $userId)
+                    ->where('owner', true)->where('confirmed', false));
+        })->whereColumn('user_id', '<>', 'friend_id')->get(['user_id', 'friend_id', 'confirmed']);
+    }
+
+    private function direction(int $userId, int $friendId): Builder
+    {
+        return Friend::where('user_id', $userId)->where('friend_id', $friendId);
+    }
+
+    private function between(int $firstId, int $secondId): Builder
+    {
+        return Friend::where(fn (Builder $pair) => $pair
+            ->where(fn (Builder $row) => $row->where('user_id', $firstId)->where('friend_id', $secondId))
+            ->orWhere(fn (Builder $row) => $row->where('user_id', $secondId)->where('friend_id', $firstId)));
+    }
+
+    private function save(Friend $friend): void
+    {
+        if (!$friend->save()) {
+            throw new RuntimeException('Could not save the friendship record.');
+        }
     }
 }

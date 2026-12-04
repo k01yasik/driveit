@@ -4,7 +4,7 @@
 namespace App\Http\View\Composers;
 
 use App\MaintenanceReminder;
-use App\Services\FriendService;
+use App\Services\Interfaces\FriendServiceInterface;
 use App\Services\MessageService;
 use App\Services\UserService;
 use Illuminate\View\View;
@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Auth;
 class ProfileComposer
 {
     protected UserService $userService;
-    protected FriendService $friendService;
+    protected FriendServiceInterface $friendService;
 
     public function __construct(UserService $userService,
-                                FriendService $friendService,
+                                FriendServiceInterface $friendService,
                                 private MessageService $messageService)
     {
         $this->userService = $userService;
@@ -35,7 +35,7 @@ class ProfileComposer
         $currentUserProfile = $user['id'] === $currentUserId;
 
         $friendRequestCount = $currentUserProfile
-            ? $this->friendService->getFriendsCount($currentUserId)
+            ? $this->friendService->getPendingRequestsCount($currentUserId)
             : 0;
         $view->with('user', $user)
             ->with('currentUserProfile', $currentUserProfile)

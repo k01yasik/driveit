@@ -2,23 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\ConfirmFriendRequest;
 use App\Services\UserService;
-use App\Services\FriendService;
+use App\Services\Interfaces\FriendServiceInterface;
 use App\Services\MessageService;
 use App\Services\SeoService;
 use App\Services\ProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use App\User;
 
 class UserPageController extends Controller
 {
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
-        private FriendService $friendService,
+        private FriendServiceInterface $friendService,
         private MessageService $messageService,
         private ProfileService $profileService
     ) {}
@@ -155,9 +153,7 @@ class UserPageController extends Controller
         $validated = $request->validate(['id' => 'required|integer|exists:users,id|not_in:'.Auth::id()]);
         $user = Auth::user();
 
-        if ($this->friendService->acceptFriendRequest($validated['id'], $user->id)) {
-            event(new ConfirmFriendRequest($user, User::findOrFail($validated['id'])));
-        }
+        $this->friendService->acceptFriendRequest($validated['id'], $user->id);
 
         return $request->expectsJson()
             ? response()->noContent()

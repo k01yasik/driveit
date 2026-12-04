@@ -15,6 +15,8 @@ class Friend extends Model
     ];
 
     protected $casts = [
+        'user_id' => 'integer',
+        'friend_id' => 'integer',
         'owner' => 'boolean',
         'confirmed' => 'boolean',
     ];

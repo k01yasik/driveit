@@ -2,71 +2,116 @@
 
 namespace App\Services;
 
+use App\Events\ConfirmFriendRequest;
+use App\Events\FriendRequestSent;
 use App\Repositories\Interfaces\FriendRepositoryInterface;
+use App\Services\Interfaces\FriendServiceInterface;
+use App\User;
+use Closure;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
-class FriendService implements Interfaces\FriendServiceInterface
+class FriendService implements FriendServiceInterface
 {
-    public function __construct(
-        private FriendRepositoryInterface $friendRepository
-    ) {
+    public function __construct(private readonly FriendRepositoryInterface $friends)
+    {
     }
 
-    public function getConfirmedFriendsIds(Collection $friends): array
+    /** @return array{confirmedFriends: list<int>, incomingFriends: list<int>, requestedFriends: list<int>} */
+    public function getDirectoryStatus(int $userId): array
     {
-        return $friends
-            ->where('confirmed', true)
-            ->pluck('friend_id')
-            ->toArray();
+        $confirmed = $incoming = $outgoing = [];
+        foreach ($this->friends->getDirectoryRelationships($userId) as $row) {
+            if ($row->confirmed) {
+                $confirmed[$row->user_id] = true;
+            } elseif ($row->friend_id === $userId) {
+                $incoming[$row->user_id] = true;
+            } else {
+                $outgoing[$row->friend_id] = true;
+            }
+        }
+
+        return [
+            'confirmedFriends' => array_keys($confirmed),
+            'incomingFriends' => array_keys($incoming),
+            'requestedFriends' => array_keys($incoming + $outgoing),
+        ];
     }
 
-    public function getRequestedFriendsIds(Collection $friends): array
+    public function getPendingRequestsCount(int $userId): int
     {
-        return $friends->pluck('friend_id')->toArray();
-    }
-
-    public function getFriendsCount(int $userId): int
-    {
-        return $this->friendRepository->getPendingRequestsCount($userId);
+        return $this->friends->getPendingRequestsCount($userId);
     }
 
     public function sendFriendRequest(int $senderId, int $recipientId): bool
     {
-        return $this->friendRepository->createFriendRequest($senderId, $recipientId);
+        return $this->changePair($senderId, $recipientId, function (User $sender, User $recipient): bool {
+            abort_unless($recipient->profile?->public && !$recipient->rip()->exists(), 404);
+
+            if (!$this->friends->createFriendRequest($sender->id, $recipient->id)) {
+                return false;
+            }
+
+            DB::afterCommit(fn () => FriendRequestSent::dispatch($sender, $recipient));
+
+            return true;
+        });
+    }
+
+    public function acceptFriendRequest(int $senderId, int $recipientId): bool
+    {
+        return $this->changePair($senderId, $recipientId, function (User $sender, User $recipient): bool {
+            if (!$this->friends->confirmFriendRequest($sender->id, $recipient->id)) {
+                return false;
+            }
+
+            DB::afterCommit(fn () => ConfirmFriendRequest::dispatch($recipient, $sender));
+
+            return true;
+        });
     }
 
     public function getPendingRequests(int $userId): Collection
     {
-        return $this->friendRepository->getPendingRequests($userId);
+        return $this->friends->getPendingRequests($userId);
     }
 
     public function getFriends(int $userId): Collection
     {
-        return $this->friendRepository->getFriends($userId);
+        return $this->friends->getFriends($userId);
     }
 
     public function getOutgoingRequests(int $userId): Collection
     {
-        return $this->friendRepository->getOutgoingRequests($userId);
+        return $this->friends->getOutgoingRequests($userId);
     }
 
     public function dismissRequest(int $userId, int $otherId, bool $outgoing): void
     {
-        $this->friendRepository->dismissRequest($userId, $otherId, $outgoing);
+        [$senderId, $recipientId] = $outgoing ? [$userId, $otherId] : [$otherId, $userId];
+
+        $this->changePair($senderId, $recipientId, fn () => $this->friends->dismissRequest($senderId, $recipientId));
     }
 
     public function removeFriend(int $userId, int $friendId): void
     {
-        $this->friendRepository->removeFriend($userId, $friendId);
+        $this->changePair($userId, $friendId, fn () => $this->friends->removeFriend($userId, $friendId));
     }
 
     public function areFriends(int $userId, int $friendId): bool
     {
-        return $this->friendRepository->areFriends($userId, $friendId);
+        return $userId !== $friendId && $this->friends->areFriends($userId, $friendId);
     }
 
-    public function acceptFriendRequest(int $requestId, int $currentUserId): bool
+    /** @param Closure(User, User): (bool|null) $change */
+    private function changePair(int $firstId, int $secondId, Closure $change): bool
     {
-        return $this->friendRepository->confirmFriendRequest($requestId, $currentUserId);
+        if ($firstId === $secondId) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($firstId, $secondId, $change): bool {
+            return $change(...$this->friends->lockUsers($firstId, $secondId)) ?? false;
+        }, 3);
     }
 }
