@@ -2,15 +2,16 @@
 
 namespace App\Events;
 
-use App\Entities\Message;
+use App\Message;
 use App\User;
+use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Broadcasting\InteractsWithSockets;
 
-class MessageSaved implements ShouldBroadcast
+class MessageSaved implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -21,30 +22,14 @@ class MessageSaved implements ShouldBroadcast
     public string $messageText;
     public int $messageId = 0;
 
-    public function __construct(Message $message, int $messageId)
+    public function __construct(Message $message, User $sender, User $recipient)
     {
-        $this->messageId = $messageId;
-        $this->initializeRecipient($message);
-        $this->initializeSender($message);
-        $this->initializeMessageDetails($message);
-    }
-
-    private function initializeRecipient(Message $message): void
-    {
-        $this->recipient = User::findOrFail($message->getFriendId());
-    }
-
-    private function initializeSender(Message $message): void
-    {
-        $sender = User::with('profile')->findOrFail($message->getUserId());
+        $this->recipient = $recipient;
         $this->sender = $sender;
         $this->senderProfileUrl = route('user.profile', ['username' => $sender->username]);
-    }
-
-    private function initializeMessageDetails(Message $message): void
-    {
-        $this->messageText = $message->getText();
-        $this->formattedCreatedAt = $message->getCreatedAt()->toDateTimeString();
+        $this->formattedCreatedAt = $message->created_at->toDateTimeString();
+        $this->messageText = $message->text;
+        $this->messageId = $message->id;
     }
 
     public function broadcastOn(): PrivateChannel
@@ -59,7 +44,7 @@ class MessageSaved implements ShouldBroadcast
                 'id' => $this->sender->id,
                 'username' => $this->sender->username,
                 'profile_url' => $this->senderProfileUrl,
-                'avatar' => $this->sender->profile->avatar ?? null,
+                'avatar' => $this->sender->profile?->avatar,
             ],
             'message' => [
                 'id' => $this->messageId,

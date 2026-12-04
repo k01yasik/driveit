@@ -15,6 +15,9 @@ class Message extends Model
     ];
 
     protected $casts = [
+        'user_id' => 'integer',
+        'friend_id' => 'integer',
+        'new' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

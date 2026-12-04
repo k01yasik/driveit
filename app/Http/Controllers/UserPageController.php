@@ -138,12 +138,7 @@ class UserPageController extends Controller
     public function messages(Request $request, string $username)
     {
         $seo = $this->seoService->getSeoData($request, $username);
-        $userId = Auth::id();
-        $threads = $this->messageService->getThreads($userId);
-
-        foreach ($this->friendService->getFriends($userId) as $friendship) {
-            $threads[$friendship->user_id] ??= ['user' => $friendship->user, 'latest' => null, 'unread' => 0];
-        }
+        $threads = $this->messageService->getInbox(Auth::id());
 
         return view('user.messages', compact('seo', 'threads'));
     }
