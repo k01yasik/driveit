@@ -82,13 +82,4 @@ final class CachedUserRepository implements UserRepositoryInterface
     {
         return $this->userRepository->getAllPublicUsers($id);
     }
-
-    /**
-     * @param int $id
-     * @return array
-     */
-    public function getUsersWithFriends(int $id): array
-    {
-        return $this->userRepository->getUsersWithFriends($id);
-    }
 }

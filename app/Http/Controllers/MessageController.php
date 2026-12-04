@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Events\MessageSaved;
 use App\Http\Requests\MessageRequest;
 use App\Services\MessageService;
-use App\Services\FriendService;
+use App\Services\Interfaces\FriendServiceInterface;
 
 class MessageController extends Controller
 {
     public function __construct(
-        private FriendService $friendService,
+        private FriendServiceInterface $friendService,
         private MessageService $messageService
     ) {}
 

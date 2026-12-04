@@ -21,6 +21,4 @@ interface UserRepositoryInterface
     public function getAllPublicUsers(int $id): array;
 
     public function getAllUnbannedUsers(): array;
-
-    public function getUsersWithFriends(int $id): array;
 }
