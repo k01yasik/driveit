@@ -4,31 +4,28 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use \ReCaptcha\ReCaptcha;
+use Illuminate\Validation\ValidationException;
+use ReCaptcha\ReCaptcha;
 
 class Captcha
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param Request $request
-     * @param Closure $next
-     * @return mixed
-     */
     public function handle(Request $request, Closure $next)
     {
-        $recaptcha = new ReCaptcha(config('recaptcha.private_key'));
+        $token = $request->input('recaptcha_token');
+        $secret = config('recaptcha.private_key');
 
-        $response = $recaptcha->setExpectedHostname($request->server('SERVER_NAME'))
-            ->setScoreThreshold(0.7)
-            ->verify($request->recaptcha_token, $request->server('REMOTE_ADDR'));
-
-        if (!$response->isSuccess()) {
-            redirect()->back()->withErrors(['recaptcha' => 'ReCaptcha field is required.']);
+        if (!is_string($secret) || $secret === '' || !is_string($token) || $token === '') {
+            throw ValidationException::withMessages(['recaptcha' => 'Не удалось пройти проверку reCAPTCHA. Попробуйте ещё раз.']);
         }
 
-        if ($response->getScore() < 0.7) {
-            redirect()->back()->withErrors(['recaptcha' => 'Failed to validate captcha']);
+        $response = (new ReCaptcha($secret))
+            ->setExpectedHostname(parse_url(config('app.url'), PHP_URL_HOST))
+            ->setExpectedAction('registration')
+            ->setScoreThreshold(0.7)
+            ->verify($token, $request->ip());
+
+        if (!$response->isSuccess()) {
+            throw ValidationException::withMessages(['recaptcha' => 'Не удалось пройти проверку reCAPTCHA. Попробуйте ещё раз.']);
         }
 
         return $next($request);
