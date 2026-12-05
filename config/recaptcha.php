@@ -1,6 +1,6 @@
 <?php
 
 return [
-    'public_key' => env('GOOGLE_CAPTCHA_PUBLIC_KEY'),
-    'private_key' => env('GOOGLE_CAPTCHA_PRIVATE_KEY'),
+    'public_key' => env('RECAPTCHA_SITE_KEY'),
+    'private_key' => env('RECAPTCHA_SECRET_KEY'),
 ];
