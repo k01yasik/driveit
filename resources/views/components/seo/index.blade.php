@@ -1,3 +1,5 @@
+@props(['title', 'description', 'url', 'image' => null, 'type' => null])
+
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
 <meta property="twitter:url" content="{{ $url }}">

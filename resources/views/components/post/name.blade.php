@@ -1,1 +1,1 @@
-<h2 class="{{ $class }}">{{ $slot }}</h2>
+<h2 {{ $attributes }}>{{ $slot }}</h2>

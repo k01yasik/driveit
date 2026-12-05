@@ -1,1 +1,3 @@
-<img src="{{ $src }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" class="{{ $class }}" />
+@props(['src', 'alt' => ''])
+
+<img src="{{ $src }}" alt="{{ $alt }}" {{ $attributes }} />

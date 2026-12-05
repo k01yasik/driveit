@@ -1,1 +1,3 @@
-<a href="{{ $href }}" class="{{ $class }}">{{ $slot }}</a>
+@props(['href'])
+
+<a href="{{ $href }}" {{ $attributes }}>{{ $slot }}</a>

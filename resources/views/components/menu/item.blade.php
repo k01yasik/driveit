@@ -1,1 +1,3 @@
-<li {{ $attributes->whereStartsWith('class') }}><a href="{{ $href }}">{{ $slot }}</a></li>
+@props(['href'])
+
+<li {{ $attributes }}><a href="{{ $href }}">{{ $slot }}</a></li>

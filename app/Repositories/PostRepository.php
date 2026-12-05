@@ -10,6 +10,7 @@ use App\Entities\Post as PostEntity;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class PostRepository implements PostRepositoryInterface
@@ -114,8 +115,13 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostBySlugWithUserData(string $slug): array
     {
-        return Post::with(['user.profile', 'categories'])->withCardStats()
-            ->published()->where('slug', $slug)->firstOrFail()->toArray();
+        $post = Post::with(['user.profile', 'categories'])->withCardStats()
+            ->published()->where('slug', $slug)->firstOrFail();
+        $publishedAt = $post->getRawOriginal('date_published');
+
+        return $post->toArray() + [
+            'published_at_iso' => $publishedAt ? Carbon::parse($publishedAt)->toIso8601String() : null,
+        ];
     }
 
     public function getPaginatedPostsByCategoryId(int $categoryId, int $pageId, int $numberPosts): LengthAwarePaginator
