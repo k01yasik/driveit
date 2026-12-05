@@ -1,7 +1,7 @@
 <div id="comment-{{ $comment['id'] }}" class="comment-item level-{{ $comment['level'] }}" data-level="{{ $comment['level'] }}">
     <div class="comment-header">
         <a href="{{ route('user.profile', ['username' => $comment['user']['username']]) }}" class="user-avatar-link header-item">
-            <img src="{{ $comment['user']['profile']['avatar'] }}" class="user-avatar" alt="{{ $comment['user']['username'] }}" />
+            <img src="{{ $comment['user']['profile']['avatar'] ?? asset('storage/avatars/user.svg') }}" class="user-avatar" alt="{{ $comment['user']['username'] }}" />
         </a>
         <a href="{{ route('user.profile', ['username' => $comment['user']['username']]) }}" class="post-author header-item">{{ $comment['user']['username'] }}</a>
         <div class="right">{{ $comment['created_at'] }}</div>

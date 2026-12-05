@@ -39,7 +39,7 @@
     </script>
     <x-schema />
     <x-schema.post :username="$post['user']['username']" :postname="$post['name']" :description="$post['description']"
-    :image="$post['image_path']" :slug="$post['slug']" :updated="$post['updated_at']" />
+    :image="$post['image_path']" :slug="$post['slug']" :published="$post['published_at_iso'] ?? null" :updated="$post['updated_at']" />
     <x-schema.post-breadcrumbs />
 </head>
 <body>

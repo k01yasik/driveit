@@ -1,1 +1,3 @@
-<a href="{{ $route }}">{{ $slot }}</a>
+@props(['route'])
+
+<a href="{{ $route }}" {{ $attributes }}>{{ $slot }}</a>

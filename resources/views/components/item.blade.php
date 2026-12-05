@@ -1,1 +1,1 @@
-<li {{ $attributes->whereStartsWith('class') }}>{{ $slot }}</li>
+<li {{ $attributes }}>{{ $slot }}</li>

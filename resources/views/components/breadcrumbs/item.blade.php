@@ -1,1 +1,1 @@
-<li {{ $attributes->merge() }}>{{ $slot }}</li>
+<li {{ $attributes }}>{{ $slot }}</li>

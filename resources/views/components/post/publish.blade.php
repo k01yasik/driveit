@@ -1,1 +1,1 @@
-<div {{ $attributes->merge() }}>{{ $slot }}</div>
+<div {{ $attributes }}>{{ $slot }}</div>
