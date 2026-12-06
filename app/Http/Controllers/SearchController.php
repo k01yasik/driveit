@@ -21,9 +21,7 @@ class SearchController extends Controller
     {
         $seo = $this->seoService->getSeoData($request);
 
-        $data = $request->validated();
-
-        $query = clean($data['search']);
+        $query = $request->validated('search');
 
         $searches = $this->postService->search($query);
 
