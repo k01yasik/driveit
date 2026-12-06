@@ -16,20 +16,20 @@ class TurboController extends Controller
     public function index()
     {
         $data = [];
+        $baseUrl = rtrim(config('app.url'), '/');
 
         $posts = $this->postService->getPostsForSitemap();
 
         foreach ($posts as $post) {
-            array_push($data, [
-                'link' => 'https://'.config('app.name').'/posts/'.$post['slug'],
+            $data[] = [
+                'link' => $baseUrl.route('posts.show', ['slug' => $post['slug']], false),
                 'name' => $post['name'],
                 'image' => $post['image_path'],
-                'caption' => $post['caption'],
-            ]);
+                'caption' => str_replace(']]>', ']]]]><![CDATA[>', $post['caption'] ?? ''),
+            ];
         }
 
-
-        return response()->view('turbo.index', ['data' => $data], 200)
-            ->header('Content-Type', 'application/xml;charset=UTF-8');
+        return response()->view('turbo.index', ['data' => $data, 'baseUrl' => $baseUrl], 200)
+            ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
     }
 }
