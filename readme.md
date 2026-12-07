@@ -1,4 +1,4 @@
-Web-rookie.ru app
+Driveit.site app
 ## Laravel 13
 
 Use PHP 8.4 with GD for image processing and Node.js 26 LTS for the frontend.
