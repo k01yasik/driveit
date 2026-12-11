@@ -5,8 +5,7 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
-        "prod": "vite build"
+        "build": "vite build"
     },
     "devDependencies": {
         "sass": ">=1.29.0",
@@ -19,7 +18,6 @@
         "chart.js": ">=2.9.4",
         "chartjs-plugin-datalabels": ">=0.7.0",
         "laravel-echo": "^1.10.0",
-        "mjml": ">=4.7.1",
         "morphdom": ">=2.6.1",
         "normalize-scss": ">=7.0.1",
         "pusher-js": "^8.6.0",

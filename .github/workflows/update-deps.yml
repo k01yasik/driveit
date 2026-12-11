@@ -194,7 +194,7 @@ jobs:
         run: node --test tests/Frontend/*.test.cjs
 
       - name: Build production assets
-        run: npm run prod
+        run: npm run build
 
   pull-request:
     name: Open pull request
