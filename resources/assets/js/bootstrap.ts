@@ -49,16 +49,16 @@ Chart.register(...registerables, ChartDataLabels);
 window.Chart = Chart;
 
 // Use Reverb when configured, with Socket.IO for existing Redis deployments.
-const reverbKey = process.env.MIX_REVERB_APP_KEY;
-const reverbUsesTls = (process.env.MIX_REVERB_SCHEME ?? 'https') === 'https';
-const reverbPort = Number(process.env.MIX_REVERB_PORT ?? (reverbUsesTls ? 443 : 80));
+const reverbKey = import.meta.env.VITE_REVERB_APP_KEY;
+const reverbUsesTls = (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https';
+const reverbPort = Number(import.meta.env.VITE_REVERB_PORT ?? (reverbUsesTls ? 443 : 80));
 
 window.Echo = reverbKey
   ? new Echo({
       broadcaster: 'reverb',
       Pusher,
       key: reverbKey,
-      wsHost: process.env.MIX_REVERB_HOST ?? window.location.hostname,
+      wsHost: import.meta.env.VITE_REVERB_HOST ?? window.location.hostname,
       wsPort: reverbPort,
       wssPort: reverbPort,
       forceTLS: reverbUsesTls,

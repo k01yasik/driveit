@@ -1,4 +1,4 @@
-@use '~normalize-scss/sass/normalize/import-now';
+@use 'normalize-scss/sass/normalize/import-now';
 @use 'grid';
 @use 'custom';
 @use 'media';
@@ -9,4 +9,3 @@
 @use 'profile';
 @use 'author-post';
 
-@import '~social-likes-next/lib/social-likes_birman.css';

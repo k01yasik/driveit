@@ -4,21 +4,15 @@
         "node": "^26.0.0"
     },
     "scripts": {
-        "dev": "npm run development",
-        "development": "mix",
-        "prod": "npm run production",
-        "production": "mix --production"
+        "dev": "vite",
+        "build": "vite build",
+        "prod": "vite build"
     },
     "devDependencies": {
-        "cross-env": ">=7.0.2",
-        "jquery": ">=3.5.1",
-        "laravel-mix": ">=5.0.9",
-        "lodash": ">=4.17.20",
-        "resolve-url-loader": ">=3.1.2",
         "sass": ">=1.29.0",
-        "sass-loader": ">=8.0.2",
-        "ts-loader": "^9.2.6",
-        "typescript": "^5.9.3"
+        "typescript": "^5.9.3",
+        "vite": "latest",
+        "laravel-vite-plugin": "latest"
     },
     "dependencies": {
         "axios": ">=0.20.0",
@@ -32,15 +26,15 @@
         "smartcrop": ">=2.0.3",
         "social-likes-next": ">=1.1.0",
         "socket.io-client": "^2.3.0",
-        "tippy.js": ">=6.2.7"
+        "tippy.js": ">=6.2.7",
+        "jquery": "*",
+        "lodash": "*"
     },
     "overrides": {
-        "webpack": "5.104.1",
-        "webpack-dev-server": "^5.2.6",
-        "webpack-dev-middleware": "^7.4.6",
         "websocket-driver": "^0.8.3",
         "uuid": "^11.1.1",
         "minimatch": "^11.0.8",
         "css-what": "^8.1.0"
-    }
+    },
+    "type": "module"
 }
