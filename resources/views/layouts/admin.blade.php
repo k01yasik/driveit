@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('admin-title') · {{ config('app.name') }}</title>
     <link rel="icon" href="{{ asset('favicon-32x32.png') }}">
-    <link rel="stylesheet" href="{{ mix('css/app.css') }}">
+    @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
 </head>
 <body class="admin-page">
     <a class="admin-skip-link" href="#admin-content">{{ __('Skip to content') }}</a>
@@ -46,8 +46,5 @@
     </div>
 
     @stack('admin-scripts')
-    <script src="{{ mix('js/manifest.js') }}" defer></script>
-    <script src="{{ mix('js/vendor.js') }}" defer></script>
-    <script src="{{ mix('js/app.js') }}" defer></script>
 </body>
 </html>

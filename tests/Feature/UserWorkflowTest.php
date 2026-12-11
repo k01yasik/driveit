@@ -37,7 +37,7 @@ class UserWorkflowTest extends TestCase
         $this->patch($settings, ['public' => false])->assertRedirect(route('user.settings', $alice->username));
         $this->actingAs($bob)->get(route('users', $bob->username))->assertOk()->assertViewHas('profiles', []);
         $this->get(route('user.profile', $privateUser->username))->assertForbidden();
-        $this->get(route('user.profile', $bob->username))->assertOk()->assertSee('js/app.js');
+        $this->get(route('user.profile', $bob->username))->assertOk()->assertSee('build/assets/app-', false);
     }
 
     public function test_request_can_be_confirmed_only_by_its_recipient_and_events_are_sent_once(): void

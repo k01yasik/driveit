@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
     "target": "ES6",
+    // Код использует Object.entries (ES2017+) и DOM — без явного lib tsc
+    // падал на этих вызовах. Модуль ES2020 — чтобы работал import.meta.env.
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ES2020",
     "moduleResolution": "Node",
     "baseUrl": "./",

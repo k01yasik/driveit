@@ -1,0 +1,20 @@
+{
+  "resources/assets/js/app.ts": {
+    "file": "assets/app-CmFOf4IP.js",
+    "name": "app",
+    "src": "resources/assets/js/app.ts",
+    "isEntry": true,
+    "css": [
+      "assets/app-CYk3D8Uy.css"
+    ]
+  },
+  "resources/assets/sass/app.scss": {
+    "file": "assets/app-wt-IOGzW.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/assets/sass/app.scss",
+    "isEntry": true
+  }
+}
