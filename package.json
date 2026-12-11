@@ -6,9 +6,6 @@
     "scripts": {
         "dev": "npm run development",
         "development": "mix",
-        "watch": "mix watch",
-        "watch-poll": "mix watch -- --watch-options-poll=1000",
-        "hot": "mix watch --hot",
         "prod": "npm run production",
         "production": "mix --production"
     },
@@ -21,8 +18,7 @@
         "sass": ">=1.29.0",
         "sass-loader": ">=8.0.2",
         "ts-loader": "^9.2.6",
-        "typescript": "^5.9.3",
-        "vue-template-compiler": ">=2.6.12"
+        "typescript": "^5.9.3"
     },
     "dependencies": {
         "axios": ">=0.20.0",
@@ -39,6 +35,12 @@
         "tippy.js": ">=6.2.7"
     },
     "overrides": {
-        "webpack": "5.101.3"
+        "webpack": "5.104.1",
+        "webpack-dev-server": "^5.2.6",
+        "webpack-dev-middleware": "^7.4.6",
+        "websocket-driver": "^0.8.3",
+        "uuid": "^11.1.1",
+        "minimatch": "^11.0.8",
+        "css-what": "^8.1.0"
     }
 }
