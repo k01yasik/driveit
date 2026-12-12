@@ -47,7 +47,10 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertViewHas('posts')
             ->assertViewHas('sections')
-            ->assertSee('Drive<span>It</span> — сообщество автомобилистов', false)
+            ->assertSee('Drive<span>It</span>', false)                        // логотип
+            ->assertSee('DriveIt — сообщество автомобилистов', false)         // заголовок первого экрана
+            ->assertSee('rd-figure', false)                                   // фигурная граница под первым экраном
+            ->assertSee('rd-burger', false)                                   // меню для узкого экрана
             ->assertSee('Последние записи', false)
             ->assertSee('BMW E46: что проверить перед покупкой', false)
             ->assertSee('Читают сейчас', false)
