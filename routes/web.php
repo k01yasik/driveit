@@ -33,6 +33,7 @@ $pageNumberPattern = '[1-9][0-9]{0,8}';
 
 // Главные страницы
 Route::get('/', [PageController::class, 'home'])->name('page.home');
+Route::get('/page/{id}', [PageController::class, 'homePaginate'])->where('id', $pageNumberPattern)->name('page.paginate');
 Route::get('/about', [PageController::class, 'about'])->name('page.about');
 Route::get('/rules', [PageController::class, 'rules'])->name('page.rules');
 

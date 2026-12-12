@@ -1,20 +1,51 @@
-@extends('layouts.main')
+@extends('layouts.rd')
 
 @section('content')
-    <section class="breadcrumbs flex flex-v-center">
-        <ul class="flex flex-v-center">
-            <x-breadcrumbs.item class="flex flex-v-center">
-                <x-breadcrumbs.link :route="route('posts.index')" class="all-posts-item pill">{{ __('All posts') }}</x-breadcrumbs.link>
-            </x-breadcrumbs.item>
-            <x-breadcrumbs.item class="flex flex-v-center">
-                <x-breadcrumbs.link :route="route('posts.rated')" class="all-posts-item pill">{{ __('Best posts') }}</x-breadcrumbs.link>
-            </x-breadcrumbs.item>
-            <x-breadcrumbs.item class="flex flex-v-center">
-                <x-breadcrumbs.link :route="route('best.comments.month')" class="all-posts-item pill">{{ __('Best of the month by comments') }}</x-breadcrumbs.link>
-            </x-breadcrumbs.item>
-        </ul>
-    </section>
-    <section>
-        @each('components.post', $posts, 'post')
-    </section>
+    <div class="rd-container">
+        <x-rd.tabs :sections="$sections ?? collect()" :active="$active ?? 'home'" />
+
+        <div class="rd-layout">
+            <div class="rd-main">
+                <div class="rd-section-head">
+                    <div>
+                        <h1>Последние записи</h1>
+                        <p class="rd-section-head__sub">Статьи, бортжурналы и маршруты участников DriveIt.</p>
+                    </div>
+                    <div class="rd-section-head__sort">
+                        <span class="rd-sort">Сначала новые <x-rd.icon name="chevron-down" /></span>
+                    </div>
+                </div>
+
+                @forelse ($posts as $post)
+                    @if (($post['rd_variant'] ?? 'journal') === 'article')
+                        <x-rd.post-article :post="$post" />
+                    @else
+                        <x-rd.post-journal :post="$post" :type="$post['rd_type'] ?? null" />
+                    @endif
+                @empty
+                    <article class="rd-card">
+                        <p>Пока нет опубликованных записей.</p>
+                    </article>
+                @endforelse
+
+                <x-rd.pagination :paginator="$posts" />
+            </div>
+
+            <aside class="rd-side">
+                @auth
+                    @if (!empty($profileCard))
+                        <x-rd.profile-card :user="$profileCard" />
+                    @endif
+                    @if (!auth()->user()->hasVerifiedEmail())
+                        <x-rd.verify-email />
+                    @endif
+                @else
+                    <x-rd.login-card />
+                @endauth
+
+                <x-rd.sections :sections="$sections ?? collect()" />
+                <x-rd.reading-now :posts="$readingNow ?? []" />
+            </aside>
+        </div>
+    </div>
 @endsection
