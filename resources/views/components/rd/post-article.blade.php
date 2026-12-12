@@ -21,10 +21,7 @@
             <div class="rd-metrics rd-metrics--meta">
                 <span class="rd-metrics__item"><x-rd.icon name="clock" />{{ $readTime }} мин чтения</span>
                 <span class="rd-metrics__item"><x-rd.icon name="calendar" />{{ $post['date_published'] ?? '' }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="eye" />{{ $post['views'] ?? 0 }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['comments_count'] ?? 0 }}</span>
             </div>
-            <a class="rd-cta" href="{{ $url }}">Читать статью <x-rd.icon name="arrow-right" /></a>
         </div>
         <a class="rd-card__media" href="{{ $url }}" tabindex="-1" aria-hidden="true">
             @if (!empty($post['image_path']))
@@ -32,4 +29,8 @@
             @endif
         </a>
     </div>
+
+    <footer class="rd-card__foot">
+        <a class="rd-cta" href="{{ $url }}">Читать статью <x-rd.icon name="arrow-right" /></a>
+    </footer>
 </article>

@@ -1,5 +1,7 @@
 @props(['name' => '', 'avatar' => null, 'size' => null])
 @php
+    // у сайта есть общий файл-заглушка аватара: для него показываем инициалы
+    $avatar = is_string($avatar) && !str_contains($avatar, 'user.svg') ? $avatar : null;
     $source = (string) $name;
     $parts = preg_split('/[\s._-]+/u', trim($source)) ?: [];
     $letters = '';
