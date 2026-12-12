@@ -383,7 +383,7 @@ $rd-font:          'Roboto', 'Segoe UI', system-ui, -apple-system, Arial, sans-s
         position: absolute;
         inset: 0;
         background: linear-gradient(90deg, #17122e 0%, #20183d 55%, #20183d 100%);
-        opacity: .88;
+        opacity: .78;
         z-index: 0;
     }
 
@@ -1249,6 +1249,14 @@ $rd-font:          'Roboto', 'Segoe UI', system-ui, -apple-system, Arial, sans-s
     .rd-hero {
         height: 333px;
         padding-bottom: 0;
+    }
+
+    // на узком экране в кадр должна попадать машина (она в правой трети фото)
+    .rd-hero__photo { background-position: 82% center; }
+
+    .rd-hero__veil {
+        background: linear-gradient(180deg, #16112f 0%, #1e173a 60%, #1e173a 100%);
+        opacity: .6;
     }
 
     .rd-hero__inner {
