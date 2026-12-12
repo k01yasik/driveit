@@ -17,21 +17,24 @@
 @endphp
 <header class="rd-header">
     <div class="rd-container rd-header__inner">
-        <a class="rd-logo" href="{{ route('page.home') }}">Drive<span>It</span></a>
+        <a class="rd-logo rd-logo--mountains" href="{{ route('page.home') }}" aria-label="DriveIt — главная">
+            <svg class="rd-logo__peaks" viewBox="0 0 130 30" aria-hidden="true"><path d="m1 28 24-12L44 1l17 12 13-9 13 10 12-9 14 12 16 6M25 16l11 1 8-7 9 10 8-7M69 10l5 8 6-7" /></svg>
+            <span class="rd-logo__text">Drive<span>It</span></span>
+        </a>
 
         <nav class="rd-nav" aria-label="Основная навигация">
             <a class="rd-nav__item {{ $active === 'home' ? 'is-active' : '' }}" href="{{ route('page.home') }}">
                 <x-rd.icon name="home" />Главная
             </a>
             {{-- по макету в шапке: Главная, Бортжурналы, Маршруты, Посты --}}
-            @foreach (collect($sections)->filter(fn ($section) => in_array($section->name, ['journal', 'routes'], true)) as $section)
+            @foreach (collect($sections)->filter(fn ($section) => in_array($section->name, ['journal', 'routes'], true))->unique('name') as $section)
                 <a class="rd-nav__item {{ $active === $section->name ? 'is-active' : '' }}"
                    href="{{ route('category.show', ['category' => $section->name]) }}">
                     <x-rd.section-icon :slug="$section->name" />{{ $section->displayName }}
                 </a>
             @endforeach
             <a class="rd-nav__item {{ $active === 'posts' ? 'is-active' : '' }}" href="{{ route('posts.index') }}">
-                <x-rd.icon name="chat" />Посты
+                <x-rd.icon name="doc" />Посты
             </a>
         </nav>
 
@@ -50,9 +53,10 @@
 
             @auth
                 <a class="rd-iconbtn" href="{{ route('user.messages', ['username' => $user->username]) }}" aria-label="Сообщения и уведомления">
-                    <x-rd.icon name="bell" /><span class="rd-iconbtn__dot"></span>
+                    <x-rd.icon name="bell" />
                 </a>
-                <a class="rd-user" href="{{ route('user.profile', ['username' => $user->username]) }}">
+                <details class="rd-account">
+                <summary class="rd-user" aria-label="Меню пользователя">
                     <span class="rd-ava rd-ava--dark">
                         @php
                             $displayName = trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? ''));
@@ -64,13 +68,18 @@
                             {{ $initials($displayName) }}
                         @endif
                     </span>
-                    <span class="rd-user__name">{{ $user->username }}</span>
                     <x-rd.icon name="chevron-down" />
-                </a>
-                <form class="rd-logout" method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rd-btn rd-btn--ghost rd-btn--sm">Выйти</button>
-                </form>
+                </summary>
+                <div class="rd-dropdown">
+                    <a href="{{ route('user.profile', ['username' => $user->username]) }}">Мой профиль</a>
+                    <a href="{{ route('user.posts.index', ['username' => $user->username]) }}">Мои посты</a>
+                    <a href="{{ route('user.settings', ['username' => $user->username]) }}">Настройки</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit">Выйти</button>
+                    </form>
+                </div>
+                </details>
             @else
                 <span class="rd-guest">
                     <a class="rd-btn rd-btn--primary rd-btn--sm" href="{{ route('login') }}">Войти</a>
@@ -87,14 +96,14 @@
                     <a class="{{ $active === 'home' ? 'is-active' : '' }}" href="{{ route('page.home') }}">
                         <x-rd.icon name="home" />Главная
                     </a>
-                    @foreach (collect($sections)->filter(fn ($section) => in_array($section->name, ['journal', 'routes'], true)) as $section)
+                    @foreach (collect($sections)->filter(fn ($section) => in_array($section->name, ['journal', 'routes'], true))->unique('name') as $section)
                         <a class="{{ $active === $section->name ? 'is-active' : '' }}"
                            href="{{ route('category.show', ['category' => $section->name]) }}">
                             <x-rd.section-icon :slug="$section->name" />{{ $section->displayName }}
                         </a>
                     @endforeach
                     <a class="{{ $active === 'posts' ? 'is-active' : '' }}" href="{{ route('posts.index') }}">
-                        <x-rd.icon name="chat" />Посты
+                        <x-rd.icon name="doc" />Посты
                     </a>
                     @auth
                         <a href="{{ route('user.profile', ['username' => $user->username]) }}">

@@ -11,15 +11,16 @@
 
     <div class="rd-panel__body">
         <div class="rd-panel__top">
-            <x-rd.ava :name="$user['username'] ?? ''" :avatar="$user['avatar'] ?? null" size="lg" />
+            <a href="{{ route('user.profile', ['username' => $user['username']]) }}" class="rd-panel__avatar" aria-label="Мой профиль">
+                <x-rd.ava :name="$user['name'] ?? $user['username'] ?? ''" :avatar="$user['avatar'] ?? null" size="lg" />
+            </a>
+            <div class="rd-panel__id">
+                <strong>{{ $user['name'] ?? $user['username'] ?? '' }}</strong>
+                <span>Участник с {{ $user['memberSince'] ?? '' }} года</span>
+            </div>
             <a class="rd-panel__gear" href="{{ route('user.settings', ['username' => $user['username'] ?? '']) }}" aria-label="Настройки профиля">
                 <x-rd.icon name="gear" />
             </a>
-        </div>
-
-        <div class="rd-panel__id" style="margin-top:10px">
-            <strong>{{ $user['name'] ?? $user['username'] ?? '' }}</strong>
-            <span>Участник с {{ $user['memberSince'] ?? '' }} года</span>
         </div>
 
         <ul class="rd-stats">

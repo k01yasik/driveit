@@ -84,7 +84,11 @@ class PageController extends Controller
 
         foreach ($wanted as $name) {
             if (isset($byName[$name])) {
-                $rows[] = ['name' => $name, 'label' => $byName[$name]->displayName];
+                $rows[] = ['name' => $name, 'label' => match ($name) {
+                    'auto-repairs' => 'Ремонт и обслуживание',
+                    'auto-reviews' => 'Выбор автомобиля',
+                    default => $byName[$name]->displayName,
+                }];
             }
         }
 

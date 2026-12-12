@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="110" viewBox="0 0 1200 110" fill="none">
+<defs>
+  <linearGradient id="sky" x1="400" y1="10" x2="400" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#ffb766"/><stop offset="1" stop-color="#ffa83b"/></linearGradient>
+  <linearGradient id="land" x1="0" y1="0" x2="1200" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#3b2b70"/><stop offset="1" stop-color="#271c52"/></linearGradient>
+  <path id="pine" d="m0 0-5 8h3l-6 8h4l-7 9h9v6h4v-6h9l-7-9h4l-6-8h3Z"/>
+</defs>
+<ellipse cx="418" cy="52" rx="48" ry="42" fill="url(#sky)"/>
+<g fill="#493778"><use href="#pine" x="285" y="27"/><use href="#pine" x="300" y="34"/><use href="#pine" x="474" y="13"/><use href="#pine" x="491" y="22"/></g>
+<path d="M0 13C100 39 150 8 241 28C291 39 322 53 372 55C428 58 469 45 515 16C554-8 607 8 673 15C751 25 799 16 851 13C910 6 938 22 1016 21C1084 21 1144 12 1200 0V110H0Z" fill="url(#land)"/>
+<path d="M262 96C340 55 429 80 466 52S508 24 537 9" stroke="#e9def7" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="14 13"/>
+</svg>

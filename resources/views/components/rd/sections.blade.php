@@ -1,4 +1,4 @@
-@props(['sections' => collect()])
+@props(['sections' => collect(), 'sidebarSections' => []])
 {{-- «Разделы»: четыре строки с иконками и стрелками + пейзаж с елями внизу --}}
 <section class="rd-panel">
     <div class="rd-links">
