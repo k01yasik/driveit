@@ -37,10 +37,10 @@
                 <span class="rd-metrics__item"><x-rd.icon name="heart" />{{ $post['rd_likes'] ?? 0 }}</span>
                 <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['rd_comments'] ?? 0 }}</span>
             </div>
+            {{-- кнопка живёт в правой колонке карточки, как в макете --}}
+            <footer class="rd-card__foot">
+                <a class="rd-cta" href="{{ $url }}">Читать далее <x-rd.icon name="arrow-right" /></a>
+            </footer>
         </div>
     </div>
-
-    <footer class="rd-card__foot">
-        <a class="rd-cta" href="{{ $url }}">Читать далее <x-rd.icon name="arrow-right" /></a>
-    </footer>
 </article>

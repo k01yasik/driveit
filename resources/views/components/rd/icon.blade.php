@@ -14,6 +14,9 @@
         @case('home')
             <path d="M3 10.5 12 3.2l9 7.3"/><path d="M5.6 9.7V20.5h12.8V9.7"/><path d="M9.8 20.5v-5.3h4.4v5.3"/>
             @break
+        @case('menu')
+            <path d="M3 6.5h18"/><path d="M3 12h18"/><path d="M3 17.5h18"/>
+            @break
         @case('plus')
             <path d="M12 5v14"/><path d="M5 12h14"/>
             @break
