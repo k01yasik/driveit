@@ -15,7 +15,7 @@
         <span class="rd-card__author">
             <a href="{{ route('user.profile', ['username' => $post['user']['username'] ?? $author]) }}">{{ $author }}</a>
             @if ($label)
-                <span class="rd-card__type">{{ $label }}@if (!empty($post['rd_category'])) · {{ $post['rd_category'] }}@endif</span>
+                <span class="rd-card__type">{{ $label }}@if (!empty($post['rd_type_note'] ?? $post['rd_category'])) · {{ $post['rd_type_note'] ?? $post['rd_category'] }}@endif</span>
             @endif
         </span>
         <time class="rd-card__date" datetime="{{ $post['published_raw'] ?? '' }}">{{ $date }}</time>

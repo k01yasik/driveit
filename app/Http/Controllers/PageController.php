@@ -60,10 +60,35 @@ class PageController extends Controller
             'seo' => $this->seoService->getSeoData($request),
             'posts' => $posts,
             'sections' => $categories->filter(fn ($category) => $category->parentId === null)->values(),
+            'sidebarSections' => $this->sidebarSections($categories),
             'readingNow' => $this->readingNow($categoryMap),
             'profileCard' => $this->profileCard(),
             'active' => 'home',
         ]);
+    }
+
+    /**
+     * Строки блока «Разделы» в правой колонке.
+     * По макету их четыре: два типа записей и два уточняющих раздела.
+     */
+    private function sidebarSections($categories): array
+    {
+        $wanted = ['journal', 'auto-repairs', 'routes', 'auto-reviews'];
+        $byName = [];
+
+        foreach ($categories as $category) {
+            $byName[$category->name] = $category;
+        }
+
+        $rows = [];
+
+        foreach ($wanted as $name) {
+            if (isset($byName[$name])) {
+                $rows[] = ['name' => $name, 'label' => $byName[$name]->displayName];
+            }
+        }
+
+        return $rows;
     }
 
     /**
@@ -154,6 +179,10 @@ class PageController extends Controller
             'routes' => 'Маршрут',
             default => $type['displayname'] ?? null,
         };
+
+        // вторая часть подписи: марка машины у бортжурнала («Бортжурнал · BMW»),
+        // иначе уточняющий раздел
+        $post['rd_type_note'] = $post['car']['make'] ?? $post['rd_category'];
 
         return $post;
     }
