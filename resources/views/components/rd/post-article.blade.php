@@ -1,0 +1,35 @@
+@props(['post' => [], 'readTime' => null])
+@php
+    $url = route('posts.show', ['slug' => $post['slug']]);
+    $badges = collect($post['categories'] ?? [])->take(3);
+    $words = count(preg_split('/\s+/u', trim(strip_tags((string) ($post['caption'] ?? '')))) ?: []);
+    $readTime ??= max(1, (int) ceil($words / 180));
+@endphp
+<article class="rd-card rd-card--article">
+    @if ($badges->isNotEmpty())
+        <div class="rd-badges">
+            @foreach ($badges as $badge)
+                <span class="rd-badge {{ $loop->first ? 'rd-badge--orange' : '' }}">{{ $badge['displayname'] }}</span>
+            @endforeach
+        </div>
+    @endif
+
+    <div class="rd-card__body">
+        <div class="rd-card__text">
+            <h3 class="rd-card__title"><a href="{{ $url }}">{{ $post['name'] }}</a></h3>
+            <p class="rd-card__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 240) }}</p>
+            <div class="rd-metrics rd-metrics--meta">
+                <span class="rd-metrics__item"><x-rd.icon name="clock" />{{ $readTime }} мин чтения</span>
+                <span class="rd-metrics__item"><x-rd.icon name="calendar" />{{ $post['date_published'] ?? '' }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="eye" />{{ $post['views'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['comments_count'] ?? 0 }}</span>
+            </div>
+            <a class="rd-cta" href="{{ $url }}">Читать статью <x-rd.icon name="arrow-right" /></a>
+        </div>
+        <a class="rd-card__media" href="{{ $url }}" tabindex="-1" aria-hidden="true">
+            @if (!empty($post['image_path']))
+                <img src="{{ $post['image_path'] }}" alt="{{ $post['name'] }}" loading="lazy" width="500" height="375">
+            @endif
+        </a>
+    </div>
+</article>

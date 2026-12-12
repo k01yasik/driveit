@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Http\Controllers;
 
+use App\Services\CategoryService;
 use App\Services\CommentService;
 use App\Services\PostService;
 use App\Services\SeoService;
@@ -41,6 +42,7 @@ class PageControllerTest extends TestCase
             $postService,
             $this->createStub(PaginatorService::class),
             $suggestsService,
+            $this->createStub(CategoryService::class),
         );
 
         $response = $controller->show($postSlug);

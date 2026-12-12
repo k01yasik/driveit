@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\{
+    CategoryService,
     PostService,
     RatingService,
     SeoService,
@@ -26,15 +27,108 @@ class PageController extends Controller
         private CommentService $commentService,
         private PostService $postService,
         private PaginatorService $paginatorService,
-        private SuggestsService $suggestsService
+        private SuggestsService $suggestsService,
+        private CategoryService $categoryService
     ) {}
 
     public function home(Request $request): View
     {
+        return $this->renderHome($request, 1);
+    }
+
+    public function homePaginate(int $id, Request $request): View
+    {
+        return $this->renderHome($request, $id);
+    }
+
+    /**
+     * Главная: последние записи с пагинацией + сайдбар (профиль, разделы, «Читают сейчас»).
+     */
+    private function renderHome(Request $request, int $page): View
+    {
+        $posts = $this->postService->paginatePublishedPosts($page);
+        $this->paginatorService->ensurePageExists($posts);
+        $posts->setCollection($posts->getCollection()->map(fn (array $post) => $this->decorateHomePost($post)));
+
         return view('page.home', [
             'seo' => $this->seoService->getSeoData($request),
-            'posts' => $this->postService->getTopPosts(config('pagination.postsPerPage'))
+            'posts' => $posts,
+            'sections' => $this->topLevelSections(),
+            'readingNow' => $this->readingNow(),
+            'profileCard' => $this->profileCard(),
+            'active' => 'home',
         ]);
+    }
+
+    /**
+     * Готовит данные карточки: подпись типа записи и выбор варианта карточки.
+     */
+    private function decorateHomePost(array $post): array
+    {
+        $post['rd_type'] = $post['categories'][0]['displayname'] ?? null;
+        $post['rd_variant'] = $this->isArticlePost($post) ? 'article' : 'journal';
+
+        return $post;
+    }
+
+    /**
+     * Отдельного типа контента в БД нет: «статьёй» считаем справочные разделы,
+     * «бортжурналом» — рассказы автора о своём автомобиле.
+     */
+    private function isArticlePost(array $post): bool
+    {
+        $articleCategories = [
+            'helpful', 'law', 'car-device', 'auto-tips-for-begining',
+            'car-care', 'moto-care', 'auto-repairs', 'moto-repairs',
+        ];
+
+        return array_intersect(array_column($post['categories'] ?? [], 'name'), $articleCategories) !== [];
+    }
+
+    /**
+     * Верхнеуровневые разделы для меню, таблеток и блока «Разделы».
+     */
+    private function topLevelSections()
+    {
+        return $this->categoryService->getCategoriesForPostForm()
+            ->filter(fn ($category) => $category->parentId === null)
+            ->values();
+    }
+
+    /**
+     * «Читают сейчас» — самые читаемые опубликованные записи.
+     */
+    private function readingNow(): array
+    {
+        $posts = $this->postService->paginateRankedPosts(PostOrder::Views, 1)->items();
+
+        return array_map(fn (array $post) => [
+            'name' => $post['name'],
+            'slug' => $post['slug'],
+            'image_path' => $post['image_path'] ?? null,
+            'category' => $post['categories'][0]['displayname'] ?? null,
+        ], array_slice($posts, 0, 3));
+    }
+
+    /**
+     * Данные карточки профиля в сайдбаре (только для авторизованных).
+     */
+    private function profileCard(): ?array
+    {
+        $user = Auth::user();
+
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'username' => $user->username,
+            'avatar' => $user->profile?->avatar,
+            'memberSince' => $user->created_at?->year,
+            'posts' => $user->posts()->published()->count(),
+            'comments' => $user->comments()->count(),
+            'views' => (int) $user->posts()->sum('views'),
+        ];
     }
 
     public function index(Request $request): View
