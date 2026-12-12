@@ -14,6 +14,15 @@
         @case('home')
             <path d="M3 10.5 12 3.2l9 7.3"/><path d="M5.6 9.7V20.5h12.8V9.7"/><path d="M9.8 20.5v-5.3h4.4v5.3"/>
             @break
+        @case('plus')
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+            @break
+        @case('file')
+            <path d="M6.6 3.5h6.9l4 4v13H6.6z"/><path d="M13.2 3.5v4.2h4.2"/>
+            @break
+        @case('chat')
+            <path d="M4 5.5h16v10.4H9.6L4 20z"/>
+            @break
         @case('heart')
             <path d="M12 20.6 4.6 13.2a4.4 4.4 0 0 1 7.4-4.9 4.4 4.4 0 0 1 7.4 4.9z"/>
             @break

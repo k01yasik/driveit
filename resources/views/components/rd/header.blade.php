@@ -23,19 +23,23 @@
             <a class="rd-nav__item {{ $active === 'home' ? 'is-active' : '' }}" href="{{ route('page.home') }}">
                 <x-rd.icon name="home" />Главная
             </a>
-            @foreach ($sections as $section)
+            {{-- по макету в шапке: Главная, Бортжурналы, Маршруты, Посты --}}
+            @foreach (collect($sections)->filter(fn ($section) => in_array($section->name, ['journal', 'routes'], true)) as $section)
                 <a class="rd-nav__item {{ $active === $section->name ? 'is-active' : '' }}"
                    href="{{ route('category.show', ['category' => $section->name]) }}">
                     <x-rd.section-icon :slug="$section->name" />{{ $section->displayName }}
                 </a>
             @endforeach
+            <a class="rd-nav__item {{ $active === 'posts' ? 'is-active' : '' }}" href="{{ route('posts.index') }}">
+                <x-rd.icon name="chat" />Посты
+            </a>
         </nav>
 
         <div class="rd-header__side">
             <form class="rd-search" role="search" method="GET" action="{{ route('search.index') }}">
                 <label class="rd-sr" for="rd-search-input">Поиск по сайту</label>
                 <x-rd.icon name="search" />
-                <input id="rd-search-input" name="search" type="text" placeholder="Поиск по сайту..." autocomplete="off">
+                <input id="rd-search-input" name="search" type="text" placeholder="Поиск по сайту…" autocomplete="off">
                 <button type="submit" aria-label="Найти"><x-rd.icon name="arrow-right" /></button>
             </form>
 
@@ -45,10 +49,14 @@
                 </a>
                 <a class="rd-user" href="{{ route('user.profile', ['username' => $user->username]) }}">
                     <span class="rd-ava rd-ava--dark">
-                        @if (!empty($user->profile?->avatar))
-                            <img src="{{ $user->profile->avatar }}" alt="{{ $user->username }}">
+                        @php
+                            $displayName = trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? ''));
+                            $displayName = $displayName !== '' ? $displayName : $user->username;
+                        @endphp
+                        @if (!empty($user->profile?->avatar) && !str_contains((string) $user->profile->avatar, 'user.svg'))
+                            <img src="{{ $user->profile->avatar }}" alt="{{ $displayName }}">
                         @else
-                            {{ $initials($user->username) }}
+                            {{ $initials($displayName) }}
                         @endif
                     </span>
                     {{ $user->username }}

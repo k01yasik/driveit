@@ -147,6 +147,14 @@ class PageController extends Controller
         $post['rd_comments'] = (int) ($post['comments_total'] ?? 0);
         $post['rd_reading'] = (int) ($post['reading_time'] ?? 0);
 
+        // в карточках макет подписывает тип в единственном числе: «Бортжурнал», «Статья»
+        $post['rd_type_label'] = match ($type['name'] ?? null) {
+            'journal' => 'Бортжурнал',
+            'articles' => 'Статья',
+            'routes' => 'Маршрут',
+            default => $type['displayname'] ?? null,
+        };
+
         return $post;
     }
 
@@ -243,6 +251,7 @@ class PageController extends Controller
 
         return [
             'username' => $user->username,
+            'name' => trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? '')) ?: $user->username,
             'avatar' => $user->profile?->avatar,
             'memberSince' => $user->created_at?->year,
             'posts' => $user->posts()->published()->count(),

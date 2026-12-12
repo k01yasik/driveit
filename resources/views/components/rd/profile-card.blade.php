@@ -18,14 +18,14 @@
         </div>
 
         <div class="rd-panel__id" style="margin-top:10px">
-            <strong>{{ $user['username'] ?? '' }}</strong>
+            <strong>{{ $user['name'] ?? $user['username'] ?? '' }}</strong>
             <span>Участник с {{ $user['memberSince'] ?? '' }} года</span>
         </div>
 
         <ul class="rd-stats">
-            <li><b>{{ $short((int) ($user['posts'] ?? 0)) }}</b><span>постов</span></li>
-            <li><b>{{ $short((int) ($user['comments'] ?? 0)) }}</b><span>комментариев</span></li>
-            <li><b>{{ $short((int) ($user['views'] ?? 0)) }}</b><span>просмотров</span></li>
+            <li class="rd-stats__item"><b class="rd-stats__value">{{ $short((int) ($user['posts'] ?? 0)) }}</b><span class="rd-stats__label">постов</span></li>
+            <li class="rd-stats__item"><b class="rd-stats__value">{{ $short((int) ($user['comments'] ?? 0)) }}</b><span class="rd-stats__label">комментариев</span></li>
+            <li class="rd-stats__item"><b class="rd-stats__value">{{ $short((int) ($user['views'] ?? 0)) }}</b><span class="rd-stats__label">просмотров</span></li>
         </ul>
     </div>
 </section>

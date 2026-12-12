@@ -10,9 +10,9 @@
             <strong>Вы не вошли</strong>
             <span>Войдите, чтобы вести бортжурнал, публиковать посты и комментировать.</span>
         </div>
-        <div class="rd-hero__actions" style="margin-top:16px">
+        <div class="rd-actions">
             <a class="rd-btn rd-btn--solid rd-btn--sm" href="{{ route('login') }}">Войти</a>
-            <a class="rd-btn rd-btn--soft rd-btn--sm" href="{{ route('register') }}">Регистрация</a>
+            <a class="rd-btn rd-btn--ghost rd-btn--sm" href="{{ route('register') }}">Регистрация</a>
         </div>
     </div>
 </section>

@@ -43,6 +43,9 @@
         <x-rd.header :sections="$sections ?? collect()" :active="$active ?? 'home'" />
         <x-rd.hero />
 
+        {{-- «Фигурная граница»: волнистый разделитель между первым экраном и содержимым --}}
+        <img class="rd-figure" src="/images/rd/shapes/figured-border.png" alt="" width="2400" height="106" aria-hidden="true">
+
         <main class="rd-content">
             @yield('content')
         </main>

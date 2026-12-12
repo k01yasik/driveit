@@ -5,7 +5,7 @@
     $author = $post['rd_author'] ?? ($post['user']['username'] ?? '');
     $initials = $post['rd_author_initials'] ?? '';
     $avatar = $post['user']['profile']['avatar'] ?? null;
-    $label = $type ?? ($post['categories'][0]['displayname'] ?? null);
+    $label = $post['rd_type_label'] ?? $type ?? ($post['categories'][0]['displayname'] ?? null);
     $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
     $readTime ??= ($post['rd_reading'] ?? 0) > 0 ? $post['rd_reading'] : null;
 @endphp
