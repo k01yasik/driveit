@@ -9,7 +9,7 @@
     $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
     $readTime ??= ($post['rd_reading'] ?? 0) > 0 ? $post['rd_reading'] : null;
 @endphp
-<article class="rd-card rd-card--journal">
+<article class="rd-card rd-card--journal {{ empty($post['image_path']) ? 'rd-card--no-media' : '' }} {{ ($post['rd_type_slug'] ?? '') === 'routes' ? 'rd-card--route' : '' }}">
     <header class="rd-card__head">
         <x-rd.ava :name="$author" :initials="$initials" :avatar="$avatar" />
         <span class="rd-card__author">
@@ -19,23 +19,31 @@
             @endif
         </span>
         <time class="rd-card__date" datetime="{{ $post['published_raw'] ?? '' }}">{{ $date }}</time>
-        <span class="rd-card__menu" aria-hidden="true"><x-rd.icon name="dots" /></span>
+        <details class="rd-card__menu">
+            <summary aria-label="Действия с записью"><x-rd.icon name="dots" /></summary>
+            <div class="rd-dropdown">
+                <a href="{{ $url }}">Открыть запись</a>
+                @if (auth()->id() && auth()->id() === ($post['user']['id'] ?? null))
+                    <a href="{{ route('user.posts.edit', ['username' => auth()->user()->username, 'post' => $post['id']]) }}">Редактировать</a>
+                @endif
+            </div>
+        </details>
     </header>
 
     <h3 class="rd-card__title"><a href="{{ $url }}">{{ $post['name'] }}</a></h3>
 
     <div class="rd-card__body">
-        <a class="rd-card__media" href="{{ $url }}" tabindex="-1" aria-hidden="true">
-            @if (!empty($post['image_path']))
+        @if (!empty($post['image_path']))
+            <a class="rd-card__media" href="{{ $url }}" tabindex="-1" aria-hidden="true">
                 <img src="{{ $post['image_path'] }}" alt="{{ $post['name'] }}" loading="lazy" width="840" height="296">
-            @endif
-        </a>
+            </a>
+        @endif
         <div class="rd-card__text">
             <p class="rd-card__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 220) }}</p>
             <div class="rd-metrics">
-                <span class="rd-metrics__item"><x-rd.icon name="eye" />{{ $post['views'] ?? 0 }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="heart" />{{ $post['rd_likes'] ?? 0 }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['rd_comments'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span>{{ $post['views'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="thumb" /><span class="rd-sr">Нравится: </span>{{ $post['rd_likes'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="comment" /><span class="rd-sr">Комментарии: </span>{{ $post['rd_comments'] ?? 0 }}</span>
             </div>
             {{-- кнопка живёт в правой колонке карточки, как в макете --}}
             <footer class="rd-card__foot">

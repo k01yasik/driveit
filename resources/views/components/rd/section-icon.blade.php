@@ -8,7 +8,7 @@
         'articles' => 'file',
         'posts' => 'chat',
         'auto', 'auto-reviews' => 'car',
-        'auto-repairs', 'moto-repairs' => 'key',
+        'auto-repairs', 'moto-repairs' => 'wrench',
         'car-care', 'moto-care' => 'star',
         'car-device' => 'gear',
         'auto-tips-for-begining' => 'users',

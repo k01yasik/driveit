@@ -30,8 +30,8 @@ class HomePageTest extends TestCase
     public function test_home_page_renders_the_new_design(): void
     {
         $category = Category::factory()->create([
-            'name' => 'auto',
-            'displayname' => 'Авто',
+            'name' => 'journal',
+            'displayname' => 'Бортжурналы',
             'parent_id' => null,
             'has_child' => false,
         ]);
@@ -49,13 +49,15 @@ class HomePageTest extends TestCase
             ->assertViewHas('sections')
             ->assertSee('Drive<span>It</span>', false)                        // логотип
             ->assertSee('DriveIt — сообщество автомобилистов', false)         // заголовок первого экрана
+            ->assertDontSee('rd-tabs', false)
+            ->assertSee('hero-sunset.webp', false)
             ->assertSee('rd-figure', false)                                   // фигурная граница под первым экраном
             ->assertSee('rd-burger', false)                                   // меню для узкого экрана
             ->assertSee('Последние записи', false)
             ->assertSee('BMW E46: что проверить перед покупкой', false)
             ->assertSee('Читают сейчас', false)
             ->assertSee('Разделы', false)
-            ->assertSee(route('category.show', ['category' => 'auto']), false)
+            ->assertSee(route('category.show', ['category' => 'journal']), false)
             ->assertSee('Читать далее', false);
     }
 
@@ -93,5 +95,53 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('Вы не вошли', false)
             ->assertSee(route('login'), false);
+    }
+
+    public function test_email_reminder_and_create_link_follow_the_account_state(): void
+    {
+        $this->author->forceFill(['email_verified_at' => null])->save();
+
+        $this->actingAs($this->author)->get(route('page.home'))
+            ->assertOk()
+            ->assertSee('Подтвердите почту')
+            ->assertSee(route('verification.notice'), false)
+            ->assertSee(route('user.posts.create', ['username' => $this->author->username]), false);
+
+        $this->author->forceFill(['email_verified_at' => now()])->save();
+
+        $this->actingAs($this->author)->get(route('page.home'))
+            ->assertOk()
+            ->assertDontSee('Подтвердите почту');
+    }
+
+    public function test_both_card_variants_render_without_an_empty_cover(): void
+    {
+        foreach (['journal' => 'Бортжурналы', 'articles' => 'Статьи'] as $slug => $label) {
+            $category = Category::factory()->create(['name' => $slug, 'displayname' => $label, 'parent_id' => null, 'has_child' => false]);
+            $post = Post::factory()->create(['user_id' => $this->author->id, 'image_path' => '']);
+            $post->categories()->attach($category);
+        }
+
+        $this->get(route('page.home'))
+            ->assertOk()
+            ->assertSee('rd-card--journal rd-card--no-media', false)
+            ->assertSee('rd-card--article rd-card--no-media', false)
+            ->assertDontSee('class="rd-card__media"', false)
+            ->assertSee('Читать статью');
+    }
+
+    public function test_profile_card_uses_the_display_name_for_initials(): void
+    {
+        DB::table('profiles')->where('user_id', $this->author->id)->update([
+            'first_name' => 'Михаил',
+            'last_name' => 'Орлов',
+            'avatar' => '/svg/user.svg',
+        ]);
+
+        $this->actingAs($this->author)->get(route('page.home'))
+            ->assertOk()
+            ->assertSee('Михаил Орлов')
+            ->assertSee('МО')
+            ->assertSee('aria-label="Меню пользователя"', false);
     }
 }

@@ -7,7 +7,7 @@
                 <a class="rd-reading__item" href="{{ route('posts.show', ['slug' => $teaser['slug']]) }}">
                     <span class="rd-reading__thumb">
                         @if (!empty($teaser['image_path']))
-                            <img src="{{ $teaser['image_path'] }}" alt="{{ $teaser['name'] }}" loading="lazy" width="76" height="63">
+                            <img src="{{ $teaser['image_path'] }}" alt="" loading="lazy" width="76" height="63">
                         @endif
                     </span>
                     <span class="rd-reading__text">

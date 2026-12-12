@@ -1,7 +1,7 @@
 @props([])
 <footer class="rd-footer">
     {{-- «Подвал · фигурный вырез и дорога»: тёмная фигура с вырезом и машина на дороге --}}
-    <img class="rd-footer__scene" src="/images/rd/svg/footer-shape.svg" alt="" aria-hidden="true">
+    <img class="rd-footer__scene" src="/images/rd/svg/footer-landscape.svg" alt="" aria-hidden="true">
     <img class="rd-footer__car" src="/images/rd/svg/footer-car.svg" alt="" aria-hidden="true">
 
     <div class="rd-container">
