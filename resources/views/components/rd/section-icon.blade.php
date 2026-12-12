@@ -1,6 +1,12 @@
 @props(['slug' => ''])
 @php
+    // иконки разделов по макету: Бортжурналы — машина, Маршруты — метка,
+    // Статьи — документ, Посты — диалог
     $icon = match ($slug) {
+        'journal' => 'car',
+        'routes' => 'pin',
+        'articles' => 'file',
+        'posts' => 'chat',
         'auto', 'auto-reviews' => 'car',
         'auto-repairs', 'moto-repairs' => 'key',
         'car-care', 'moto-care' => 'star',
@@ -9,8 +15,6 @@
         'moto', 'moto-reviews' => 'moto',
         'law' => 'doc',
         'helpful' => 'star',
-        'routes' => 'pin',
-        'journal' => 'doc',
         default => 'tag',
     };
 @endphp

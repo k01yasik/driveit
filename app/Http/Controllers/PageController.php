@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class PageController extends Controller
@@ -137,7 +138,70 @@ class PageController extends Controller
         $post['rd_variant'] = ($type['name'] ?? null) === 'articles' ? 'article' : 'journal';
         $post['rd_category'] = $this->specificCategory($post['categories'] ?? [], $type);
 
+        // данные карточки по макету: имя автора, абсолютная дата, счётчики
+        $author = $this->authorName($post);
+        $post['rd_author'] = $author;
+        $post['rd_author_initials'] = $this->initials($author);
+        $post['rd_date'] = $this->absoluteDate($post['published_raw'] ?? null);
+        $post['rd_likes'] = (int) ($post['likes_count'] ?? 0);
+        $post['rd_comments'] = (int) ($post['comments_total'] ?? 0);
+        $post['rd_reading'] = (int) ($post['reading_time'] ?? 0);
+
+        // в карточках макет подписывает тип в единственном числе: «Бортжурнал», «Статья»
+        $post['rd_type_label'] = match ($type['name'] ?? null) {
+            'journal' => 'Бортжурнал',
+            'articles' => 'Статья',
+            'routes' => 'Маршрут',
+            default => $type['displayname'] ?? null,
+        };
+
         return $post;
+    }
+
+    /**
+     * Имя автора для карточки: подпись из профиля, иначе логин.
+     */
+    private function authorName(array $post): ?string
+    {
+        $profile = $post['user']['profile'] ?? [];
+        $name = trim(($profile['first_name'] ?? '') . ' ' . ($profile['last_name'] ?? ''));
+
+        if ($name !== '') {
+            return $name;
+        }
+
+        return $post['user']['username'] ?? null;
+    }
+
+    /**
+     * Инициалы для аватара-заглушки: «Михаил Орлов» → «МО».
+     */
+    private function initials(?string $name): string
+    {
+        if ($name === null || $name === '') {
+            return '';
+        }
+
+        $words = preg_split('/\s+/u', trim($name)) ?: [];
+        $letters = '';
+
+        foreach ($words as $word) {
+            $letters .= mb_strtoupper(mb_substr($word, 0, 1));
+        }
+
+        return mb_substr($letters !== '' ? $letters : mb_strtoupper($name), 0, 2);
+    }
+
+    /**
+     * Абсолютная дата публикации по-русски: «28 ноября 2026».
+     */
+    private function absoluteDate(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return Carbon::parse($value)->locale('ru')->translatedFormat('j F Y');
     }
 
     /**
@@ -187,6 +251,7 @@ class PageController extends Controller
 
         return [
             'username' => $user->username,
+            'name' => trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? '')) ?: $user->username,
             'avatar' => $user->profile?->avatar,
             'memberSince' => $user->created_at?->year,
             'posts' => $user->posts()->published()->count(),

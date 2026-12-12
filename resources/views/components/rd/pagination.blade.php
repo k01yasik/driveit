@@ -15,7 +15,7 @@
                 <span class="rd-pagination__item rd-pagination__item--gap">&hellip;</span>
             @endif
             @if ($number === $current)
-                <span class="rd-pagination__item is-active" aria-current="page">{{ $number }}</span>
+                <span class="rd-pagination__item is-current" aria-current="page">{{ $number }}</span>
             @else
                 <a class="rd-pagination__item" href="{{ $url($number) }}">{{ $number }}</a>
             @endif
