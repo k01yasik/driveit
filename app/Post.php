@@ -62,8 +62,11 @@ class Post extends Model
     public bool $asYouType = true;
 
     protected $casts = [
-    'is_verified' => 'boolean',
-    'view_count' => 'integer'
+        'is_verified' => 'boolean',
+        'view_count' => 'integer',
+        'likes_count' => 'integer',
+        'comments_total' => 'integer',
+        'reading_time' => 'integer',
     ];
 
     public function scopePopular($query) {

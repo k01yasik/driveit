@@ -14,6 +14,9 @@
         @case('home')
             <path d="M3 10.5 12 3.2l9 7.3"/><path d="M5.6 9.7V20.5h12.8V9.7"/><path d="M9.8 20.5v-5.3h4.4v5.3"/>
             @break
+        @case('heart')
+            <path d="M12 20.6 4.6 13.2a4.4 4.4 0 0 1 7.4-4.9 4.4 4.4 0 0 1 7.4 4.9z"/>
+            @break
         @case('car')
             <path d="M3.4 16h17.2"/><path d="M4.6 16v-2.6l2-4.9h10.8l2 4.9V16"/>
             <circle cx="7.6" cy="16.8" r="1.7"/><circle cx="16.4" cy="16.8" r="1.7"/>

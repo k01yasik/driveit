@@ -1,22 +1,24 @@
 @props(['post' => [], 'type' => null, 'readTime' => null])
 @php
     $url = route('posts.show', ['slug' => $post['slug']]);
-    $author = $post['user']['username'] ?? '';
+    // имя автора из профиля («Михаил Орлов»), иначе логин
+    $author = $post['rd_author'] ?? ($post['user']['username'] ?? '');
+    $initials = $post['rd_author_initials'] ?? '';
     $avatar = $post['user']['profile']['avatar'] ?? null;
     $label = $type ?? ($post['categories'][0]['displayname'] ?? null);
-    $words = count(preg_split('/\s+/u', trim(strip_tags((string) ($post['caption'] ?? '')))) ?: []);
-    $readTime ??= max(1, (int) ceil($words / 180));
+    $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
+    $readTime ??= ($post['rd_reading'] ?? 0) > 0 ? $post['rd_reading'] : null;
 @endphp
 <article class="rd-card rd-card--journal">
     <header class="rd-card__head">
-        <x-rd.ava :name="$author" :avatar="$avatar" />
+        <x-rd.ava :name="$author" :initials="$initials" :avatar="$avatar" />
         <span class="rd-card__author">
-            <a href="{{ route('user.profile', ['username' => $author]) }}">{{ $author }}</a>
+            <a href="{{ route('user.profile', ['username' => $post['user']['username'] ?? $author]) }}">{{ $author }}</a>
             @if ($label)
-                <span class="rd-card__type">{{ $label }}@if (!empty($post['rd_category'])) • {{ $post['rd_category'] }}@endif</span>
+                <span class="rd-card__type">{{ $label }}@if (!empty($post['rd_category'])) · {{ $post['rd_category'] }}@endif</span>
             @endif
         </span>
-        <time class="rd-card__date" datetime="{{ $post['published_at'] ?? '' }}">{{ $post['date_published'] ?? '' }}</time>
+        <time class="rd-card__date" datetime="{{ $post['published_raw'] ?? '' }}">{{ $date }}</time>
         <span class="rd-card__menu" aria-hidden="true"><x-rd.icon name="dots" /></span>
     </header>
 
@@ -25,15 +27,15 @@
     <div class="rd-card__body">
         <a class="rd-card__media" href="{{ $url }}" tabindex="-1" aria-hidden="true">
             @if (!empty($post['image_path']))
-                <img src="{{ $post['image_path'] }}" alt="{{ $post['name'] }}" loading="lazy" width="500" height="375">
+                <img src="{{ $post['image_path'] }}" alt="{{ $post['name'] }}" loading="lazy" width="840" height="296">
             @endif
         </a>
         <div class="rd-card__text">
             <p class="rd-card__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 220) }}</p>
             <div class="rd-metrics">
                 <span class="rd-metrics__item"><x-rd.icon name="eye" />{{ $post['views'] ?? 0 }}</span>
-                @include('posts.partials.vote', ['post' => $post])
-                <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['comments_count'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="heart" />{{ $post['rd_likes'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['rd_comments'] ?? 0 }}</span>
             </div>
         </div>
     </div>

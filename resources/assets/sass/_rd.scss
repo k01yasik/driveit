@@ -16,28 +16,34 @@
     }
 }
 
-// --- Палитра макета ---------------------------------------------------------
-$rd-bg:            #f6f3ef;
-$rd-card:          #ffffff;
-$rd-ink:           #1e1b2e;
-$rd-muted:         #6c6a7a;
-$rd-border:        #e6e0d8;
-$rd-purple:        #2a1b4d;
-$rd-purple-deep:   #23163f;
-$rd-purple-2:      #6c3fbf;
-$rd-purple-3:      #8b6ad6;
-$rd-purple-light-2:#e5d8ff;
-$rd-purple-light:  #efe7ff;
-$rd-orange:        #f26a21;
+// --- Палитра макета (точные значения из Figma-файла DriveIt) -----------------
+$rd-bg:            #fbf6f4;   // фон страницы
+$rd-card:          #fffdfc;   // карточки и панели
+$rd-ink:           #241b49;   // основной текст
+$rd-muted:         #6f6a86;   // вторичный текст
+$rd-border:        #e8e0ed;   // разделители
+$rd-purple:        #40316f;   // шапка, верхняя точка градиента
+$rd-purple-deep:   #241b49;   // шапка, нижняя точка градиента
+$rd-purple-2:      #4b1c8b;   // активная вкладка: начало
+$rd-purple-3:      #684c97;   // активная вкладка: конец
+$rd-nav-active:    #43316f;   // активный пункт навигации
+$rd-nav-idle:      #2e235e;   // неактивный пункт навигации
+$rd-search-bg:     #453969;   // поле поиска
+$rd-avatar-bg:     #552699;   // аватар-заглушка
+$rd-purple-light:  #f9f4f9;   // неактивная вкладка: начало
+$rd-purple-light-2:#e8e0ed;   // неактивная вкладка: конец
+$rd-cta-2:         #e5d3fa;   // кнопка «Читать далее»: конец градиента
+$rd-orange:        #ff6b00;   // акцент: кнопки, индикатор активного пункта
 $rd-orange-light:  #fde8d8;
-$rd-pill-gray:     #f0f0f0;
+$rd-pill-gray:     #f0e7fa;   // кнопка «Читать далее»: начало градиента
 $rd-green:         #2f9e6b;
 
-$rd-radius:        18px;
-$rd-radius-sm:     12px;
-$rd-shadow:        0 14px 30px rgba(30, 27, 46, .06);
-$rd-shadow-hover:  0 18px 40px rgba(30, 27, 46, .12);
-$rd-font:          'Inter', 'Segoe UI', system-ui, -apple-system, 'Roboto', Arial, sans-serif;
+$rd-radius:        16px;      // карточки, вкладки
+$rd-radius-sm:     12px;      // кнопки, пункты навигации
+$rd-radius-lg:     20px;      // панели правой колонки
+$rd-shadow:        0 2px 4px rgba(54, 33, 61, .25), 0 6px 14px rgba(102, 59, 69, .16);
+$rd-shadow-hover:  0 2px 4px rgba(54, 33, 61, .28), 0 10px 22px rgba(102, 59, 69, .22);
+$rd-font:          'Roboto', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
 
 // --- Каркас -----------------------------------------------------------------
 .rd-page {
@@ -378,7 +384,7 @@ $rd-font:          'Inter', 'Segoe UI', system-ui, -apple-system, 'Roboto', Aria
         right: 0;
         bottom: 0;
         width: 68%;
-        background: url('/images/rd/hero.jpg') right center / cover no-repeat;
+        background: url('/images/rd/photo/hero.jpg') right center / cover no-repeat;
         -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .4) 24%, #000 54%);
         mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .4) 24%, #000 54%);
         z-index: 0;
@@ -777,7 +783,7 @@ $rd-font:          'Inter', 'Segoe UI', system-ui, -apple-system, 'Roboto', Aria
 
     &__cover {
         height: 70px;
-        background: url('/images/rd/profile-cover.jpg') center / cover no-repeat;
+        background: url('/images/rd/photo/profile-cover.jpg') center / cover no-repeat;
 
         svg { width: 100%; height: 100%; display: block; }
     }
