@@ -63,7 +63,7 @@
                     <x-rd.login-card />
                 @endauth
 
-                <x-rd.sections :sections="$sections ?? collect()" />
+                <x-rd.sections :sidebar-sections="$sidebarSections ?? []" :sections="$sections ?? collect()" />
                 <x-rd.reading-now :posts="$readingNow ?? []" />
             </aside>
         </div>

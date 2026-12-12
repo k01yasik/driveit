@@ -4,10 +4,10 @@
     <div class="rd-links">
         <h2 class="rd-links__title">Разделы</h2>
         <nav aria-label="Разделы сайта">
-            @foreach ($sections as $section)
-                <a class="rd-links__item" href="{{ route('category.show', ['category' => $section->name]) }}">
-                    <x-rd.section-icon :slug="$section->name" />
-                    {{ $section->displayName }}
+            @foreach (($sidebarSections ?? []) as $row)
+                <a class="rd-links__item" href="{{ route('category.show', ['category' => $row['name']]) }}">
+                    <x-rd.section-icon :slug="$row['name']" />
+                    {{ $row['label'] }}
                     <x-rd.icon name="chevron-right" />
                 </a>
             @endforeach

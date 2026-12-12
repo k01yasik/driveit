@@ -208,7 +208,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostsForPage(int $pageId, int $numberPosts): array
     {
-        return Post::with(['user.profile', 'categories'])->withCardStats()
+        return Post::with(['user.profile', 'categories', 'car'])->withCardStats()
             // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
             // а карточкам главной нужна абсолютная дата («28 ноября 2026»)
             ->addSelect('posts.date_published as published_raw')

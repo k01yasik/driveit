@@ -2,7 +2,7 @@
 @php
     $url = route('posts.show', ['slug' => $post['slug']]);
     // плашки по макету: тип записи («Статья») + уточняющий раздел («Обслуживание»)
-    $badges = collect([$post['rd_type_label'] ?? $post['rd_type'] ?? null, $post['rd_category'] ?? null])->filter()->unique()->values();
+    $badges = collect([$post['rd_type_label'] ?? $post['rd_type'] ?? null, $post['rd_type_note'] ?? $post['rd_category'] ?? null])->filter()->unique()->values();
     $readTime ??= ($post['rd_reading'] ?? 0) > 0 ? $post['rd_reading'] : max(1, (int) ceil(count(preg_split('/\s+/u', trim(strip_tags((string) ($post['caption'] ?? '')))) ?: []) / 180));
     $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
 @endphp

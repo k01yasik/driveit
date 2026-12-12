@@ -87,6 +87,15 @@ class Post extends Model
         return $this->belongsTo('App\User');
     }
 
+    /**
+     * Машина, о которой запись: в макете карточка бортжурнала подписана
+     * «Бортжурнал · BMW».
+     */
+    public function car()
+    {
+        return $this->belongsTo('App\Car');
+    }
+
     public function comments()
     {
         return $this->hasMany('App\Comment');
