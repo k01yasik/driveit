@@ -47,7 +47,14 @@ class CategoryServiceTest extends TestCase
             ['name' => 'auto', 'displayname' => 'Автомобили'],
             ['name' => 'repair', 'displayname' => 'Ремонт'],
         ], $this->service->getCategoryNameWithParentName($child));
-        $this->assertSame([$parent->id], $this->service->getAllParentCategories()->pluck('id')->all());
+        // разделы верхнего уровня — те, у которых есть дочерние: созданный в тесте «auto»
+        // плюс типы записей из миграции (Бортжурналы/Маршруты/Статьи)
+        $parents = $this->service->getAllParentCategories()->pluck('id')->all();
+        $this->assertContains($parent->id, $parents);
+        $this->assertContains(
+            Category::where('name', 'articles')->value('id'),
+            $parents,
+        );
     }
 
     public function test_legacy_category_with_missing_parent_can_still_be_opened_and_assigned(): void
@@ -112,7 +119,11 @@ class CategoryServiceTest extends TestCase
         $post->categories()->attach([$this->parent->id, $this->child->id]);
 
         $this->actingAs($author)->get(route('admin.posts.create'))->assertOk()
-            ->assertViewHas('categories', fn ($categories) => $categories->pluck('id')->all() === [$this->parent->id, $this->child->id]);
+            ->assertViewHas('categories', function ($categories) {
+                $ids = $categories->pluck('id')->all();
+
+                return in_array($this->parent->id, $ids, true) && in_array($this->child->id, $ids, true);
+            });
         $this->get(route('admin.posts.edit', $post->id))->assertOk()
             ->assertViewHas('selectedCategoryId', $this->child->id)
             ->assertSee('value="'.$this->child->id.'" selected', false);

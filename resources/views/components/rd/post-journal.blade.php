@@ -13,7 +13,7 @@
         <span class="rd-card__author">
             <a href="{{ route('user.profile', ['username' => $author]) }}">{{ $author }}</a>
             @if ($label)
-                <span class="rd-card__type">{{ $label }}@isset($post['car']) • {{ $post['car'] }}@endisset</span>
+                <span class="rd-card__type">{{ $label }}@if (!empty($post['rd_category'])) • {{ $post['rd_category'] }}@endif</span>
             @endif
         </span>
         <time class="rd-card__date" datetime="{{ $post['published_at'] ?? '' }}">{{ $post['date_published'] ?? '' }}</time>
@@ -34,7 +34,6 @@
                 <span class="rd-metrics__item"><x-rd.icon name="eye" />{{ $post['views'] ?? 0 }}</span>
                 @include('posts.partials.vote', ['post' => $post])
                 <span class="rd-metrics__item"><x-rd.icon name="comment" />{{ $post['comments_count'] ?? 0 }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="clock" />{{ $readTime }} мин чтения</span>
             </div>
         </div>
     </div>

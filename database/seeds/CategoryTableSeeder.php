@@ -101,5 +101,33 @@ class CategoryTableSeeder extends Seeder
         $category->has_child = 0;
         $category->save();
 
+        // Три типа записей верхнего уровня (Бортжурналы / Маршруты / Статьи),
+        // прежние разделы становятся подразделами «Статей».
+        $articles = new Category;
+        $articles->name = 'articles';
+        $articles->displayname = 'Статьи';
+        $articles->has_child = 1;
+        $articles->save();
+
+        foreach (['journal' => 'Бортжурналы', 'routes' => 'Маршруты'] as $name => $displayname) {
+            $type = new Category;
+            $type->name = $name;
+            $type->displayname = $displayname;
+            $type->has_child = 0;
+            $type->save();
+        }
+
+        Category::whereIn('name', ['auto', 'moto', 'law', 'helpful'])->update(['parent_id' => $articles->id]);
+
+        // Подписи разделов — с заглавной буквы, как в навигации сайта
+        foreach ([
+            'auto' => 'Авто', 'auto-reviews' => 'Обзоры автомобилей', 'auto-repairs' => 'Ремонт автомобиля',
+            'car-care' => 'Уход за автомобилем', 'car-device' => 'Устройство автомобиля',
+            'auto-tips-for-begining' => 'Советы начинающим', 'moto' => 'Мото',
+            'moto-reviews' => 'Обзоры мотоциклов', 'moto-repairs' => 'Ремонт мотоцикла',
+            'moto-care' => 'Уход за мотоциклом', 'law' => 'Право', 'helpful' => 'Полезное',
+        ] as $name => $displayname) {
+            Category::where('name', $name)->update(['displayname' => $displayname]);
+        }
     }
 }

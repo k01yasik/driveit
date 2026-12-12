@@ -46,68 +46,132 @@ class PageController extends Controller
      */
     private function renderHome(Request $request, int $page): View
     {
+        $categories = $this->categoryService->getCategoriesForPostForm();
+        $categoryMap = $this->categoryMap($categories);
+
         $posts = $this->postService->paginatePublishedPosts($page);
         $this->paginatorService->ensurePageExists($posts);
-        $posts->setCollection($posts->getCollection()->map(fn (array $post) => $this->decorateHomePost($post)));
+        $posts->setCollection(
+            $posts->getCollection()->map(fn (array $post) => $this->decorateHomePost($post, $categoryMap))
+        );
 
         return view('page.home', [
             'seo' => $this->seoService->getSeoData($request),
             'posts' => $posts,
-            'sections' => $this->topLevelSections(),
-            'readingNow' => $this->readingNow(),
+            'sections' => $categories->filter(fn ($category) => $category->parentId === null)->values(),
+            'readingNow' => $this->readingNow($categoryMap),
             'profileCard' => $this->profileCard(),
             'active' => 'home',
         ]);
     }
 
     /**
-     * Готовит данные карточки: подпись типа записи и выбор варианта карточки.
+     * Плоская карта категорий: id => [parent_id, name, displayname].
+     * Нужна, чтобы по категориям записи найти её верхнеуровневый тип
+     * (Бортжурналы / Маршруты / Статьи) без лишних запросов.
      */
-    private function decorateHomePost(array $post): array
+    private function categoryMap($categories): array
     {
-        $post['rd_type'] = $post['categories'][0]['displayname'] ?? null;
-        $post['rd_variant'] = $this->isArticlePost($post) ? 'article' : 'journal';
+        $map = [];
+
+        foreach ($categories as $category) {
+            $map[$category->id] = [
+                'parent_id' => $category->parentId,
+                'name' => $category->name,
+                'displayname' => $category->displayName,
+            ];
+        }
+
+        return $map;
+    }
+
+    /**
+     * Верхнеуровневый тип записи: поднимаемся по цепочке parent_id до корня.
+     */
+    private function topLevelType(array $categoryNames, array $categoryMap): ?array
+    {
+        $attached = [];
+
+        foreach ($categoryMap as $category) {
+            if (in_array($category['name'], $categoryNames, true)) {
+                $attached[] = $category;
+            }
+        }
+
+        if ($attached === []) {
+            return null;
+        }
+
+        // тип записи — присоединённая категория верхнего уровня (Бортжурналы/Маршруты/Статьи)
+        foreach ($attached as $category) {
+            if ($category['parent_id'] === null) {
+                return $category;
+            }
+        }
+
+        // иначе (например, запись только в старой категории) поднимаемся до корня
+        $cursor = $attached[0];
+
+        for ($depth = 0; $cursor['parent_id'] !== null && $depth < 5; $depth++) {
+            if (!isset($categoryMap[$cursor['parent_id']])) {
+                break;
+            }
+
+            $cursor = $categoryMap[$cursor['parent_id']];
+        }
+
+        return $cursor;
+    }
+
+    /**
+     * Готовит данные карточки: тип записи, уточняющая категория и вариант карточки.
+     * «Статьи» рисуются как статьи, «Бортжурналы» и «Маршруты» — как бортжурналы.
+     */
+    private function decorateHomePost(array $post, array $categoryMap): array
+    {
+        $names = array_column($post['categories'] ?? [], 'name');
+        $type = $this->topLevelType($names, $categoryMap);
+
+        $post['rd_type'] = $type['displayname'] ?? ($post['categories'][0]['displayname'] ?? null);
+        $post['rd_type_slug'] = $type['name'] ?? null;
+        $post['rd_variant'] = ($type['name'] ?? null) === 'articles' ? 'article' : 'journal';
+        $post['rd_category'] = $this->specificCategory($post['categories'] ?? [], $type);
 
         return $post;
     }
 
     /**
-     * Отдельного типа контента в БД нет: «статьёй» считаем справочные разделы,
-     * «бортжурналом» — рассказы автора о своём автомобиле.
+     * Уточняющая (дочерняя) категория записи — для подписи «Бортжурнал • Ремонт автомобиля».
      */
-    private function isArticlePost(array $post): bool
+    private function specificCategory(array $categories, ?array $type): ?string
     {
-        $articleCategories = [
-            'helpful', 'law', 'car-device', 'auto-tips-for-begining',
-            'car-care', 'moto-care', 'auto-repairs', 'moto-repairs',
-        ];
+        foreach ($categories as $category) {
+            if ($type === null || $category['name'] !== $type['name']) {
+                return $category['displayname'];
+            }
+        }
 
-        return array_intersect(array_column($post['categories'] ?? [], 'name'), $articleCategories) !== [];
-    }
-
-    /**
-     * Верхнеуровневые разделы для меню, таблеток и блока «Разделы».
-     */
-    private function topLevelSections()
-    {
-        return $this->categoryService->getCategoriesForPostForm()
-            ->filter(fn ($category) => $category->parentId === null)
-            ->values();
+        return null;
     }
 
     /**
      * «Читают сейчас» — самые читаемые опубликованные записи.
      */
-    private function readingNow(): array
+    private function readingNow(array $categoryMap): array
     {
         $posts = $this->postService->paginateRankedPosts(PostOrder::Views, 1)->items();
 
-        return array_map(fn (array $post) => [
-            'name' => $post['name'],
-            'slug' => $post['slug'],
-            'image_path' => $post['image_path'] ?? null,
-            'category' => $post['categories'][0]['displayname'] ?? null,
-        ], array_slice($posts, 0, 3));
+        return array_map(function (array $post) use ($categoryMap): array {
+            $categories = $post['categories'] ?? [];
+            $type = $this->topLevelType(array_column($categories, 'name'), $categoryMap);
+
+            return [
+                'name' => $post['name'],
+                'slug' => $post['slug'],
+                'image_path' => $post['image_path'] ?? null,
+                'category' => $this->specificCategory($categories, $type) ?? ($type['displayname'] ?? null),
+            ];
+        }, array_slice($posts, 0, 3));
     }
 
     /**
