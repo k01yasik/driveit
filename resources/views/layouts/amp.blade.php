@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ffffff">
     <meta charset="utf-8">
     <script async src="https://cdn.ampproject.org/v0.js"></script>
-    <link rel="canonical" href="{{ route('posts.show', ['slug' => $post->slug]) }}">
+    <link rel="canonical" href="{{ route('posts.show', ['slug' => $post['slug']]) }}">
     <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="yandex-verification" content="2b915c6348ef147d" />
@@ -34,18 +34,18 @@
             "@type": "Article",
             "author": {
                 "@type": "Person",
-                "name": "{{ $post->user->username }}"
+                "name": "{{ $post['user']['username'] }}"
             },
-            "name": "{{ $post->name }}",
-            "description": "{{ $post->description }}",
-            "image": "{{ $post->image_path }}",
+            "name": "{{ $post['name'] }}",
+            "description": "{{ $post['description'] }}",
+            "image": "{{ $post['image_path'] }}",
             "mainEntityOfPage": {
                 "@type": "WebPage",
-                "@id": "{{ config('app.url') }}/posts/{{ $post->slug }}"
+                "@id": "{{ config('app.url') }}/posts/{{ $post['slug'] }}"
             },
-            "datePublished": "{{ $post->getOriginal('date_published') }}",
-            "dateModified": "{{ $post->getOriginal('date_published') }}",
-            "headline": "{{ $post->name }}",
+            "datePublished": "{{ $post['published_at_iso'] }}",
+            "dateModified": "{{ $post['published_at_iso'] }}",
+            "headline": "{{ $post['name'] }}",
             "publisher": {
                 "@type": "Organization",
                 "name": "{{ config('app.name') }}",
