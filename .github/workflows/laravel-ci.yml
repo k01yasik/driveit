@@ -150,4 +150,4 @@ jobs:
             echo "Run 'npm run build' and commit public/build before merging."
             exit 1
           fi
-          echo "Committed assets match a fresh build.
+          echo "Committed assets match a fresh build."
