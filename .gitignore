@@ -24,3 +24,6 @@ app.conf
 docker-compose.yml
 
 /.phpunit.cache/
+
+# Артефакты сборки релиза (scripts/build-release.sh) в репозиторий не попадают.
+/dist/

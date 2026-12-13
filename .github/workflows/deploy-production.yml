@@ -1,6 +1,8 @@
 name: Deploy DriveIt
 
-# Автовыкат: как только на master завершился зелёный Laravel CI, выкатка стартует сама.
+# Автовыкат: как только на master завершился зелёный Laravel CI, на сервер уезжает
+# артефакт релиза (код + vendor + собранные ассеты) и выкатывается без простоя:
+# на сервере это распаковка каталога релиза и атомарное переключение симлинка.
 # Вручную: Actions -> Deploy DriveIt (по умолчанию — только preflight, без выкатки).
 on:
   workflow_run:
@@ -30,15 +32,40 @@ jobs:
           || (github.event_name == 'workflow_dispatch'
               && github.ref == 'refs/heads/master') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    # Деплой-переменные и ключ объявлены в окружении production: вне него джоб не
-    # видит ни vars, ни secrets (проверено probe-прогоном без environment). Поэтому
-    # оба пути идут через это окружение. Его правило required reviewer заставляет
-    # автовыкат ждать подтверждения в интерфейсе GitHub (один клик); если правило
-    # убрать, выкатка после зелёного CI пойдёт полностью автоматически.
+    timeout-minutes: 40
+    # Деплой-переменные и SSH-ключ объявлены в окружении production: вне него джоб не
+    # видит ни vars, ни secrets (проверено probe-прогоном без environment). Оба пути
+    # идут через это окружение; гейты выкатки — зелёный CI, preflight на сервере,
+    # платформенные требования и дымовые проверки после переключения.
     environment: production
+    env:
+      # Ревизия, которую выкатываем: для автовыката — коммит, на котором завершился CI.
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      PREFLIGHT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.preflight_only || 'false' }}
     steps:
-      - name: Preflight, then deploy over SSH
+      - name: Check out the release revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+
+      - name: Set up PHP and Composer for the release build
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          # Расширения покрывают platform-требования composer.lock. Сборка ассетов
+          # здесь не нужна: они закоммичены, а их расхождение валит Laravel CI.
+          php-version: "8.4"
+          extensions: ctype, curl, dom, fileinfo, filter, iconv, mbstring, openssl, pdo, pdo_mysql, session, tokenizer, xml, xmlreader
+          tools: composer:v2
+          coverage: none
+
+      - name: Build the release archive (code + vendor + compiled assets)
+        run: |
+          set -euo pipefail
+          scripts/build-release.sh "$RELEASE_SHA" dist
+          echo "sha256: $(cat "dist/driveit-$RELEASE_SHA.sha256")"
+
+      - name: Ship, preflight and deploy over SSH
         shell: bash
         env:
           SSH_USER: ${{ vars.DEPLOY_SSH_USER }}
@@ -46,7 +73,6 @@ jobs:
           SSH_HOST: ${{ vars.DEPLOY_SSH_HOST || 'driveit.site' }}
           SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
-          PREFLIGHT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.preflight_only || 'false' }}
         run: |
           set -euo pipefail
 
@@ -63,6 +89,8 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
 
+          # Форсированная команда ключа принимает ровно три варианта: receive-release,
+          # deploy-driveit --check и deploy-driveit. Всё остальное отвергается на сервере.
           remote() {
             ssh -T -o BatchMode=yes -o IdentitiesOnly=yes \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
@@ -71,8 +99,16 @@ jobs:
               -i "$ssh_dir/key" -p "$SSH_PORT" -l "$SSH_USER" "$SSH_HOST" "$@"
           }
 
-          # Preflight идёт первым: он не трогает прод (проверяет compose, платформенные
-          # требования lock-файла и pending-миграции) и валит выкатку до maintenance mode.
+          archive="dist/driveit-$RELEASE_SHA.tar.gz"
+          digest="$(cat "dist/driveit-$RELEASE_SHA.sha256")"
+          echo "::group::Ship the release archive ($(wc -c < "$archive") bytes)"
+          # Артефакт едет по SSH, digest проверяется на той стороне: прод не ходит
+          # в интернет ни за кодом, ни в реестры пакетов.
+          remote receive-release "$RELEASE_SHA" "$digest" < "$archive"
+          echo "::endgroup::"
+
+          # Preflight не трогает прод: проверяет привезённый артефакт, платформенные
+          # требования PHP и pending-миграции целевого релиза.
           echo "::group::Preflight (no deployment)"
           remote sudo -n /usr/local/sbin/deploy-driveit --check
           echo "::endgroup::"
