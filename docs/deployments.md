@@ -14,7 +14,12 @@ symlink, so switching a release is an atomic `rename` of that symlink.
    it builds the release archive with `scripts/build-release.sh` (commit contents,
    production `vendor/`, committed assets), ships it over SSH and verifies the
    archive digest on the server.
-3. The server unpacks the archive into a new release directory, checks platform
+3. The release is deployed to staging first (`--env=staging`): its own release
+   directory, shared storage and `.env`, a separate database on the same MySQL
+   server and separate Redis databases. Only after staging passes unpacking,
+   migrations and the smoke suite is production switched.
+
+4. The server unpacks the archive into a new release directory, checks platform
    requirements and pending migrations, dumps the database when migrations are
    pending, runs the migrations, switches the symlink, reloads PHP, restarts queue
    workers, scheduler and Reverb, purges the anonymous page cache and runs a smoke

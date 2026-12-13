@@ -2,7 +2,8 @@ name: Deploy DriveIt
 
 # Автовыкат: как только на master завершился зелёный Laravel CI, на сервер уезжает
 # артефакт релиза (код + vendor + собранные ассеты) и выкатывается без простоя:
-# на сервере это распаковка каталога релиза и атомарное переключение симлинка.
+# сначала в staging, затем — после его зелёных дымовых проверок — в прод.
+# На сервере это распаковка каталога релиза и атомарное переключение симлинка.
 # Вручную: Actions -> Deploy DriveIt (по умолчанию — только preflight, без выкатки).
 on:
   workflow_run:
@@ -107,10 +108,11 @@ jobs:
           remote receive-release "$RELEASE_SHA" "$digest" < "$archive"
           echo "::endgroup::"
 
-          # Preflight не трогает прод: проверяет привезённый артефакт, платформенные
-          # требования PHP и pending-миграции целевого релиза.
+          # Preflight не трогает ни прод, ни staging: проверяет привезённый артефакт,
+          # платформенные требования PHP и pending-миграции целевого релиза.
           echo "::group::Preflight (no deployment)"
           remote sudo -n /usr/local/sbin/deploy-driveit --check
+          remote sudo -n /usr/local/sbin/deploy-driveit --check --env=staging
           echo "::endgroup::"
 
           if [[ "$PREFLIGHT_ONLY" == true ]]; then
@@ -118,6 +120,12 @@ jobs:
             exit 0
           fi
 
-          echo "::group::Deployment"
+          # Сначала staging. Прод выкатывается только после того, как новый релиз
+          # прошёл распаковку, миграции и дымовые проверки на staging.
+          echo "::group::Deploy staging"
+          remote sudo -n /usr/local/sbin/deploy-driveit --env=staging
+          echo "::endgroup::"
+
+          echo "::group::Deploy production"
           remote sudo -n /usr/local/sbin/deploy-driveit
           echo "::endgroup::"
