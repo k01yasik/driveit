@@ -1,3 +1,4 @@
+import './rd-header';
 import './author-post';
 import './bootstrap';
 import './post-upload-image';

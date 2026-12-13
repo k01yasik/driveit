@@ -42,7 +42,7 @@
         <x-noscript.googletag-noscript />
         <x-noscript.yandex-noscript />
 
-        <x-rd.header :sections="$sections ?? collect()" :active="$active ?? 'home'" />
+        <x-rd.header :active="$active ?? 'home'" />
         <x-rd.hero />
 
         {{-- «Фигурная граница»: волнистый разделитель между первым экраном и содержимым --}}
