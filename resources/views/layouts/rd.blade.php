@@ -26,7 +26,9 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="preconnect" href="https://www.googletagmanager.com">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+        {{-- Шрифт грузим фоном: недоступный fonts.googleapis.com не должен блокировать отрисовку. --}}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"></noscript>
         <link rel="preload" as="image" href="/images/rd/photo/hero-sunset.webp" fetchpriority="high">
         @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
         <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
