@@ -1,6 +1,12 @@
 name: Deploy DriveIt
 
+# Автовыкат: как только на master завершился зелёный Laravel CI, выкатка стартует сама.
+# Вручную: Actions -> Deploy DriveIt (по умолчанию — только preflight, без выкатки).
 on:
+  workflow_run:
+    workflows: ["Laravel CI"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       preflight_only:
@@ -8,7 +14,8 @@ on:
         type: boolean
         default: true
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: driveit-production-deploy
@@ -16,26 +23,37 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/master'
+    if: >-
+      ${{ (github.event_name == 'workflow_run'
+           && github.event.workflow_run.conclusion == 'success'
+           && github.event.workflow_run.head_branch == 'master')
+          || (github.event_name == 'workflow_dispatch'
+              && github.ref == 'refs/heads/master') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    environment: production
+    # Ручной запуск идёт через окружение production: в нём включено правило
+    # required reviewer, поэтому кнопка не выкатывает прод без отдельного подтверждения.
+    # Автовыкат использует свободное окружение production-auto — его гейты это зелёный CI,
+    # preflight на сервере, дымовые проверки после выкатки и автооткат в скрипте.
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'production-auto' }}
     steps:
-      - name: Run DriveIt deployment script over SSH
+      - name: Preflight, then deploy over SSH
         shell: bash
         env:
           SSH_USER: ${{ vars.DEPLOY_SSH_USER }}
           SSH_PORT: ${{ vars.DEPLOY_SSH_PORT || '22' }}
+          SSH_HOST: ${{ vars.DEPLOY_SSH_HOST || 'driveit.site' }}
           SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
-          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
+          PREFLIGHT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.preflight_only || 'false' }}
         run: |
           set -euo pipefail
 
-          if [[ ! "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ||
-                ! "$SSH_PORT" =~ ^[0-9]{1,5}$ ||
+          if [[ -z "$SSH_USER" || ! "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ||
+                ! "$SSH_PORT" =~ ^[0-9]{1,5}$ || -z "$SSH_HOST" ||
                 -z "$SSH_PRIVATE_KEY" || -z "$SSH_KNOWN_HOSTS" ]]; then
-            echo "::error::Configure the production SSH user, port, private key and known_hosts entry."
+            echo "::error::Configure the production SSH user, port, host, private key and known_hosts entry."
             exit 1
           fi
 
@@ -45,13 +63,25 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
 
-          remote_command=(sudo -n /usr/local/sbin/deploy-driveit)
+          remote() {
+            ssh -T -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15 \
+              -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+              -i "$ssh_dir/key" -p "$SSH_PORT" -l "$SSH_USER" "$SSH_HOST" "$@"
+          }
+
+          # Preflight идёт первым: он не трогает прод (проверяет compose, платформенные
+          # требования lock-файла и pending-миграции) и валит выкатку до maintenance mode.
+          echo "::group::Preflight (no deployment)"
+          remote sudo -n /usr/local/sbin/deploy-driveit --check
+          echo "::endgroup::"
+
           if [[ "$PREFLIGHT_ONLY" == true ]]; then
-            remote_command+=(--check)
+            echo "Preflight passed; no deployment was started."
+            exit 0
           fi
 
-          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15 \
-            -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
-            -i "$ssh_dir/key" -p "$SSH_PORT" -l "$SSH_USER" driveit.site "${remote_command[@]}"
+          echo "::group::Deployment"
+          remote sudo -n /usr/local/sbin/deploy-driveit
+          echo "::endgroup::"
