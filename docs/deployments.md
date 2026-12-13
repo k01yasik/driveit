@@ -30,6 +30,20 @@ There is no maintenance mode and no dependency installation on the server: rolli
 back is a symlink flip, and migrations are the only non-reversible step, which is why
 they run with a pre-migration dump.
 
+## Staging environment
+
+`staging.driveit.site` runs the same release archive as production from its own tree
+(`/srv/driveit-staging/releases/<sha>` with the `current` symlink) and its own shared
+storage and `.env`. It does not duplicate infrastructure: it uses the production MySQL
+server (separate `driveit_staging` database and user) and the production Redis
+(separate databases 2 and 3), and the production nginx serves it from its own server
+block.
+
+The site is behind HTTP basic auth (the deploy smoke checks run from the server itself
+and pass by IP), sends `X-Robots-Tag: noindex`, and simulates no outbound mail:
+`MAIL_MAILER=log`. Its database is a copy of production, taken with
+`staging/seed-from-prod.sh` from the infrastructure repository.
+
 ## Manual runs
 
 `Deploy DriveIt` can also be started by hand from the Actions tab; it defaults to
