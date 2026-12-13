@@ -31,12 +31,12 @@ jobs:
               && github.ref == 'refs/heads/master') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # Ручной запуск идёт через окружение production: в нём включено правило
-    # required reviewer, поэтому кнопка не выкатывает прод без отдельного подтверждения.
-    # Автовыкат использует свободное окружение production-auto — его гейты это зелёный CI,
-    # preflight на сервере, дымовые проверки после выкатки и автооткат в скрипте.
-    environment:
-      name: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'production-auto' }}
+    # Деплой-переменные и ключ объявлены в окружении production: вне него джоб не
+    # видит ни vars, ни secrets (проверено probe-прогоном без environment). Поэтому
+    # оба пути идут через это окружение. Его правило required reviewer заставляет
+    # автовыкат ждать подтверждения в интерфейсе GitHub (один клик); если правило
+    # убрать, выкатка после зелёного CI пойдёт полностью автоматически.
+    environment: production
     steps:
       - name: Preflight, then deploy over SSH
         shell: bash
