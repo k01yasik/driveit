@@ -29,3 +29,11 @@ Run `php artisan schedule:run` every minute to add newly visible posts to Scout.
 
 Set `QUEUE_CONNECTION=redis` for asynchronous broadcasts when using Redis.
 Existing installations can continue to use `QUEUE_DRIVER` as a fallback.
+
+## Deployments
+
+Production serves the code from `/srv/driveit/releases/<sha>` through the
+`current` symlink. CI builds the release archive with `scripts/build-release.sh`
+(the commit's code plus production `vendor/` and the committed assets) and ships
+it over SSH, so no dependency installation happens on the server. Build a release
+archive locally with `scripts/build-release.sh <commit> dist`.
