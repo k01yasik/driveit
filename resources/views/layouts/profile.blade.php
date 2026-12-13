@@ -23,7 +23,8 @@
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
     <link rel="preconnect" href="https://www.googletagmanager.com">
     @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -37,9 +38,9 @@
 <body>
     <x-noscript.googletag-noscript/>
     <x-noscript.yandex-noscript/>
-    <header class="header">
-        <x-sitetop />
-    </header>
+    <div class="header">
+        <x-rd.header />
+    </div>
     <main class="main @yield('main-class')">
         <div class="container">
             @yield('content')
