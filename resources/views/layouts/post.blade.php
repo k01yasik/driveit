@@ -25,7 +25,9 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/manifest.json">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+    {{-- Шрифт грузим фоном: недоступный fonts.googleapis.com не должен блокировать отрисовку. --}}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"></noscript>
     <link rel="preconnect" href="https://www.googletagmanager.com">
     @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
