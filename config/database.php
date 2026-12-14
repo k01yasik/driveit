@@ -112,7 +112,10 @@ return [
             'host' => env('REDIS_HOST', '127.0.0.1'),
             'password' => env('REDIS_PASSWORD', null),
             'port' => env('REDIS_PORT', 6379),
-            'database' => 0,
+            // Прод и staging пользуются одним Redis, поэтому номер БД обязан быть
+            // переменной окружения: с жёстким нулём воркеры staging разбирали задачи
+            // прода, а cache:clear чистил его кэш. У прода ключа нет — остаётся 0.
+            'database' => env('REDIS_DB', 0),
         ],
 
     ],
