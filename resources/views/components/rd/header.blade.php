@@ -9,26 +9,19 @@
         default => '',
     };
     $unreadMessages = $user ? $messageService->getUnreadCount($user->id) : 0;
-    $initials = function (string $name): string {
-        $parts = preg_split('/[\s._-]+/u', trim($name)) ?: [];
-        $letters = '';
-        foreach ($parts as $part) {
-            if ($part !== '') {
-                $letters .= mb_strtoupper(mb_substr($part, 0, 1));
-            }
-            if (mb_strlen($letters) === 2) {
-                break;
-            }
-        }
-        return $letters !== '' ? $letters : mb_strtoupper(mb_substr($name, 0, 2));
-    };
+    $displayName = $user ? trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? '')) : '';
+    $displayName = $displayName !== '' ? $displayName : ($user?->username ?? '');
+    $nameParts = preg_split('/[\s._-]+/u', trim($displayName), 2, PREG_SPLIT_NO_EMPTY) ?: [];
+    $initials = mb_strtoupper(implode('', array_map(fn ($part) => mb_substr($part, 0, 1), $nameParts)) ?: mb_substr($displayName, 0, 2));
+    $avatar = $user?->profile?->avatar;
+    $avatar = $avatar && !str_contains($avatar, 'user.svg') ? $avatar : null;
+    $search = request()->query('search');
+    $search = is_string($search) ? $search : '';
 @endphp
 <header class="rd-header">
     <div class="rd-container rd-header__inner">
-        <a class="rd-logo rd-logo--mountains" href="{{ route('page.home') }}" aria-label="DriveIt — главная">
-            <img class="rd-logo__peaks rd-logo__peaks--desktop" src="{{ asset('images/rd/navigation/mountains.svg') }}" alt="">
-            <img class="rd-logo__peaks rd-logo__peaks--mobile" src="{{ asset('images/rd/navigation/mountains-mobile.svg') }}" alt="">
-            <span class="rd-logo__text">Drive<span>It</span></span>
+        <a class="rd-header__logo" href="{{ route('page.home') }}" aria-label="DriveIt — главная">
+            <img src="{{ asset('images/rd/navigation/driveit-logo.webp') }}" width="131" height="47" alt="">
         </a>
 
         <nav class="rd-nav" aria-label="Основная навигация">
@@ -36,74 +29,77 @@
         </nav>
 
         <div class="rd-header__side">
-            <form class="rd-search" role="search" method="GET" action="{{ route('search.index') }}">
-                <label class="rd-sr" for="rd-search-input">Поиск по сайту</label>
-                <button type="submit" aria-label="Найти"><x-rd.navigation-icon name="search" /></button>
-                <input id="rd-search-input" name="search" type="search" placeholder="Поиск по сайту…" value="{{ request('search') }}" required>
-            </form>
-
+            <x-rd.header-search :query="$search" />
             <details class="rd-search-mobile" data-rd-disclosure>
-                <summary class="rd-search-link" aria-label="Открыть поиск по сайту">
+                <summary class="rd-header__toggle" aria-label="Поиск по сайту">
                     <x-rd.navigation-icon name="search" />
+                    <x-rd.navigation-icon name="mobile-search-active" />
                 </summary>
-                <form class="rd-search-panel" role="search" method="GET" action="{{ route('search.index') }}">
-                    <label class="rd-sr" for="rd-mobile-search-input">Поиск по сайту</label>
-                    <input id="rd-mobile-search-input" name="search" type="search" placeholder="Поиск по сайту…" value="{{ request('search') }}" required>
-                    <button type="submit">Найти</button>
-                </form>
+                <x-rd.header-search :query="$search" mobile />
             </details>
 
             @auth
-                <a class="rd-iconbtn rd-notifications" href="{{ route('user.messages', ['username' => $user->username]) }}" aria-label="Сообщения">
-                    <span class="rd-notifications__desktop"><x-rd.navigation-icon name="bell" /></span>
-                    <span class="rd-notifications__mobile"><x-rd.navigation-icon name="bell-mobile" /></span>
-                    @if ($unreadMessages > 0)
-                        <span class="rd-notifications__dot" aria-hidden="true"></span>
-                        <span class="rd-sr">Непрочитанных сообщений: {{ $unreadMessages }}</span>
-                    @endif
-                </a>
+                <details class="rd-notifications" data-rd-disclosure>
+                    <summary class="rd-header__toggle" aria-label="Уведомления" @if ($unreadMessages > 0) aria-describedby="rd-unread-messages" @endif>
+                        <span class="rd-toggle__idle">
+                            <x-rd.navigation-icon name="bell" mobile="bell-mobile" />
+                        </span>
+                        <span class="rd-toggle__active">
+                            <x-rd.navigation-icon name="desktop-bell-active" mobile="mobile-bell-active" />
+                        </span>
+                        @if ($unreadMessages > 0)
+                            <span class="rd-notifications__dot" aria-hidden="true"></span>
+                            <span class="rd-sr" id="rd-unread-messages">Непрочитанных сообщений: {{ $unreadMessages }}</span>
+                        @endif
+                    </summary>
+                    <x-rd.navigation-icon name="notification-pointer" />
+                    <x-rd.header-notifications :messages-url="route('user.messages', ['username' => $user->username])" />
+                </details>
+
                 <details class="rd-account" data-rd-disclosure>
                     <summary class="rd-user" aria-label="Меню пользователя">
-                        <span class="rd-ava rd-ava--dark">
-                            @php
-                                $displayName = trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? ''));
-                                $displayName = $displayName !== '' ? $displayName : $user->username;
-                            @endphp
-                            @if (!empty($user->profile?->avatar) && !str_contains((string) $user->profile->avatar, 'user.svg'))
-                                <img src="{{ $user->profile->avatar }}" alt="{{ $displayName }}">
-                            @else
-                                {{ $initials($displayName) }}
-                            @endif
-                        </span>
+                        <x-rd.header-avatar :src="$avatar" :initials="$initials" />
                         <span class="rd-user__chevron"><x-rd.navigation-icon name="chevron" /></span>
                     </summary>
-                    <div class="rd-dropdown">
-                        <a href="{{ route('user.profile', ['username' => $user->username]) }}">Мой профиль</a>
-                        <a href="{{ route('user.posts.index', ['username' => $user->username]) }}">Мои посты</a>
-                        <a href="{{ route('user.settings', ['username' => $user->username]) }}">Настройки</a>
-                        <form method="POST" action="{{ route('logout') }}">
+                    <div class="rd-header__panel rd-account__panel">
+                        <div class="rd-account__name">
+                            <x-rd.header-avatar :src="$avatar" :initials="$initials" />
+                            <strong>{{ $displayName }}</strong>
+                        </div>
+                        <a class="rd-header__link" href="{{ route('user.profile', ['username' => $user->username]) }}"><x-rd.navigation-icon name="profile" />Мой профиль</a>
+                        <a class="rd-header__link" href="{{ route('user.posts.index', ['username' => $user->username]) }}"><x-rd.navigation-icon name="publications" />Мои публикации</a>
+                        <a class="rd-header__link" href="{{ route('user.settings', ['username' => $user->username]) }}"><x-rd.navigation-icon name="settings" />Настройки</a>
+                        <form class="rd-account__logout" method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit">Выйти</button>
+                            <button class="rd-header__link" type="submit"><x-rd.navigation-icon name="logout" />Выйти</button>
                         </form>
                     </div>
                 </details>
             @else
-                <span class="rd-guest">
-                    <a class="rd-btn rd-btn--primary rd-btn--sm" href="{{ route('login') }}">Войти</a>
-                    <a class="rd-btn rd-btn--ghost rd-btn--sm" href="{{ route('register') }}">Регистрация</a>
-                </span>
+                <div class="rd-guest">
+                    <a class="rd-header__login" href="{{ route('login') }}"><x-rd.navigation-icon name="login" />Войти</a>
+                    <a class="rd-header__register" href="{{ route('register') }}">Зарегистрироваться</a>
+                </div>
             @endauth
 
             <details class="rd-burger" data-rd-disclosure>
-                <summary class="rd-burger__toggle" aria-label="Меню">
-                    <x-rd.navigation-icon name="menu" />
+                <summary class="rd-header__toggle" aria-label="Меню">
+                    <span class="rd-toggle__idle"><x-rd.navigation-icon name="menu" /></span>
+                    <span class="rd-toggle__active rd-header__cross" aria-hidden="true"></span>
                 </summary>
-                <nav class="rd-burger__panel" aria-label="Мобильная навигация">
-                    <x-rd.navigation-links :active="$active" />
-                    @guest
-                        <a href="{{ route('login') }}"><x-rd.icon name="users" />Войти</a>
-                        <a href="{{ route('register') }}"><x-rd.icon name="plus" />Регистрация</a>
-                    @endguest
+                <nav class="rd-header__panel rd-burger__panel" aria-label="Мобильная навигация">
+                    <x-rd.navigation-links :active="$active" mobile />
+                    @auth
+                        <div class="rd-burger__account">
+                            <a class="rd-header__link" href="{{ route('user.posts.index', ['username' => $user->username]) }}"><x-rd.navigation-icon name="publications" />Мои публикации</a>
+                            <a class="rd-burger__action" href="{{ route('user.posts.create', ['username' => $user->username]) }}"><x-rd.navigation-icon name="create-post" />Создать пост</a>
+                        </div>
+                    @else
+                        <div class="rd-burger__account">
+                            <a class="rd-header__link" href="{{ route('login') }}"><x-rd.navigation-icon name="profile" />Войти</a>
+                            <a class="rd-burger__action" href="{{ route('register') }}">Зарегистрироваться</a>
+                        </div>
+                    @endauth
                 </nav>
             </details>
         </div>
