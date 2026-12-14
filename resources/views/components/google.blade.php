@@ -1,7 +1,9 @@
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-149570604-1"></script>
+@if (config('analytics.ga_id'))
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ config('analytics.ga_id') }}"></script>
 <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'UA-149570604-1');
+    gtag('config', '{{ config('analytics.ga_id') }}');
 </script>
+@endif

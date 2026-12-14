@@ -1,1 +1,3 @@
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KRG3CV2" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+@if (config('analytics.gtm_id'))
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ config('analytics.gtm_id') }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+@endif

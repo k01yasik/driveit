@@ -30,12 +30,14 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"></noscript>
     <link rel="preconnect" href="https://www.googletagmanager.com">
     @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
+    @if (config('analytics.gtm_id'))
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
                 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','GTM-KRG3CV2');
+        })(window,document,'script','dataLayer','{{ config('analytics.gtm_id') }}');
     </script>
+    @endif
     <x-schema />
     <x-schema.post :username="$post['user']['username']" :postname="$post['name']" :description="$post['description']"
     :image="$post['image_path']" :slug="$post['slug']" :published="$post['published_at_iso'] ?? null" :updated="$post['updated_at']" />
