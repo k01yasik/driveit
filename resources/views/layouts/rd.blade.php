@@ -42,12 +42,15 @@
         <x-schema />
     </head>
     <body class="rd-page">
-        <a class="rd-skip" href="#latest-posts">К последним записям</a>
+        <a class="rd-skip" href="#latest-posts">{{ ($hideHero ?? false) ? 'К содержимому' : 'К последним записям' }}</a>
         <x-noscript.googletag-noscript />
         <x-noscript.yandex-noscript />
 
         <x-rd.header :active="$active ?? 'home'" />
-        <x-rd.hero />
+        {{-- hideHero: внутренние страницы (например уведомления) без первого экрана главной --}}
+        @unless ($hideHero ?? false)
+            <x-rd.hero />
+        @endunless
 
         <main class="rd-content" id="latest-posts" tabindex="-1">
             @yield('content')

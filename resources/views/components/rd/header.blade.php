@@ -1,5 +1,5 @@
 @props(['active' => null])
-@inject('messageService', 'App\Services\MessageService')
+@inject('notificationService', 'App\Services\NotificationService')
 @php
     $user = auth()->user();
     $active ??= match (true) {
@@ -8,7 +8,12 @@
         request()->routeIs('posts.*', 'best.*') => 'posts',
         default => '',
     };
-    $unreadMessages = $user ? $messageService->getUnreadCount($user->id) : 0;
+    // Меню и точка колокольчика — по уведомлениям: непрочитанные личные сообщения
+    // приходят в него отдельным уведомлением (см. MessageService::send).
+    $userNotifications = $user
+        ? $notificationService->headerData($user)
+        : ['unread' => 0, 'latest' => collect()];
+    $unreadNotifications = $userNotifications['unread'];
     $displayName = $user ? trim(($user->profile?->first_name ?? '') . ' ' . ($user->profile?->last_name ?? '')) : '';
     $displayName = $displayName !== '' ? $displayName : ($user?->username ?? '');
     $nameParts = preg_split('/[\s._-]+/u', trim($displayName), 2, PREG_SPLIT_NO_EMPTY) ?: [];
@@ -40,20 +45,24 @@
 
             @auth
                 <details class="rd-notifications" data-rd-disclosure>
-                    <summary class="rd-header__toggle" aria-label="Уведомления" @if ($unreadMessages > 0) aria-describedby="rd-unread-messages" @endif>
+                    <summary class="rd-header__toggle" aria-label="Уведомления" @if ($unreadNotifications > 0) aria-describedby="rd-unread-notifications" @endif>
                         <span class="rd-toggle__idle">
                             <x-rd.navigation-icon name="bell" mobile="bell-mobile" />
                         </span>
                         <span class="rd-toggle__active">
                             <x-rd.navigation-icon name="desktop-bell-active" mobile="mobile-bell-active" />
                         </span>
-                        @if ($unreadMessages > 0)
+                        @if ($unreadNotifications > 0)
                             <span class="rd-notifications__dot" aria-hidden="true"></span>
-                            <span class="rd-sr" id="rd-unread-messages">Непрочитанных сообщений: {{ $unreadMessages }}</span>
+                            <span class="rd-sr" id="rd-unread-notifications">Непрочитанных уведомлений: {{ $unreadNotifications }}</span>
                         @endif
                     </summary>
                     <x-rd.navigation-icon name="notification-pointer" />
-                    <x-rd.header-notifications :messages-url="route('user.messages', ['username' => $user->username])" />
+                    <x-rd.header-notifications
+                        :notifications="$userNotifications['latest']"
+                        :unread="$unreadNotifications"
+                        :read-all-url="$user ? route('user.notifications.read-all', ['username' => $user->username]) : null"
+                        :index-url="$user ? route('user.notifications', ['username' => $user->username]) : null" />
                 </details>
 
                 <details class="rd-account" data-rd-disclosure>

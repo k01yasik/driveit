@@ -15,6 +15,10 @@
             <a href="{{ route('user.messages', ['username' => $user['username']]) }}">{{ __('Messages') }}</a>
             <div class="messages-count right" @if (!$unreadMessageCount) hidden @endif>{{ $unreadMessageCount }}</div>
         </li>
+        <li>
+            <a href="{{ route('user.notifications', ['username' => $user['username']]) }}">Уведомления</a>
+            <div class="messages-count right" @if (!$unreadNotificationCount) hidden @endif>{{ $unreadNotificationCount }}</div>
+        </li>
     @endif
     <li><a href="{{ route('user.albums.index', ['username' => $user['username']]) }}">{{ __('Albums') }}</a></li>
     @if($currentUserProfile)

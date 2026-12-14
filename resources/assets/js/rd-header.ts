@@ -78,18 +78,6 @@ function initializeHeader(): void {
     closeDesktopSearch();
   });
 
-  const readExamples = header.querySelector<HTMLButtonElement>('[data-rd-read-examples]');
-  if (readExamples) {
-    readExamples.hidden = false;
-    readExamples.addEventListener('click', () => {
-      header.querySelectorAll('[data-rd-example-unread]').forEach((example) => {
-        example.removeAttribute('data-rd-example-unread');
-      });
-      readExamples.disabled = true;
-      readExamples.textContent = 'Прочитано';
-    });
-  }
-
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Node)) return;
     const target = event.target;
