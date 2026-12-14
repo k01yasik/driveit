@@ -58,12 +58,21 @@ class InfrastructureTest extends TestCase
             $this->assertSame(0, $queue->size());
         });
 
+        // после коммита в очереди две рассылки: событие сообщения и уведомление о нём
+        $this->assertSame(2, $queue->size());
+        $this->artisan('queue:work', ['connection' => 'redis', '--once' => true])->assertSuccessful();
         $this->assertSame(1, $queue->size());
         $this->artisan('queue:work', ['connection' => 'redis', '--once' => true])->assertSuccessful();
         $this->assertSame(0, $queue->size());
         Log::shouldHaveReceived('info')->withArgs(
-            fn (string $message): bool => str_contains($message, 'private-user.'.$recipient->id)
+            fn (string $message): bool => str_contains($message, 'MessageSaved')
+                && str_contains($message, 'private-user.'.$recipient->id)
                 && str_contains($message, 'Queue test')
+        )->once();
+        // уведомление о новом сообщении уходит в тот же приватный канал Reverb
+        Log::shouldHaveReceived('info')->withArgs(
+            fn (string $message): bool => str_contains($message, 'BroadcastNotificationCreated')
+                && str_contains($message, 'private-user.'.$recipient->id)
         )->once();
     }
 }
