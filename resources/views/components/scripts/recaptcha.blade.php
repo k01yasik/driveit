@@ -1,3 +1,4 @@
+@if (config('recaptcha.public_key'))
 <script src="https://www.google.com/recaptcha/api.js?render={{ config('recaptcha.public_key') }}"></script>
 <script>
     const registrationToken = document.getElementById('recaptcha_token');
@@ -36,3 +37,4 @@
         });
     });
 </script>
+@endif

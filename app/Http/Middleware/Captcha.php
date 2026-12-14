@@ -11,10 +11,17 @@ class Captcha
 {
     public function handle(Request $request, Closure $next)
     {
-        $token = $request->input('recaptcha_token');
         $secret = config('recaptcha.private_key');
 
-        if (!is_string($secret) || $secret === '' || !is_string($token) || $token === '') {
+        // reCAPTCHA не настроена (например, на staging): проверка не выполняется,
+        // иначе формы регистрации были бы сломаны в окружении без ключей.
+        if (!is_string($secret) || $secret === '') {
+            return $next($request);
+        }
+
+        $token = $request->input('recaptcha_token');
+
+        if (!is_string($token) || $token === '') {
             throw ValidationException::withMessages(['recaptcha' => 'Не удалось пройти проверку reCAPTCHA. Попробуйте ещё раз.']);
         }
 
