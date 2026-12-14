@@ -18,13 +18,14 @@ use Illuminate\Support\Str;
 abstract class UserNotification extends Notification
 {
     /**
-     * Канал доставки: запись в таблицу notifications.
+     * Запись в таблицу notifications + рассылка по Reverb: канал задаёт получатель
+     * (User::receivesBroadcastNotificationsOn — приватный user.{id}).
      *
      * @return list<string>
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'broadcast'];
     }
 
     /** Заголовок строки в меню и на странице уведомлений. */

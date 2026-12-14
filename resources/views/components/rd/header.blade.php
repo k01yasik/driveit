@@ -44,6 +44,9 @@
             </details>
 
             @auth
+                {{-- маркер для realtime: channel.ts берёт id из .channel и слушает user.{id} --}}
+                <div class="channel hidden-element" data-id="{{ $user->id }}"></div>
+
                 <details class="rd-notifications" data-rd-disclosure>
                     <summary class="rd-header__toggle" aria-label="Уведомления" @if ($unreadNotifications > 0) aria-describedby="rd-unread-notifications" @endif>
                         <span class="rd-toggle__idle">

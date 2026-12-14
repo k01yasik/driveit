@@ -101,4 +101,13 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Draft::class);
     }
+
+    /**
+     * Канал Reverb для уведомлений — тот же приватный канал, что у личных сообщений
+     * (routes/channels.php уже авторизует user.{id}), поэтому клиент слушает один канал.
+     */
+    public function receivesBroadcastNotificationsOn(object $notification): string
+    {
+        return 'user.' . $this->id;
+    }
 }
