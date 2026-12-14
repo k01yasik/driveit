@@ -13,9 +13,14 @@ function loadChatScript(name, globals = {}) {
         fileName: filename,
     });
     const exports = {};
+    const localModules = {
+        './chat-message': 'chat-message.ts',
+        './notification-bell': 'notification-bell.ts',
+    };
     vm.runInNewContext(outputText, {
         exports, FormData, Headers,
-        require: module => module === './chat-message' ? loadChatScript('chat-message.ts') : require(module),
+        require: module => (module in localModules ? loadChatScript(localModules[module]) : require(module)),
+        document: { addEventListener() {}, querySelector: () => null },
         ...globals,
     }, { filename });
 
@@ -62,6 +67,11 @@ function conversationHarness(visibilityState = 'visible') {
     const channel = {
         listen(event, handler) {
             handlers.set(event, handler);
+            return this;
+        },
+        // уведомления приходят методом Echo .notification() (BroadcastNotificationCreated)
+        notification(handler) {
+            handlers.set('BroadcastNotificationCreated', handler);
             return this;
         },
     };

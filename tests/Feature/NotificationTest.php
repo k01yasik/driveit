@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Comment;
+use App\Notifications\FriendRequestReceived;
 use App\Notifications\PostCommentPublished;
 use App\Post;
 use App\Services\AdminCommentService;
@@ -12,8 +13,10 @@ use App\Services\RatingService;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Events\BroadcastNotificationCreated;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -285,6 +288,34 @@ class NotificationTest extends TestCase
         $notification->markAsRead();
         $this->artisan('notifications:maintenance-due')->assertSuccessful();
         $this->assertSame(2, $owner->notifications()->count());
+    }
+
+    // ------------------------------------------------------------------ realtime
+
+    public function test_notifications_travel_to_the_same_private_channel_as_messages(): void
+    {
+        $recipient = $this->user('recipient');
+        $sender = $this->user('sender');
+        $notification = new FriendRequestReceived($sender);
+
+        $this->assertSame(['database', 'broadcast'], $notification->via($recipient));
+        // канал тот же, что у MessageSaved: клиент слушает один приватный канал user.{id}
+        $this->assertSame('user.' . $recipient->id, $recipient->receivesBroadcastNotificationsOn($notification));
+
+        Event::fake([BroadcastNotificationCreated::class]);
+        $recipient->notify($notification);
+
+        Event::assertDispatched(BroadcastNotificationCreated::class, function (BroadcastNotificationCreated $event) use ($recipient) {
+            $this->assertSame('Заявка в друзья', $event->broadcastWith()['title']);
+            $this->assertSame(route('user.requests', $recipient->username), $event->broadcastWith()['url']);
+            $this->assertNotEmpty($event->broadcastWith()['id']);
+            $this->assertSame(FriendRequestReceived::class, $event->broadcastWith()['type']);
+
+            return $event->broadcastOn()[0]->name === 'private-user.' . $recipient->id;
+        });
+
+        // broadcast не подменяет database-канал: запись в таблице остаётся
+        $this->assertSame(1, $recipient->notifications()->count());
     }
 
     // ------------------------------------------------------------------ помощники

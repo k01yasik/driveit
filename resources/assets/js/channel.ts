@@ -1,4 +1,5 @@
 import { appendChatMessage } from './chat-message';
+import { handleNotification, NotificationPayload } from './notification-bell';
 
 interface User {
   id: number;
@@ -57,7 +58,13 @@ class RealTimeEventHandler {
     echoChannel
       .listen('MessageSaved', (e: MessageEvent) => this.handleMessageSaved(e))
       .listen('FriendRequestSent', () => this.handleFriendRequest())
-      .listen('ConfirmFriendRequest', (e: ConfirmFriendRequestEvent) => this.handleConfirmFriendRequest(e));
+      .listen('ConfirmFriendRequest', (e: ConfirmFriendRequestEvent) => this.handleConfirmFriendRequest(e))
+      // Уведомления Laravel рассылает событием BroadcastNotificationCreated
+      // (см. App\Notifications\UserNotification::via — database + broadcast).
+      .notification((payload: NotificationPayload) => {
+        const header = document.querySelector<HTMLElement>('.rd-header');
+        if (header) handleNotification(header, payload);
+      });
   }
 
   private setupPostChannel(): void {
