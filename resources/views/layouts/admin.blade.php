@@ -12,7 +12,7 @@
     <a class="admin-skip-link" href="#admin-content">{{ __('Skip to content') }}</a>
     <header class="admin-topbar">
         <div class="admin-topbar-inner">
-            <a class="admin-brand" href="{{ route('admin.index') }}">web-rookie<span>.ru</span></a>
+            <a class="admin-brand" href="{{ route('admin.index') }}">Drive<span>It</span></a>
             <div class="admin-topbar-links">
                 <a href="{{ route('page.home') }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"

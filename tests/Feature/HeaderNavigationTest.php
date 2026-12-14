@@ -37,7 +37,8 @@ class HeaderNavigationTest extends TestCase
         $this->assertSame(2, substr_count($header[1], 'aria-current="page"'));
         $this->assertSame(2, preg_match_all('~class="rd-nav__item is-active" href="[^"]+/category/routes"\s+aria-current="page"~', $header[1]));
         $this->assertStringNotContainsString('small-first-level', $response->getContent());
-        $this->assertStringNotContainsString('web-rookie.', $header[1]);
+        $this->assertStringContainsString('rd-header__logo', $header[1]);
+        $this->assertStringNotContainsString('web-rookie', $response->getContent());
     }
 
     public function test_mobile_and_desktop_search_submit_the_supported_query_parameter(): void

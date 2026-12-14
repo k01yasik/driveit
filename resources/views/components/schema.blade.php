@@ -2,8 +2,8 @@
     {!! \Illuminate\Support\Js::encode([
         '@@context' => 'https://schema.org',
         '@type' => 'Organization',
-        'name' => 'web-rookie.ru',
-        'url' => 'https://web-rookie.ru',
+        'name' => 'DriveIt',
+        'url' => url('/'),
         'sameAs' => [],
         'logo' => asset('android-icon-192x192.png'),
     ]) !!}

@@ -2,7 +2,7 @@
     <div class="container">
         <div class="row">
             <div class="col s12 m6 l3 v-h-3 flex flex-h-center-small">
-                <div class="logo"><a href="{{url('/')}}">web-rookie.<span>ru</span></a></div>
+                <div class="logo"><a href="{{url('/')}}">Drive<span>It</span></a></div>
             </div>
             <div class="col s12 m6 l2 v-h-3 flex flex-v-center flex-h-center-small flex-j-end-m col-last-m">
                 <ul class="social-button">
