@@ -5,15 +5,25 @@
         : route('register');
 @endphp
 <section class="rd-hero">
-    <div class="rd-hero__photo" aria-hidden="true"></div>
-    <div class="rd-hero__veil" aria-hidden="true"></div>
+    <img class="rd-hero__photo" src="{{ asset('images/rd/photo/hero-mountains.webp') }}" width="1536" height="864" alt="" fetchpriority="high">
 
     <div class="rd-container rd-hero__inner">
-        <h1 class="rd-hero__title">DriveIt — сообщество автомобилистов<svg class="rd-hero__strokes" viewBox="0 0 36 38" aria-hidden="true"><path d="m4 18 9-14M10 26l17-8M14 35l18 1" /></svg></h1>
-        <p class="rd-hero__subtitle">Бортжурналы, маршруты, статьи и опыт реальных водителей.</p>
+        <h1 class="rd-hero__title">DriveIt — сообщество<br> автомобилистов</h1>
+        <p class="rd-hero__subtitle">Бортжурналы, маршруты, статьи и опыт<br> реальных водителей.</p>
         <div class="rd-hero__actions">
-            <a class="rd-btn rd-btn--primary" href="{{ $createUrl }}"><x-rd.icon name="pencil" />Создать пост</a>
-            <a class="rd-btn rd-btn--ghost" href="{{ route('page.about') }}"><x-rd.icon name="users" />О сообществе</a>
+            <a class="rd-btn rd-btn--primary" href="{{ $createUrl }}">
+                <img src="{{ asset('images/rd/svg/hero-create.svg') }}" width="20" height="20" alt="">
+                Создать пост
+            </a>
+            <a class="rd-btn rd-btn--ghost" href="{{ route('page.about') }}">
+                <img src="{{ asset('images/rd/svg/hero-about.svg') }}" width="20" height="20" alt="">
+                О сообществе
+            </a>
         </div>
     </div>
 </section>
+<picture class="rd-hero-edge" aria-hidden="true">
+    <source media="(max-width: 408px)" srcset="{{ asset('images/rd/svg/hero-edge-mobile.svg') }}">
+    <source media="(max-width: 600px)" srcset="{{ asset('images/rd/svg/hero-edge-mobile-wide.svg') }}">
+    <img src="{{ asset('images/rd/svg/hero-edge-desktop.svg') }}" width="1200" height="53" alt="">
+</picture>

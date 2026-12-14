@@ -29,7 +29,7 @@
         {{-- Шрифт грузим фоном: недоступный fonts.googleapis.com не должен блокировать отрисовку. --}}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
         <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"></noscript>
-        <link rel="preload" as="image" href="/images/rd/photo/hero-sunset.webp" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('images/rd/photo/hero-mountains.webp') }}" fetchpriority="high">
         @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
         @if (config('analytics.gtm_id'))
         <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -48,13 +48,6 @@
 
         <x-rd.header :active="$active ?? 'home'" />
         <x-rd.hero />
-
-        {{-- «Фигурная граница»: волнистый разделитель между первым экраном и содержимым --}}
-        <svg class="rd-figure" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="#a49ab6" d="M0 24C90-5 160 36 260 30S450 0 565 11 745 62 870 33 1030 50 1200 0V64H0Z" />
-            <path fill="#fbf6f4" d="M0 37C105-11 184 45 298 38S497 5 610 18 777 51 881 35 1030 60 1200 12V64H0Z" />
-            <path fill="#ffb34e" d="M432 31C490 17 536 15 582 19 525 19 478 25 432 31Z" />
-        </svg>
 
         <main class="rd-content" id="latest-posts" tabindex="-1">
             @yield('content')
