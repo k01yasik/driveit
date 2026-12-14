@@ -48,10 +48,13 @@ class HomePageTest extends TestCase
             ->assertViewHas('posts')
             ->assertViewHas('sections')
             ->assertSee('Drive<span>It</span>', false)                        // логотип
-            ->assertSee('DriveIt — сообщество автомобилистов', false)         // заголовок первого экрана
+            ->assertSeeText('DriveIt — сообщество автомобилистов')
             ->assertDontSee('rd-tabs', false)
-            ->assertSee('hero-sunset.webp', false)
-            ->assertSee('rd-figure', false)                                   // фигурная граница под первым экраном
+            ->assertSee('hero-mountains.webp', false)
+            ->assertSee('hero-edge-desktop.svg', false)
+            ->assertSee('hero-edge-mobile.svg', false)
+            ->assertSee('hero-edge-mobile-wide.svg', false)
+            ->assertSee(route('page.about'), false)
             ->assertSee('rd-burger', false)                                   // меню для узкого экрана
             ->assertSee('Последние записи', false)
             ->assertSee('BMW E46: что проверить перед покупкой', false)
