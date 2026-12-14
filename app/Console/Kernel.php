@@ -26,6 +26,8 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('posts:sync-scheduled-search')
             ->everyMinute()->withoutOverlapping();
+        $schedule->command('notifications:maintenance-due')
+            ->dailyAt('03:10')->withoutOverlapping();
     }
 
     /**

@@ -247,23 +247,43 @@ $header-mobile: 980px;
 
     .rd-header__list { margin: 0; padding: 0; list-style: none; }
 
-    .rd-notifications__row {
+    .rd-notifications__item {
         position: relative;
+
+        & + li { border-top: 1px solid $header-line; }
+
+        &[data-rd-unread] {
+            background: $header-lilac;
+
+            .rd-notifications__row { font-weight: 700; }
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                right: 16px;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: $header-orange;
+                transform: translateY(-50%);
+            }
+        }
+    }
+
+    .rd-notifications__row {
         display: flex;
         align-items: center;
         gap: 10px;
         min-height: 41px;
         padding: 8px 33px 8px 16px;
+        color: inherit;
         font-weight: 500;
 
-        & + li { border-top: 1px solid $header-line; }
-
-        &[data-rd-example-unread] {
-            background: $header-lilac;
-            font-weight: 700;
-            &::after { content: ''; position: absolute; right: 16px; width: 7px; height: 7px; border-radius: 50%; background: $header-orange; }
-        }
+        &:hover { background: $header-lilac; }
     }
+
+    .rd-notifications__empty { padding: 14px 16px; color: #514764; font-weight: 500; }
 
     .rd-notifications__time { margin-left: auto; color: #514764; font-size: 12px; font-weight: 400; white-space: nowrap; }
 
@@ -356,8 +376,8 @@ $header-mobile: 980px;
         .rd-account__panel { width: min(288px, calc(100% - 24px)); }
         .rd-header__panel-heading { min-height: 47px; }
         .rd-notifications__row { min-height: 46px; gap: 12px; }
-        .rd-notifications__row:last-child { min-height: 58px; }
-        .rd-notifications__row[data-rd-example-unread]::after { width: 6px; height: 6px; right: 14px; }
+        .rd-notifications__item:last-child .rd-notifications__row { min-height: 58px; }
+        .rd-notifications__item[data-rd-unread]::after { width: 6px; height: 6px; right: 14px; }
 
         .rd-header__cross {
             position: relative;

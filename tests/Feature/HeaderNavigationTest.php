@@ -52,7 +52,7 @@ class HeaderNavigationTest extends TestCase
         $this->assertStringContainsString('rd-mobile-search-input', $html);
     }
 
-    public function test_unread_indicator_only_reflects_the_current_users_incoming_messages(): void
+    public function test_unread_indicator_reflects_the_current_users_notifications(): void
     {
         $user = User::factory()->create();
         $sender = User::factory()->create();
@@ -61,13 +61,29 @@ class HeaderNavigationTest extends TestCase
         Message::create(['user_id' => $user->id, 'friend_id' => $sender->id, 'text' => 'Outgoing', 'new' => true]);
         $this->assertStringNotContainsString('rd-notifications__dot', Blade::render('<x-rd.header />'));
 
+        // Непрочитанное личное сообщение само колокольчик не подсвечивает: о новом
+        // сообщении приходит отдельное уведомление (см. NotificationTest).
         $message = Message::create(['user_id' => $sender->id, 'friend_id' => $user->id, 'text' => 'Incoming', 'new' => true]);
+        $this->assertStringNotContainsString('rd-notifications__dot', Blade::render('<x-rd.header />'));
+
+        $user->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => \App\Notifications\PostCommentPublished::class,
+            'data' => ['title' => 'Новый комментарий к записи', 'body' => 'Текст', 'url' => '/posts/example', 'icon' => 'comment', 'actor' => null],
+            'read_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         $html = Blade::render('<x-rd.header />');
         $this->assertStringContainsString('rd-notifications__dot', $html);
-        $this->assertStringContainsString('Непрочитанных сообщений: 1', $html);
+        $this->assertStringContainsString('Непрочитанных уведомлений: 1', $html);
         $this->assertStringContainsString('МО', $html);
-        $this->assertStringContainsString('href="' . route('user.messages', ['username' => $user->username]) . '"', $html);
+        $this->assertStringContainsString('href="' . route('user.notifications', ['username' => $user->username]) . '"', $html);
         $this->assertStringContainsString('action="' . route('logout') . '"', $html);
+
+        $user->notifications()->update(['read_at' => now()]);
+        $this->assertStringNotContainsString('rd-notifications__dot', Blade::render('<x-rd.header />'));
 
         $message->update(['new' => false]);
         $this->assertStringNotContainsString('rd-notifications__dot', Blade::render('<x-rd.header />'));

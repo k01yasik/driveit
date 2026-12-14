@@ -29,6 +29,11 @@ class SeoControllerTest extends TestCase
     {
         $result = $this->seoService->getAllData();
 
-        $this->assertCount(3, $result);
+        // Справочник мета не пуст: строки новых маршрутов приезжают миграцией,
+        // поэтому проверяем наличие своих строк, а не точное число.
+        $routeNames = array_column($result, 'route_name');
+        foreach ($this->seo as $row) {
+            $this->assertContains($row->route_name, $routeNames);
+        }
     }
 }

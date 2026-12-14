@@ -10,6 +10,7 @@ use App\Http\Controllers\{
     UserAlbumsController,
     PublicUsersController,
     MessageController,
+    NotificationController,
     MaintenanceReminderController,
     ImageUploadController,
     CommentController,
@@ -142,6 +143,13 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
         Route::get('/{friend}', [UserPageController::class, 'friendMessages'])->name('user.friend.messages');
         Route::post('/store', [MessageController::class, 'store'])->name('message.store');
         Route::patch('/{friend}/read', [UserPageController::class, 'readMessage'])->name('message.read');
+    });
+
+    // Уведомления: только для владельца профиля
+    Route::middleware('current')->prefix('{username}/notifications')->group(function () {
+        Route::post('/read-all', [NotificationController::class, 'readAll'])->name('user.notifications.read-all');
+        Route::get('/', [NotificationController::class, 'index'])->name('user.notifications');
+        Route::get('/{notification}', [NotificationController::class, 'show'])->name('user.notifications.show');
     });
 
     Route::middleware('current')->prefix('{username}/posts')->name('user.posts.')->group(function () {

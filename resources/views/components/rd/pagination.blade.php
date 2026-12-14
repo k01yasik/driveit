@@ -1,10 +1,12 @@
-@props(['paginator' => null, 'pageRoute' => 'page.paginate', 'firstRoute' => 'page.home'])
+@props(['paginator' => null, 'pageRoute' => 'page.paginate', 'firstRoute' => 'page.home', 'paginatorUrls' => false])
 @php
     $current = $paginator?->currentPage() ?? 1;
     $last = $paginator?->lastPage() ?? 1;
-    $url = fn (int $number): string => $number === 1
-        ? route($firstRoute)
-        : route($pageRoute, ['id' => $number]);
+    // paginatorUrls — ссылки берём у самого пагинатора (query-параметр page=),
+    // иначе — маршруты с номером страницы в пути (главная и её разделы).
+    $url = fn (int $number): string => $paginatorUrls
+        ? $paginator->url($number)
+        : ($number === 1 ? route($firstRoute) : route($pageRoute, ['id' => $number]));
 @endphp
 @if ($paginator && $paginator->hasPages())
     <nav class="rd-pagination" aria-label="Постраничная навигация">

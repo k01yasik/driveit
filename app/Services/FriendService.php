@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Events\ConfirmFriendRequest;
 use App\Events\FriendRequestSent;
+use App\Notifications\FriendRequestAccepted;
+use App\Notifications\FriendRequestReceived;
 use App\Repositories\Interfaces\FriendRepositoryInterface;
 use App\Services\Interfaces\FriendServiceInterface;
 use App\User;
@@ -53,6 +55,7 @@ class FriendService implements FriendServiceInterface
             }
 
             DB::afterCommit(fn () => FriendRequestSent::dispatch($sender, $recipient));
+            DB::afterCommit(fn () => $recipient->notify(new FriendRequestReceived($sender)));
 
             return true;
         });
@@ -66,6 +69,7 @@ class FriendService implements FriendServiceInterface
             }
 
             DB::afterCommit(fn () => ConfirmFriendRequest::dispatch($recipient, $sender));
+            DB::afterCommit(fn () => $sender->notify(new FriendRequestAccepted($recipient)));
 
             return true;
         });

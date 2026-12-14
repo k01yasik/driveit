@@ -20,10 +20,15 @@ class RatingRepository implements RatingRepositoryInterface
             $vote = Rating::where('post_id', $postId)->where('user_id', $userId)->first() ?? new Rating();
             $vote->post_id = $postId;
             $vote->user_id = $userId;
-            $vote->rating = (int) $vote->rating === 1 ? 0 : 1;
+            $wasActive = (int) $vote->rating === 1;
+            $vote->rating = $wasActive ? 0 : 1;
             $vote->save();
 
-            return ['count' => $this->countActiveVotes($postId), 'voted' => $vote->rating === 1];
+            return [
+                'count' => $this->countActiveVotes($postId),
+                'voted' => $vote->rating === 1,
+                'activated' => !$wasActive,
+            ];
         }, 3);
     }
 
