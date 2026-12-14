@@ -1,7 +1,7 @@
 {
- "name": "Web rookie",
- "short_name": "WebRookie",
- "description": "Web development site: Laravel, Html, Css, Seo",
+ "name": "DriveIt",
+ "short_name": "DriveIt",
+ "description": "Сайт о ремонте, уходе и путешествиях на автомобилях и мотоциклах: статьи, бортжурналы, маршруты",
  "icons": [
   {
    "src": "\/android-icon-36x36.png",
