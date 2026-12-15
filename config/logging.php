@@ -37,7 +37,9 @@ return [
     'channels' => [
         'stack' => [
             'driver' => 'stack',
-            'channels' => ['daily'],
+            // stderr — живой поток контейнера (docker logs), daily — файлы с ротацией
+            // в shared storage: файлы нужны, чтобы разбирать инциденты задним числом.
+            'channels' => ['stderr', 'daily'],
         ],
 
         'single' => [
@@ -51,6 +53,17 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'warning'),
             'days' => env('LOG_DAILY_DAYS', 14),
+        ],
+
+        // Ошибки ответа Laravel в лог не пишет: HttpException и AuthorizationException
+        // исключены из отчётов, поэтому 403/404/419/429 не оставляют следов. Складываем
+        // их отдельным каналом, чтобы шум от ботов не мешал основному логу.
+        'http' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/http.log'),
+            'level' => env('LOG_HTTP_LEVEL', 'info'),
+            'days' => env('LOG_HTTP_DAYS', 7),
+            'replace_placeholders' => true,
         ],
 
         'slack' => [
