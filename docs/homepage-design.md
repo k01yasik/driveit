@@ -17,3 +17,12 @@
 ### `public/images/rd/photo/profile-road.webp`
 
 > Small panoramic profile cover for the DriveIt sidebar. Input image is a reference. Create only a clean landscape illustration matching the small profile-card cover at the upper right of the attached mockup: soft peach pink sunset sky, layered purple alpine mountain ridges, golden road winding from the bottom right into the distance on a hillside, a few dark purple pine tree silhouettes on the far right. Rich illustrated style matching the reference. Very wide horizontal composition, about 3:1. No cars, no people, no logos, no text, no interface, no cards, no avatars, no borders. Only the landscape, preserve negative sky space.
+
+## Уточнения по макету (Figma «Главная / Десктоп» 3:55)
+
+- **Превью карточек** — прямоугольник со скруглением 4 px, без скоса. Раньше в вёрстке было скругление 12 px, `clip-path` со срезанным краем и оранжевый шеврон у правого края бортжурнала — в макете их нет. Пропорции: бортжурнал 403×148 (2.72), маршрут 368×122 (3.0), статья 312×164 (1.9) на карточке 729 px.
+- **Карточка статьи** — картинка в правой колонке 45 % ширины карточки, кнопка «Читать статью» стоит в текстовой колонке под метриками (не поверх картинки).
+- **Карточка профиля** — радиус 4 (в том числе у белой панели), обложка 89 px, панель внахлёст 5 px, аватар 52 px с белой обводкой 3 px, статистика тремя колонками по 103 px с отступом 10 px и штрихами-разделителями 1×36 px.
+- **Карточка «Мои публикации»** (вместо «Разделов», которых в макете больше нет) — заголовок 20/900, три строки по 34 px (иконка 24, подпись 14, счётчик-пилюля 38×24 r=12 на `#efe8f8`), кнопка «Управлять постами» 188×34 r=12, декор `images/rd/shapes/publications-firs.svg` высотой 64 px в обрез карточки. Счётчики (37 / 2 / 1) — тестовые, из макета: логика подсчёта не заводилась.
+- **Пагинация** остаётся прежней: `x-rd.pagination` рисуется по `hasPages()`, а не всегда, как в макете.
+- Расхождение, оставленное сознательно: карточка «Читают сейчас» сохранила прежние отступы (`padding 14/18`, заголовок 21 px), в макете — 12/19 и 20 px.

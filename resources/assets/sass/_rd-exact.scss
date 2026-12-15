@@ -243,9 +243,9 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     &__text { display: flex; flex-direction: column; min-width: 0; }
     &__excerpt { color: #211a34; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
     &__foot { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 14px; }
-    &--journal .rd-card__media { aspect-ratio: 2.7; align-self: start; border-radius: 12px; }
-    &--journal .rd-card__media > img { border-radius: 12px; clip-path: polygon(3% 0, 100% 0, 94% 100%, 0 100%); }
-    &--journal .rd-card__media::after { content: ''; position: absolute; right: 0; bottom: 3px; width: 5px; height: 38px; border-left: 2px solid $rd-orange; border-right: 2px solid $rd-orange; transform: skew(-18deg); }
+    // по макету превью — прямоугольник со скруглением 4 px, без скоса
+    &--journal .rd-card__media { aspect-ratio: 2.72; align-self: start; border-radius: 4px; }
+    &--journal .rd-card__media > img { border-radius: 4px; }
     &--journal .rd-card__text { padding-top: 4px; }
     &--route .rd-card__media { aspect-ratio: 3.2; }
     &--route .rd-card__foot { padding-top: 8px; }
@@ -253,17 +253,18 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     &--no-media .rd-card__text { min-height: 0; }
     &--article {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(170px, 35%);
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 45%);
         column-gap: 18px;
-        min-height: 150px;
+        min-height: 164px;
         overflow: hidden;
         background: linear-gradient(110deg, $rd-card 45%, #f1f0ff);
-        .rd-card__text { grid-row: 1 / 3; grid-column: 1; }
+        .rd-card__text { grid-row: 1; grid-column: 1; }
         .rd-card__title { margin-top: 6px; }
         .rd-card__excerpt { margin-top: 5px; }
-        .rd-card__media { grid-column: 2; grid-row: 1 / 3; min-height: 124px; }
-        .rd-card__media > img { position: absolute; inset: 0; border-radius: 12px; clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%); }
-        > .rd-cta { z-index: 1; grid-column: 2; grid-row: 2; justify-self: end; align-self: end; min-height: 34px; margin-bottom: -8px; padding: 8px 15px; font-size: 13px; border: 3px solid $rd-bg; }
+        .rd-card__media { grid-column: 2; grid-row: 1 / 3; min-height: 164px; }
+        .rd-card__media > img { position: absolute; inset: 0; border-radius: 4px; }
+        // кнопка стоит в текстовой колонке под метриками, как в макете
+        > .rd-cta { z-index: 1; grid-column: 1; grid-row: 2; justify-self: start; align-self: start; min-height: 34px; margin-top: 11px; padding: 8px 15px; font-size: 13px; }
         &.rd-card--no-media { grid-template-columns: minmax(0, 1fr); gap: 12px; }
         &.rd-card--no-media > .rd-cta { grid-column: 1; grid-row: auto; }
     }
@@ -296,16 +297,29 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     &__id strong { font-size: 14px; overflow-wrap: anywhere; }
     &__id > span { font-size: 12px; font-weight: 400; }
     &__gear { display: flex; flex-shrink: 0; align-self: flex-start; margin: 5px 0 0 auto; }
-    &--profile .rd-panel__body { margin-top: -25px; padding: 0 18px 18px; background: $rd-card; border-radius: 24px 24px 0 0; }
-    &--profile .rd-panel__top { min-height: 53px; }
+    // карточка профиля по макету: радиус 4, обложка 89 px, белая панель внахлёст 5 px
+    &--profile { border-radius: 4px; }
+    &--profile .rd-panel__cover { height: 89px; }
+    &--profile .rd-panel__body { margin-top: -5px; padding: 0 22px 5px; background: $rd-card; border-radius: 4px; }
+    &--profile .rd-panel__top { align-items: flex-start; gap: 14px; min-height: 34px; }
+    &--profile .rd-panel__avatar { margin: -26px 0 0 2px; }
+    &--profile .rd-panel__avatar .rd-ava { border: 3px solid #fff; width: 52px; height: 52px; font-size: 19px; }
+    &--profile .rd-panel__id { gap: 0; padding-top: 4px; }
+    &--profile .rd-panel__id strong { line-height: 16px; }
+    &--profile .rd-panel__id > span { line-height: 14px; }
+    &--profile .rd-panel__gear { margin: 10px 0 0 auto; }
+    &--profile .rd-stats { height: 47px; margin: 11px -12px 0; }
+    &--profile .rd-stats__value { line-height: 24px; }
+    &--profile .rd-stats__label { line-height: 14px; }
     &--login .rd-panel__id strong { font-size: 19px; }
     &--login .rd-panel__id > span { margin-top: 4px; font-size: 14px; line-height: 1.4; }
 }
 .rd-stats {
     display: flex;
     margin-top: 14px;
-    &__item { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; min-width: 0; gap: 2px; padding: 0 4px; }
-    &__item + &__item { border-left: 1px solid #ded5e3; }
+    &__item { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; gap: 1px; padding: 0 4px; }
+    // разделитель столбцов — штрих 1×36 px по центру, как в макете
+    &__item + &__item { background: linear-gradient($rd-line, $rd-line) no-repeat left center / 1px 36px; }
     &__value { font-size: 21px; font-weight: 900; line-height: 1.1; }
     &__label { font-size: 12px; }
 }
@@ -322,20 +336,28 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     &__btn { position: relative; z-index: 1; width: 82%; margin-top: 10px; }
     &__art { position: absolute; right: 8px; top: 30px; width: 82px; }
 }
-.rd-links, .rd-reading {
+.rd-publications, .rd-reading {
     position: relative;
     z-index: 1;
     padding: 14px 18px 0;
     &__title { margin-bottom: 8px; font-size: 21px; font-weight: 900; line-height: 1.2; }
 }
-.rd-links {
-    &__item { display: flex; align-items: center; gap: 13px; min-height: 33px; border-bottom: 1px solid $rd-line; font-size: 14px; }
-    &__item:last-child { border-bottom: 0; }
-    &__item:hover { color: $rd-purple; }
-    &__item .rd-icon:first-child { width: 24px; height: 24px; }
-    &__item .rd-icon:last-child { width: 18px; height: 18px; margin-left: auto; }
+.rd-publications {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 19px 24px;
+    &__title { margin-bottom: 6px; font-size: 20px; line-height: 23px; }
+    &__list { display: flex; flex-direction: column; }
+    &__item { display: flex; align-items: center; gap: 24px; height: 34px; }
+    &__item .rd-icon { width: 24px; height: 24px; color: $rd-purple; }
+    &__name { font-size: 14px; }
+    &__count { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 24px; margin-left: auto; padding: 0 10px; border-radius: 12px; background: #efe8f8; color: $rd-purple; font-size: 14px; font-weight: 700; }
+    &__btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 34px; margin-top: 6px; padding: 0 21px; border-radius: 12px; background: #efe8f8; color: $rd-purple; font-size: 13px; font-weight: 700; }
+    &__btn .rd-icon { width: 16px; height: 16px; }
+    &__btn:hover { background: #e4d9f5; }
 }
-.rd-page .rd-links__decor, .rd-page .rd-reading__decor { width: 100%; height: 46px; margin-top: -2px; object-fit: cover; object-position: bottom; opacity: .7; }
+.rd-page .rd-publications__decor { position: absolute; left: 0; bottom: 0; width: 100%; height: 64px; }
+.rd-page .rd-reading__decor { width: 100%; height: 46px; margin-top: -2px; object-fit: cover; object-position: bottom; opacity: .7; }
 .rd-reading {
     &__item { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 18px; padding: 10px 0; border-bottom: 1px solid $rd-line; }
     &__item:last-child { border-bottom: 0; }
@@ -402,9 +424,9 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     .rd-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
     .rd-card__body { grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); }
     .rd-card--article { grid-template-columns: minmax(0, 1fr) 35%; gap: 18px; }
-    .rd-card--article .rd-card__text { grid-row: 1 / 3; }
+    .rd-card--article .rd-card__text { grid-row: auto; }
     .rd-card--article .rd-card__media { grid-column: 2; grid-row: 1 / 3; aspect-ratio: auto; }
-    .rd-card--article > .rd-cta { grid-column: 2; grid-row: 2; }
+    .rd-card--article > .rd-cta { grid-column: 1; grid-row: 2; }
 }
 @media (max-width: 600px) {
     .rd-logo { font-size: 27px; }
