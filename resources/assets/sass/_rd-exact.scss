@@ -209,7 +209,6 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     h2 { font-size: 27px; font-weight: 900; line-height: 1.12; letter-spacing: -.4px; }
     &__sub { margin-top: 3px; font-size: 14px; }
     &__sort { flex-shrink: 0; margin-left: auto; }
-    &__decor { width: 30px; height: 22px; margin-left: 6px; transform: rotate(12deg); }
 }
 .rd-sort {
     color: $rd-purple;
