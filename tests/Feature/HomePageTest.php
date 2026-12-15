@@ -60,8 +60,8 @@ class HomePageTest extends TestCase
             ->assertDontSee('rd-section-head__decor', false)                  // оранжевые полоски у заголовка убраны
             ->assertSee('BMW E46: что проверить перед покупкой', false)
             ->assertSee('Читают сейчас', false)
-            ->assertSee('Разделы', false)
-            ->assertSee(route('category.show', ['category' => 'journal']), false)
+            ->assertDontSee('Мои публикации', false)                         // карточка только для авторизованных
+            ->assertDontSee('Разделы сайта', false)                          // карточка «Разделы» убрана из макета
             ->assertSee('Читать далее', false);
     }
 
@@ -91,6 +91,22 @@ class HomePageTest extends TestCase
             ->assertSee('постов', false)
             ->assertSee('комментариев', false)
             ->assertSee('просмотров', false);
+    }
+
+    public function test_authenticated_users_see_the_publications_card_instead_of_sections(): void
+    {
+        $this->actingAs($this->author)
+            ->get(route('page.home'))
+            ->assertOk()
+            ->assertSee('Мои публикации')
+            ->assertSee('Опубликовано')
+            ->assertSee('Черновики')
+            ->assertSee('Запланировано')
+            ->assertSee('Управлять постами')
+            ->assertSee(route('user.posts.index', ['username' => $this->author->username]), false)
+            ->assertSee('publications-firs.svg', false)                       // декор панели
+            ->assertDontSee('Разделы сайта', false)
+            ->assertDontSee('rd-links', false);
     }
 
     public function test_home_page_shows_the_login_panel_for_guests(): void

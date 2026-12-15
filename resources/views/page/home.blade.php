@@ -59,6 +59,7 @@
                     @if (!empty($profileCard))
                         <x-rd.profile-card :user="$profileCard" />
                     @endif
+                    <x-rd.publications :username="auth()->user()->username" />
                     @if (!auth()->user()->hasVerifiedEmail())
                         <x-rd.verify-email />
                     @endif
@@ -66,7 +67,6 @@
                     <x-rd.login-card />
                 @endauth
 
-                <x-rd.sections :sidebar-sections="$sidebarSections ?? []" :sections="$sections ?? collect()" />
                 <x-rd.reading-now :posts="$readingNow ?? []" />
             </aside>
         </div>
