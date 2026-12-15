@@ -75,4 +75,25 @@ class InfrastructureTest extends TestCase
                 && str_contains($message, 'private-user.'.$recipient->id)
         )->once();
     }
+
+    public function test_a_failed_job_is_kept_in_the_failed_jobs_table(): void
+    {
+        $queue = Queue::connection('redis');
+        $queue->push(new FailingJob());
+        $this->assertSame(1, $queue->size());
+
+        $this->artisan('queue:work', ['connection' => 'redis', '--once' => true])->run();
+
+        $this->assertSame(0, $queue->size());
+        $failed = DB::table('failed_jobs')->sole();
+        $this->assertNotEmpty($failed->uuid);
+        $this->assertSame('redis', $failed->connection);
+        $this->assertStringContainsString('RuntimeException', $failed->exception);
+        $this->assertSame(FailingJob::class, json_decode($failed->payload, true)['displayName']);
+
+        // Задача видна artisan-командам и убирается очисткой — иначе провал остаётся незаметным.
+        $this->artisan('queue:failed')->assertSuccessful();
+        $this->artisan('queue:flush')->assertSuccessful();
+        $this->assertSame(0, DB::table('failed_jobs')->count());
+    }
 }
