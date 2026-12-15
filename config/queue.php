@@ -81,6 +81,9 @@ return [
     */
 
     'failed' => [
+        // Без ключа driver Laravel берёт провайдера без uuid, и стандартная таблица
+        // с обязательным uuid не принимает записи.
+        'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
         'database' => env('DB_CONNECTION', 'mysql'),
         'table' => 'failed_jobs',
     ],
