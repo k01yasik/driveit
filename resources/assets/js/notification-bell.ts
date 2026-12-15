@@ -10,6 +10,8 @@ export interface NotificationPayload {
   title?: string | null;
   body?: string | null;
   url?: string | null;
+  /** Страница уведомления: по ней открывается полный текст и ставится «прочитано». */
+  notification_url?: string | null;
   icon?: string | null;
 }
 
@@ -82,7 +84,8 @@ export function prependNotification(header: HTMLElement, payload: NotificationPa
   list.querySelector('.rd-notifications__empty')?.remove();
 
   const title = escapeHtml(payload.title ?? 'Уведомление');
-  const url = payload.url ?? '';
+  // Строка меню ведёт на страницу уведомления, а не на объект: url сюда не годится.
+  const url = payload.notification_url ?? '';
   const icon = iconMarkup(header, payload.icon ?? null);
   const time = `<time class="rd-notifications__time" datetime="${now.toISOString()}">только что</time>`;
   const raw = icon + `<span>${title}</span>` + time;

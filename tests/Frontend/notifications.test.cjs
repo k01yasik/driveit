@@ -123,13 +123,20 @@ test('a live notification is inserted first, keeps both icon variants and marks 
     const harness = headerHarness(2);
 
     assert.equal(bell.prependNotification(harness.header, {
-        id: 'n-1', title: 'Новое сообщение', body: 'текст', url: '/user/driver/messages/olga', icon: 'message',
+        id: 'n-1',
+        title: 'Новое сообщение',
+        body: 'текст',
+        url: '/user/driver/messages/olga',
+        notification_url: '/user/driver/notifications/n-1',
+        icon: 'message',
     }, new Date('2026-12-14T20:00:00Z')), true);
 
     const item = harness.list.children[0];
     assert.equal(harness.list.children.length, 3);
     assert.match(item.markup, /class="rd-notifications__item" data-rd-unread data-notification-id="n-1"/);
-    assert.match(item.markup, /href="\/user\/driver\/messages\/olga"/);
+    // строка ведёт на страницу уведомления, а не на объект из url
+    assert.match(item.markup, /href="\/user\/driver\/notifications\/n-1"/);
+    assert.doesNotMatch(item.markup, /messages\/olga/);
     assert.match(item.markup, /desktop-envelope\.svg/);
     assert.match(item.markup, /<source media="\(max-width: 980px\)" srcset="\/images\/rd\/navigation\/mobile-envelope\.svg">/);
     assert.match(item.markup, /datetime="2026-12-14T20:00:00\.000Z"/);
@@ -140,7 +147,7 @@ test('the menu keeps five entries and skips a notification that is already there
     const bell = loadBell();
     const harness = headerHarness(5);
 
-    assert.equal(bell.prependNotification(harness.header, { id: 'n-9', title: 'Оценка записи', url: '/posts/x', icon: 'rating' }), true);
+    assert.equal(bell.prependNotification(harness.header, { id: 'n-9', title: 'Оценка записи', url: '/posts/x', notification_url: '/user/driver/notifications/n-9', icon: 'rating' }), true);
     assert.equal(harness.list.children.length, 5);
     assert.equal(harness.list.children[0].markup.includes('n-9'), true);
     // самая старая запись уехала из меню
@@ -154,9 +161,7 @@ test('the header of the menu escapes the payload and falls back to the comment i
     const bell = loadBell();
     const harness = headerHarness();
 
-    bell.prependNotification(harness.header, {
-        id: 'n-x', title: '<img src=x onerror=alert(1)>', url: null, icon: 'unknown-type',
-    });
+    bell.prependNotification(harness.header, { id: 'n-x', title: '<img src=x onerror=alert(1)>', url: null, notification_url: null, icon: 'unknown-type' });
 
     const markup = harness.list.children[0].markup;
     assert.doesNotMatch(markup, /<img src=x/);
@@ -169,9 +174,30 @@ test('the handler shows the dot and inserts the row in one go', () => {
     const bell = loadBell();
     const harness = headerHarness();
 
-    bell.handleNotification(harness.header, { id: 'n-2', title: 'Заявка в друзья', url: '/user/driver/requests', icon: 'friend' });
+    bell.handleNotification(harness.header, {
+        id: 'n-2',
+        title: 'Заявка в друзья',
+        url: '/user/driver/requests',
+        notification_url: '/user/driver/notifications/n-2',
+        icon: 'friend',
+    });
 
     assert.match(harness.bell.dotMarkup, /rd-notifications__dot/);
     assert.equal(harness.list.children.length, 1);
     assert.match(harness.list.children[0].markup, /profile\.svg/);
+    assert.match(harness.list.children[0].markup, /href="\/user\/driver\/notifications\/n-2"/);
+    assert.doesNotMatch(harness.list.children[0].markup, /href="\/user\/driver\/requests"/);
+});
+
+test('a live row without the notification page stays unclickable instead of linking to the object', () => {
+    const bell = loadBell();
+    const harness = headerHarness();
+
+    bell.prependNotification(harness.header, {
+        id: 'n-3', title: 'Оценка записи', url: '/posts/x', notification_url: null, icon: 'rating',
+    });
+
+    const markup = harness.list.children[0].markup;
+    assert.match(markup, /<div class="rd-notifications__row">/);
+    assert.doesNotMatch(markup, /href=/);
 });
