@@ -18,7 +18,7 @@
                 <img src="/images/rd/svg/icon-rules.svg" alt="" aria-hidden="true" width="19" height="19">Правила
             </a>
             <a class="rd-footer__link" href="https://vk.com/driveitwithme" target="_blank" rel="noopener noreferrer nofollow">
-                <x-rd.icon name="comment" />Обратная связь
+                <img src="/images/rd/svg/icon-feedback.svg" alt="" aria-hidden="true" width="19" height="19">Обратная связь
             </a>
         </nav>
 

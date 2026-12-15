@@ -62,6 +62,10 @@ class HomePageTest extends TestCase
             ->assertSee('Читают сейчас', false)
             ->assertDontSee('Мои публикации', false)                         // карточка только для авторизованных
             ->assertDontSee('Разделы сайта', false)                          // карточка «Разделы» убрана из макета
+            ->assertSee('/images/rd/shapes/road-cars.webp', false)           // дорога — картинка из макета
+            ->assertDontSee('stroke-dasharray', false)                       // инлайнового пунктира больше нет
+            ->assertSee('/images/rd/svg/icon-about.svg', false)              // иконки подвала — из макета
+            ->assertSee('/images/rd/svg/icon-feedback.svg', false)
             ->assertSee('Читать далее', false);
     }
 
