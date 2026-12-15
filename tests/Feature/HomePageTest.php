@@ -90,7 +90,11 @@ class HomePageTest extends TestCase
             ->assertSee($this->author->username, false)
             ->assertSee('постов', false)
             ->assertSee('комментариев', false)
-            ->assertSee('просмотров', false);
+            ->assertSee('просмотров', false)
+            // числа карточки профиля — тестовые, из макета
+            ->assertSee('Участник с 2004 года')
+            ->assertSee('2.4K')
+            ->assertSee('128');
     }
 
     public function test_authenticated_users_see_the_publications_card_instead_of_sections(): void
