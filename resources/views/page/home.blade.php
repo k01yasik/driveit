@@ -23,13 +23,7 @@
 
                 <div class="rd-section-head">
                     <div>
-                        <h2>Последние записи
-                            <svg class="rd-section-head__decor" viewBox="0 0 40 16" aria-hidden="true">
-                                <g stroke="#f26a21" stroke-width="4" stroke-linecap="round" fill="none">
-                                    <path d="M3 13 11 3" /><path d="M16 13 24 3" /><path d="M29 13 37 3" />
-                                </g>
-                            </svg>
-                        </h2>
+                        <h2>Последние записи</h2>
                         <p class="rd-section-head__sub">Статьи, бортжурналы и маршруты участников DriveIt.</p>
                     </div>
                     <div class="rd-section-head__sort">

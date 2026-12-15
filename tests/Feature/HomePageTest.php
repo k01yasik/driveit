@@ -57,6 +57,7 @@ class HomePageTest extends TestCase
             ->assertSee(route('page.about'), false)
             ->assertSee('rd-burger', false)                                   // меню для узкого экрана
             ->assertSee('Последние записи', false)
+            ->assertDontSee('rd-section-head__decor', false)                  // оранжевые полоски у заголовка убраны
             ->assertSee('BMW E46: что проверить перед покупкой', false)
             ->assertSee('Читают сейчас', false)
             ->assertSee('Разделы', false)
