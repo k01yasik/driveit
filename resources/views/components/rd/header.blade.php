@@ -64,6 +64,7 @@
                     <x-rd.header-notifications
                         :notifications="$userNotifications['latest']"
                         :unread="$unreadNotifications"
+                        :username="$user?->username"
                         :read-all-url="$user ? route('user.notifications.read-all', ['username' => $user->username]) : null"
                         :index-url="$user ? route('user.notifications', ['username' => $user->username]) : null" />
                 </details>

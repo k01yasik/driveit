@@ -12,8 +12,9 @@ use Illuminate\Support\Str;
  * Общее для всех уведомлений DriveIt: единый контракт полезной нагрузки в таблице
  * notifications и русские тексты, которые хранятся готовыми (сайт одноязычный).
  *
- * Полезная нагрузка: title (строка меню), body (полный текст страницы), url,
- * icon (ключ иконки меню, см. components/rd/notification-icon), actor.
+ * Полезная нагрузка: title (строка меню), body (полный текст страницы), url (куда ведёт
+ * уведомление), notification_url (страница самого уведомления), icon (ключ иконки меню,
+ * см. components/rd/notification-icon), actor.
  */
 abstract class UserNotification extends Notification
 {
@@ -43,6 +44,23 @@ abstract class UserNotification extends Notification
         return null;
     }
 
+    /**
+     * Страница самого уведомления: там полный текст, и переход помечает его прочитанным
+     * (NotificationController::show). Меню колокольчика ведёт сюда, а ссылка на объект
+     * уведомления остаётся на этой странице кнопкой «Перейти».
+     */
+    protected function notificationUrl(object $notifiable): ?string
+    {
+        if (! $notifiable instanceof User || $this->id === null) {
+            return null;
+        }
+
+        return route('user.notifications.show', [
+            'username' => $notifiable->username,
+            'notification' => $this->id,
+        ]);
+    }
+
     /** Кто вызвал уведомление. */
     public function actor(): ?User
     {
@@ -68,6 +86,7 @@ abstract class UserNotification extends Notification
             'title' => $this->title($notifiable),
             'body' => $this->body($notifiable),
             'url' => $this->url($notifiable),
+            'notification_url' => $this->notificationUrl($notifiable),
             'icon' => $this->icon(),
             'actor' => $actor === null ? null : [
                 'id' => $actor->id,

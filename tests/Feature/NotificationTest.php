@@ -58,6 +58,48 @@ class NotificationTest extends TestCase
         $this->assertStringContainsString('action="' . route('user.notifications.read-all', $user->username) . '"', $html);
         $this->assertStringContainsString('href="' . route('user.notifications', $user->username) . '"', $html);
         $this->assertStringContainsString('Все уведомления', $html);
+
+        // Каждая строка меню ведёт на страницу своего уведомления, а самая старая — уже вне меню.
+        foreach ($user->notifications()->take(5)->get() as $item) {
+            $this->assertStringContainsString(
+                'href="' . route('user.notifications.show', ['username' => $user->username, 'notification' => $item->id]) . '"',
+                $html
+            );
+        }
+
+        $this->assertStringNotContainsString(
+            'href="' . route('user.notifications.show', ['username' => $user->username, 'notification' => $user->notifications()->get()->last()->id]) . '"',
+            $html
+        );
+    }
+
+    public function test_the_menu_opens_the_notification_page_and_marks_it_read(): void
+    {
+        $user = $this->user('driver');
+        $this->actingAs($user);
+        $target = route('user.requests', $user->username);
+        $this->notification($user, [
+            'title' => 'Заявка в друзья',
+            'body' => 'Полный текст заявки.',
+            'url' => $target,
+        ]);
+
+        $notification = $user->notifications()->sole();
+        $show = route('user.notifications.show', ['username' => $user->username, 'notification' => $notification->id]);
+
+        $html = Blade::render('<x-rd.header />');
+
+        // Строка меню ведёт на страницу уведомления, а не сразу на объект уведомления.
+        $this->assertStringContainsString('href="' . $show . '"', $html);
+        $this->assertStringNotContainsString('href="' . $target . '"', $html);
+
+        // Объект доступен кнопкой «Перейти» на странице уведомления, и переход ставит «прочитано».
+        $this->actingAs($user)->get($show)
+            ->assertOk()
+            ->assertSee('Полный текст заявки.')
+            ->assertSee('href="' . $target . '"', false);
+
+        $this->assertNotNull($user->notifications()->find($notification->id)->read_at);
     }
 
     public function test_read_notifications_keep_the_menu_but_drop_the_dot(): void
