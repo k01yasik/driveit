@@ -202,6 +202,25 @@ class HomePageTest extends TestCase
             ->assertDontSee('rd-links', false);
     }
 
+    public function test_publications_card_uses_icons_from_the_figma_mockup(): void
+    {
+        $response = $this->actingAs($this->author)->get(route('page.home'))->assertOk();
+
+        // Компонент «Мои публикации» (120:403): file, square-pen, calendar-days и file 16 px у кнопки.
+        $response
+            ->assertSee('rd-icon--file', false)
+            ->assertSee('d="M19 9V8L14 3H6V21H19V9ZM14 3V9H19M9 13H16M9 17H16"', false)
+            ->assertSee('M18.3751 2.625C18.7729 2.22717 19.3125 2.00368 19.8751 2.00368', false)
+            ->assertSee('L12.3621 14.639C12.1246 14.8762 11.8313 15.0499 11.5091 15.144', false)
+            ->assertSee('M8 13H8.01', false)
+            ->assertSee('M16 17H16.01', false)
+            ->assertSee('rd-icon--file-sm', false)
+            ->assertSee('viewBox="0 0 16 16"', false)
+            ->assertSee('M12.6667 6V5.33333L9.33333 2H4V14H12.6667V6ZM9.33333 2V6H12.6667M6 8.66667H10.6667M6 11.3333H10.6667', false)
+            ->assertSee('stroke-width="1.575"', false)
+            ->assertSee('stroke-width="2"', false);
+    }
+
     public function test_home_page_shows_the_login_panel_for_guests(): void
     {
         $this->get(route('page.home'))
