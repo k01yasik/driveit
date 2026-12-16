@@ -397,7 +397,9 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     &__tagline { font-size: 13px; }
     &__nav { display: flex; align-items: center; gap: 32px; margin-left: auto; }
     &__link { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
-    &__link img { width: 19px; height: 19px; }
+    // иконка в макете сидит на 2 px выше оптического центра строки: поднимаем её,
+    // иначе она выглядит съехавшей вниз относительно подписи
+    &__link img { position: relative; top: -2px; width: 19px; height: 19px; }
     &__link:hover { color: #ffd298; }
     &__social { display: flex; align-items: center; gap: 22px; }
     &__social a { display: inline-flex; align-items: center; min-height: 32px; }
