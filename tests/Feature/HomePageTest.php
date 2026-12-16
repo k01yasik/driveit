@@ -69,6 +69,53 @@ class HomePageTest extends TestCase
             ->assertSee('Читать далее', false);
     }
 
+    public function test_home_page_card_shows_live_engagement_counters(): void
+    {
+        $post = Post::factory()->create([
+            'slug' => 'live-counters',
+            'user_id' => $this->author->id,
+            'views' => 840,
+            'likes_count' => 999,
+            'comments_total' => 999,
+        ]);
+        foreach ([1, 1, -1] as $rating) {
+            DB::table('ratings')->insert([
+                'user_id' => User::factory()->create()->id,
+                'post_id' => $post->id,
+                'rating' => $rating,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+        foreach ([true, true, false] as $verified) {
+            DB::table('comments')->insert([
+                'user_id' => User::factory()->create()->id,
+                'post_id' => $post->id,
+                'message' => 'Комментарий',
+                'is_verified' => $verified,
+                'level' => 0,
+                'parent_id' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $this->get(route('page.home'))
+            ->assertOk()
+            ->assertViewHas('posts', function ($posts) use ($post) {
+                $card = collect($posts->items())->firstWhere('id', $post->id);
+
+                return $card !== null
+                    && $card['views'] === 840
+                    && $card['rd_likes'] === 2
+                    && $card['rd_comments'] === 2;
+            })
+            ->assertSee('data-post-id="' . $post->id . '"', false)
+            ->assertSee('data-stat="views"', false)
+            ->assertSee('data-stat="likes"', false)
+            ->assertSee('data-stat="comments"', false);
+    }
+
     public function test_home_page_pagination_uses_the_dedicated_route(): void
     {
         config(['pagination.postsPerPage' => 1]);

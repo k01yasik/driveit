@@ -197,8 +197,8 @@ class PageController extends Controller
         $post['rd_author'] = $author;
         $post['rd_author_initials'] = $this->initials($author);
         $post['rd_date'] = $this->absoluteDate($post['published_raw'] ?? null);
-        $post['rd_likes'] = (int) ($post['likes_count'] ?? 0);
-        $post['rd_comments'] = (int) ($post['comments_total'] ?? 0);
+        $post['rd_likes'] = (int) ($post['rating_count'] ?? 0);
+        $post['rd_comments'] = (int) ($post['comments_count'] ?? 0);
         $post['rd_reading'] = (int) ($post['reading_time'] ?? 0);
 
         // в карточках макет подписывает тип в единственном числе: «Бортжурнал», «Статья»

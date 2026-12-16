@@ -24,6 +24,7 @@ use App\Http\Controllers\{
     SeoController,
     CategoryController,
     RatingController,
+    PostStatsController,
     SearchController,
     TurboController,
     SitemapController,
@@ -50,6 +51,9 @@ Route::prefix('best')->group(function () use ($pageNumberPattern) {
     Route::get('/comments/page/{id}', [PageController::class, 'commentsPaginate'])->where('id', $pageNumberPattern)->name('best.comments.paginate');
     Route::get('/of-the-month-by-comments', [PageController::class, 'bestCommentsByMonth'])->name('best.comments.month');
 });
+
+// Живые счётчики карточек (до /posts/{slug}, иначе перехватит slug "stats")
+Route::get('/posts/stats', PostStatsController::class)->middleware('throttle:120,1')->name('posts.stats');
 
 // Посты и категории
 Route::prefix('posts')->group(function () use ($pageNumberPattern) {

@@ -9,7 +9,7 @@
     $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
     $readTime ??= ($post['rd_reading'] ?? 0) > 0 ? $post['rd_reading'] : null;
 @endphp
-<article class="rd-card rd-card--journal {{ empty($post['image_path']) ? 'rd-card--no-media' : '' }} {{ ($post['rd_type_slug'] ?? '') === 'routes' ? 'rd-card--route' : '' }}">
+<article class="rd-card rd-card--journal {{ empty($post['image_path']) ? 'rd-card--no-media' : '' }} {{ ($post['rd_type_slug'] ?? '') === 'routes' ? 'rd-card--route' : '' }}" data-post-id="{{ $post['id'] ?? '' }}" data-post-stats="{{ route('posts.stats') }}">
     <header class="rd-card__head">
         <x-rd.ava :name="$author" :initials="$initials" :avatar="$avatar" />
         <span class="rd-card__author">
@@ -41,9 +41,9 @@
         <div class="rd-card__text">
             <p class="rd-card__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 220) }}</p>
             <div class="rd-metrics">
-                <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span>{{ $post['views'] ?? 0 }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="thumb" /><span class="rd-sr">Нравится: </span>{{ $post['rd_likes'] ?? 0 }}</span>
-                <span class="rd-metrics__item"><x-rd.icon name="comment" /><span class="rd-sr">Комментарии: </span>{{ $post['rd_comments'] ?? 0 }}</span>
+                <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span><span data-stat="views">{{ $post['views'] ?? 0 }}</span></span>
+                <span class="rd-metrics__item"><x-rd.icon name="thumb" /><span class="rd-sr">Нравится: </span><span data-stat="likes">{{ $post['rd_likes'] ?? 0 }}</span></span>
+                <span class="rd-metrics__item"><x-rd.icon name="comment" /><span class="rd-sr">Комментарии: </span><span data-stat="comments">{{ $post['rd_comments'] ?? 0 }}</span></span>
             </div>
             {{-- кнопка живёт в правой колонке карточки, как в макете --}}
             <footer class="rd-card__foot">

@@ -3,7 +3,7 @@
 </div>
 <div class="suggest-wrapper row">
     @foreach($suggestPosts as $post)
-        <div class="suggest-block col s12 m6 offset-m3 l4">
+        <div class="suggest-block col s12 m6 offset-m3 l4" data-post-id="{{ $post['id'] ?? '' }}" data-post-stats="{{ route('posts.stats') }}">
             <div class="suggest-top v-h-3 flex flex-v-center">
                 <a href="{{ route('user.profile', ['username' => $post['user']['username']]) }}" class="suggest-avatar-link">
                     <img src="{{ $post['user']['profile']['avatar'] ?? asset('storage/avatars/user.svg') }}" class="suggest-avatar" alt="{{ $post['user']['username'] }}" />
@@ -62,7 +62,7 @@
                             c0,41.353,33.647,75,75,75c37.024,0,67.668-27.034,73.722-62.358C299.516,278.367,271,255.522,271,226z"></path>
                             </g>
                     </svg>
-                        <p>{{ $post['views'] }}</p>
+                        <p data-stat="views">{{ $post['views'] }}</p>
                     </div>
                     @include('posts.partials.vote', ['post' => $post])
                     <div class="comments-block">
@@ -92,7 +92,7 @@
                             ></path>
                         </g>
                     </svg>
-                        <p>{{ $post['comments_count'] }}</p>
+                        <p data-stat="comments">{{ $post['comments_count'] }}</p>
                     </div>
                 </div>
             </div>
