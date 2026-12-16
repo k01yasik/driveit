@@ -21,7 +21,7 @@
         </div>
         @if (!empty($username))
             <a class="rd-publications__btn" href="{{ route('user.posts.index', ['username' => $username]) }}">
-                <x-rd.icon name="file" />Управлять постами
+                <x-rd.icon name="file-sm" />Управлять постами
             </a>
         @endif
     </div>

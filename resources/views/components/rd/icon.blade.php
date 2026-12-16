@@ -4,12 +4,19 @@
         'vk' => '0 0 14.171 14.171',
         'facebook' => '0 0 90 90',
         'twitter' => '0 0 486.392 486.392',
+        'file-sm' => '0 0 16 16',
         default => '0 0 24 24',
+    };
+    // Толщина штриха как в Figma: «Мои публикации» — file 1.575, square-pen и calendar-days 2.
+    $strokeWidth = match ($name) {
+        'file', 'file-sm' => '1.575',
+        'pencil', 'calendar' => '2',
+        default => '1.7',
     };
     $filled = in_array($name, ['vk', 'facebook', 'twitter'], true);
 @endphp
 <svg {{ $attributes->merge(['class' => 'rd-icon rd-icon--' . $name]) }} viewBox="{{ $viewBox }}" width="20" height="20" aria-hidden="true"
-     @if ($filled) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" @endif>
+     @if ($filled) fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="{{ $strokeWidth }}" stroke-linecap="round" stroke-linejoin="round" @endif>
     @switch($name)
         @case('home')
             <path d="M3 10.5 12 3.2l9 7.3"/><path d="M5.6 9.7V20.5h12.8V9.7"/><path d="M9.8 20.5v-5.3h4.4v5.3"/>
@@ -21,7 +28,12 @@
             <path d="M12 5v14"/><path d="M5 12h14"/>
             @break
         @case('file')
-            <path d="M6.6 3.5h6.9l4 4v13H6.6z"/><path d="M13.2 3.5v4.2h4.2"/>
+            {{-- file из Figma, компонент «Мои публикации» (120:415) --}}
+            <path d="M19 9V8L14 3H6V21H19V9ZM14 3V9H19M9 13H16M9 17H16"/>
+            @break
+        @case('file-sm')
+            {{-- тот же file в размере 16 px для кнопки «Управлять постами» (120:443) --}}
+            <path d="M12.6667 6V5.33333L9.33333 2H4V14H12.6667V6ZM9.33333 2V6H12.6667M6 8.66667H10.6667M6 11.3333H10.6667"/>
             @break
         @case('chat')
             <path d="M4 5.5h16v10.4H9.6L4 20z"/>
@@ -69,7 +81,12 @@
             <circle cx="12" cy="12" r="9"/><path d="M12 7v5.4l3.6 2.1"/>
             @break
         @case('calendar')
-            <rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
+            {{-- calendar-days из Figma (120:428, у карточки статьи — 58:362) --}}
+            <path d="M8 2V5"/><path d="M16 2V5"/>
+            <path d="M5 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3Z"/>
+            <path d="M3 9H21"/>
+            <path d="M8 13H8.01"/><path d="M12 13H12.01"/><path d="M16 13H16.01"/>
+            <path d="M8 17H8.01"/><path d="M12 17H12.01"/><path d="M16 17H16.01"/>
             @break
         @case('gear')
             {{-- шестерёнка из макета (узел «Настройки профиля»): экспорт Figma даёт сетку 40×40
@@ -101,7 +118,9 @@
             <path d="M16.4 5.1a3.6 3.6 0 0 1 0 6.8M18.5 20a6.4 6.4 0 0 0-1.7-4.4"/>
             @break
         @case('pencil')
-            <path d="M4 20.2h4.3L19 9.5a2.9 2.9 0 0 0-4.1-4.1L4 16.1z"/><path d="m14.3 6.6 3.9 3.9"/>
+            {{-- square-pen из Figma, строка «Черновики» (120:421) --}}
+            <path d="M12 3H5C4.46957 3 3.96086 3.21071 3.58579 3.58579C3.21071 3.96086 3 4.46957 3 5V19C3 19.5304 3.21071 20.0391 3.58579 20.4142C3.96086 20.7893 4.46957 21 5 21H19C19.5304 21 20.0391 20.7893 20.4142 20.4142C20.7893 20.0391 21 19.5304 21 19V12"/>
+            <path d="M18.3751 2.625C18.7729 2.22717 19.3125 2.00368 19.8751 2.00368C20.4377 2.00368 20.9773 2.22717 21.3751 2.625C21.7729 3.02282 21.9964 3.56239 21.9964 4.125C21.9964 4.68761 21.7729 5.22717 21.3751 5.625L12.3621 14.639C12.1246 14.8762 11.8313 15.0499 11.5091 15.144L8.63609 15.984C8.55005 16.0091 8.45883 16.0106 8.372 15.9884C8.28517 15.9661 8.20592 15.9209 8.14254 15.8576C8.07916 15.7942 8.03398 15.7149 8.01174 15.6281C7.98949 15.5413 7.991 15.45 8.01609 15.364L8.85609 12.491C8.95062 12.169 9.12463 11.8761 9.36209 11.639L18.3751 2.625Z"/>
             @break
         @case('info')
             <circle cx="12" cy="12" r="9"/><path d="M12 11v5.6"/><path d="M12 7.8h.01"/>
