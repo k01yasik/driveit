@@ -88,6 +88,24 @@ class HomePageTest extends TestCase
 
     public function test_home_page_shows_the_profile_card_for_authenticated_users(): void
     {
+        $this->author->forceFill(['created_at' => '2021-03-04 10:00:00'])->save();
+
+        $published = Post::factory()->for($this->author)->create(['is_published' => true, 'views' => 840]);
+        Post::factory()->for($this->author)->create(['is_published' => true, 'views' => 160]);
+        Post::factory()->for($this->author)->create(['is_published' => false, 'views' => 500]);
+
+        foreach ([1, 2] as $number) {
+            DB::table('comments')->insert([
+                'user_id' => $this->author->id,
+                'post_id' => $published->id,
+                'message' => 'Комментарий ' . $number,
+                'is_verified' => true,
+                'level' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
         $this->actingAs($this->author)
             ->get(route('page.home'))
             ->assertOk()
@@ -95,15 +113,28 @@ class HomePageTest extends TestCase
             ->assertSee('постов', false)
             ->assertSee('комментариев', false)
             ->assertSee('просмотров', false)
-            // числа карточки профиля — тестовые, из макета
-            ->assertSee('Участник с 2004 года')
-            ->assertSee('2.4K')
-            ->assertSee('128');
+            ->assertSee('Участник с 2021 года')
+            ->assertDontSee('Участник с 2004 года')
+            ->assertSee('>2</b><span class="rd-stats__label">постов</span>', false)
+            ->assertSee('>2</b><span class="rd-stats__label">комментариев</span>', false)
+            ->assertSee('>1K</b><span class="rd-stats__label">просмотров</span>', false)
+            ->assertViewHas('profileCard', function (array $card): bool {
+                return $card['memberSince'] === 2021
+                    && $card['posts'] === 2
+                    && $card['comments'] === 2
+                    && $card['views'] === 1000;
+            });
     }
 
     public function test_authenticated_users_see_the_publications_card_instead_of_sections(): void
     {
-        $this->actingAs($this->author)
+        $author = $this->author;
+        Post::factory()->count(2)->for($author)->create(['is_published' => true]);
+        Post::factory()->for($author)->create(['is_published' => false]);
+        Post::factory()->for($author)->create(['is_published' => true, 'date_published' => now()->addDay()]);
+        Post::factory()->for($author)->create(['is_published' => true, 'archived_at' => now()]);
+
+        $this->actingAs($author)
             ->get(route('page.home'))
             ->assertOk()
             ->assertSee('Мои публикации')
@@ -111,8 +142,15 @@ class HomePageTest extends TestCase
             ->assertSee('Черновики')
             ->assertSee('Запланировано')
             ->assertSee('Управлять постами')
-            ->assertSee(route('user.posts.index', ['username' => $this->author->username]), false)
+            ->assertSee(route('user.posts.index', ['username' => $author->username]), false)
             ->assertSee('publications-firs.svg', false)                       // декор панели
+            ->assertSee('>2</span>', false)                                   // опубликовано
+            ->assertSee('>1</span>', false)                                   // черновик и запланированный
+            ->assertViewHas('publicationCounts', fn (array $counts): bool => $counts === [
+                'published' => 2,
+                'drafts' => 1,
+                'scheduled' => 1,
+            ])
             ->assertDontSee('Разделы сайта', false)
             ->assertDontSee('rd-links', false);
     }

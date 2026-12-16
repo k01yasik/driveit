@@ -65,8 +65,31 @@ class PageController extends Controller
             'sidebarSections' => $this->sidebarSections($categories),
             'readingNow' => $this->readingNow($categoryMap),
             'profileCard' => $this->profileCard(),
+            'publicationCounts' => $this->publicationCounts(),
             'active' => 'home',
         ]);
+    }
+
+    /**
+     * Счётчики панели «Мои публикации»: опубликованные, черновики, запланированные.
+     * Архивные записи в панели не показываются и не считаются.
+     *
+     * @return array{published: int, drafts: int, scheduled: int}|null
+     */
+    private function publicationCounts(): ?array
+    {
+        $user = Auth::user();
+
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'published' => $user->posts()->published()->count(),
+            'drafts' => $user->posts()->where('is_published', false)->whereNull('archived_at')->count(),
+            'scheduled' => $user->posts()->where('is_published', true)->whereNull('archived_at')
+                ->where('date_published', '>', now())->count(),
+        ];
     }
 
     /**
