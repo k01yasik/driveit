@@ -13,6 +13,7 @@ use App\Services\{
     SuggestsService,
     PaginatorService
 };
+use App\Services\PostViewCounter;
 use App\Services\SortService\PostOrder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -29,7 +30,8 @@ class PageController extends Controller
         private PostService $postService,
         private PaginatorService $paginatorService,
         private SuggestsService $suggestsService,
-        private CategoryService $categoryService
+        private CategoryService $categoryService,
+        private PostViewCounter $postViewCounter
     ) {}
 
     public function home(Request $request): View
@@ -289,7 +291,7 @@ class PageController extends Controller
             'memberSince' => $user->created_at?->year,
             'posts' => $user->posts()->published()->count(),
             'comments' => $user->comments()->count(),
-            'views' => (int) $user->posts()->sum('views'),
+            'views' => (int) $user->posts()->published()->sum('views'),
         ];
     }
 
@@ -385,10 +387,10 @@ class PageController extends Controller
         ]);
     }
 
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         $post = $this->postService->getPostBySlugWithUserData($slug);
-        $this->postService->incrementViews($post['id']);
+        $this->postViewCounter->record($request, $post);
 
         return view('posts.show', [
             'seo' => $this->getPostSeoData($post),
