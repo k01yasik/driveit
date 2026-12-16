@@ -35,7 +35,7 @@
             </div>
         </div>
     @endauth
-    <article class="post full-post" @auth data-id="{{ $post['id'] }}"@endauth>
+    <article class="post full-post" data-post-id="{{ $post['id'] ?? '' }}" data-post-stats="{{ route('posts.stats') }}" @auth data-id="{{ $post['id'] }}"@endauth>
         <header>
             <div class="header-top v-h-3 flex flex-v-center">
                 <a href="{{ route('user.profile', ['username' => $post['user']['username']]) }}" class="user-avatar-link">
@@ -100,7 +100,7 @@
                             c0,41.353,33.647,75,75,75c37.024,0,67.668-27.034,73.722-62.358C299.516,278.367,271,255.522,271,226z"></path>
                         </g>
                     </svg>
-                    <p>{{ $post['views'] }}</p>
+                    <p data-stat="views">{{ $post['views'] }}</p>
                 </div>
                 @include('posts.partials.vote', ['post' => $post])
                 <div class="comments-block">
@@ -130,7 +130,7 @@
                             ></path>
                         </g>
                     </svg>
-                    <p>{{ $post['comments_count'] }}</p>
+                    <p data-stat="comments">{{ $post['comments_count'] }}</p>
                 </div>
             </div>
         </div>

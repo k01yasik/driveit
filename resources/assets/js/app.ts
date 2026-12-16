@@ -5,6 +5,7 @@ import './post-upload-image';
 import './editor';
 import './small-menu';
 import './rating';
+import './post-stats';
 import './add-comment';
 import './publish-comment';
 import './album-upload-image';

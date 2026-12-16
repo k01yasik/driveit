@@ -37,6 +37,47 @@ class PostRepositoryTest extends TestCase
         $this->assertSame([], $repository->getTopPosts(3));
     }
 
+    public function test_listing_stats_are_refreshed_after_the_cache_is_warmed(): void
+    {
+        $repository = app(PostRepositoryInterface::class);
+        $owner = User::factory()->create();
+        $post = \App\Post::factory()->create([
+            'user_id' => $owner->id,
+            'views' => 10,
+            'is_published' => true,
+            'date_published' => now()->subDay(),
+        ]);
+
+        $first = $repository->getPostsForPage(1, 10);
+        $this->assertSame(0, $first[0]['rating_count']);
+        $this->assertSame(0, $first[0]['comments_count']);
+
+        DB::table('posts')->where('id', $post->id)->update(['views' => 1234]);
+        DB::table('ratings')->insert([
+            'user_id' => $owner->id,
+            'post_id' => $post->id,
+            'rating' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('comments')->insert([
+            'user_id' => $owner->id,
+            'post_id' => $post->id,
+            'message' => 'Свежий комментарий',
+            'is_verified' => true,
+            'level' => 0,
+            'parent_id' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $second = $repository->getPostsForPage(1, 10);
+
+        $this->assertSame(1234, $second[0]['views']);
+        $this->assertSame(1, $second[0]['rating_count']);
+        $this->assertSame(1, $second[0]['comments_count']);
+    }
+
     public function test_category_write_failure_rolls_back_post_and_category_changes(): void
     {
         $repository = app(PostRepositoryInterface::class);

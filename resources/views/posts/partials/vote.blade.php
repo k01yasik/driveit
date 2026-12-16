@@ -13,7 +13,7 @@
     @endif
 >
     <x-svg.star />
-    <span data-rating-count aria-live="polite">{{ $post['rating_count'] }}</span>
+    <span data-rating-count data-stat="likes" aria-live="polite">{{ $post['rating_count'] }}</span>
     @if ($viewer !== null)
         <span data-rating-status @if (!$voted) hidden @endif>{{ __('You voted') }}</span>
     @endif

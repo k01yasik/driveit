@@ -1,4 +1,4 @@
-<article class="post">
+<article class="post" data-post-id="{{ $post['id'] ?? '' }}" data-post-stats="{{ route('posts.stats') }}">
     <header>
         <div class="header-top flex flex-v-center">
             <x-avatar.link :href="route('user.profile', ['username' => $post['user']['username']])" class="user-avatar-link">
@@ -49,12 +49,12 @@
             <div class="post-buttons">
                 <div class="eye-block">
                     <x-svg.eye />
-                    <p>{{ $post['views'] }}</p>
+                    <p data-stat="views">{{ $post['views'] }}</p>
                 </div>
                 @include('posts.partials.vote', ['post' => $post])
                 <div class="comments-block">
                     <x-svg.comments />
-                    <p>{{ $post['comments_count'] }}</p>
+                    <p data-stat="comments">{{ $post['comments_count'] }}</p>
                 </div>
             </div>
         </div>

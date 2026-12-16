@@ -37,6 +37,7 @@ export class CommentController {
       });
 
       this.commentUI.insertComment(this.commentUI.createCommentHtml(comment), this.replyTarget);
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('post-stats:refresh'));
       if (editor.innerHTML === message) this.commentUI.clearEditor();
       wrapper.dataset.level = '0';
       wrapper.dataset.parent = '0';

@@ -41,7 +41,7 @@ final class CachedPostRepository implements PostRepositoryInterface
         return "post-listings:v2:{$version}:{$suffix}";
     }
 
-    private function rememberListing(string $key, callable $load, bool $withViews = true): array
+    private function rememberListing(string $key, callable $load, bool $withLiveStats = true): array
     {
         $rows = Cache::get($key);
 
@@ -49,22 +49,53 @@ final class CachedPostRepository implements PostRepositoryInterface
             $next = Post::nextScheduledPublication();
             $expiresAt = now()->addSeconds(self::LISTING_TTL);
             $rows = $load();
-            if ($withViews) {
+            if ($withLiveStats) {
                 foreach ($rows as &$row) {
-                    unset($row['views']);
+                    unset($row['views'], $row['rating_count'], $row['comments_count']);
                 }
                 unset($row);
             }
             Cache::put($key, $rows, $next !== null && $next->lt($expiresAt) ? $next : $expiresAt);
         }
 
-        $ids = $withViews ? array_column($rows, 'id') : [];
-        if ($ids !== []) {
-            $views = DB::table('posts')->whereIn('id', $ids)->pluck('views', 'id');
-            foreach ($rows as &$row) {
-                $row['views'] = (int) ($views[$row['id']] ?? 0);
-            }
+        return $withLiveStats ? self::withLiveStats($rows) : $rows;
+    }
+
+    /**
+     * Счётчики карточек (просмотры, лайки, комментарии) всегда читаются из БД,
+     * чтобы кэш списка не показывал устаревшие значения.
+     */
+    private static function withLiveStats(array $rows): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', array_column($rows, 'id')),
+            fn (int $id): bool => $id > 0
+        )));
+
+        if ($ids === []) {
+            return $rows;
         }
+
+        $stats = DB::table('posts')
+            ->whereIn('posts.id', $ids)
+            ->select(['posts.id', 'posts.views'])
+            ->selectSub(fn ($votes) => $votes->from('ratings')->selectRaw('COUNT(*)')
+                ->whereColumn('ratings.post_id', 'posts.id')->where('rating', 1), 'rating_count')
+            ->selectSub(fn ($comments) => $comments->from('comments')->selectRaw('COUNT(*)')
+                ->whereColumn('comments.post_id', 'posts.id')->where('is_verified', true), 'comments_count')
+            ->get()
+            ->keyBy('id');
+
+        foreach ($rows as &$row) {
+            $stat = $stats[(int) ($row['id'] ?? 0)] ?? null;
+            if ($stat === null) {
+                continue;
+            }
+            $row['views'] = (int) $stat->views;
+            $row['rating_count'] = (int) $stat->rating_count;
+            $row['comments_count'] = (int) $stat->comments_count;
+        }
+        unset($row);
 
         return $rows;
     }
@@ -148,7 +179,7 @@ final class CachedPostRepository implements PostRepositoryInterface
     public function getPostsForSitemap(): array
     {
         return $this->rememberListing(self::listingCacheKey('sitemap'),
-            fn () => $this->postRepository->getPostsForSitemap(), withViews: false);
+            fn () => $this->postRepository->getPostsForSitemap(), withLiveStats: false);
     }
 
     public function incrementViews(int $postId): void
