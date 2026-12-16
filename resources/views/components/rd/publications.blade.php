@@ -1,11 +1,10 @@
-@props(['username' => null])
-{{-- «Мои публикации» по макету: три статуса со счётчиками и кнопка управления записями.
-     Числа тестовые, как в макете: отдельная логика подсчёта не заводится. --}}
+@props(['username' => null, 'counts' => []])
+{{-- «Мои публикации»: три статуса с реальными счётчиками публикаций пользователя. --}}
 @php
     $rows = [
-        ['icon' => 'file', 'label' => 'Опубликовано', 'count' => 37],
-        ['icon' => 'pencil', 'label' => 'Черновики', 'count' => 2],
-        ['icon' => 'calendar', 'label' => 'Запланировано', 'count' => 1],
+        ['icon' => 'file', 'label' => 'Опубликовано', 'count' => (int) ($counts['published'] ?? 0)],
+        ['icon' => 'pencil', 'label' => 'Черновики', 'count' => (int) ($counts['drafts'] ?? 0)],
+        ['icon' => 'calendar', 'label' => 'Запланировано', 'count' => (int) ($counts['scheduled'] ?? 0)],
     ];
 @endphp
 <section class="rd-panel rd-panel--publications">

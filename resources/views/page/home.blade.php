@@ -45,10 +45,9 @@
             <aside class="rd-side">
                 @auth
                     @if (!empty($profileCard))
-                        {{-- числа карточки — тестовые, как в макете (логику подсчёта не трогаем) --}}
-                        <x-rd.profile-card :user="array_merge($profileCard, ['memberSince' => 2004, 'posts' => 37, 'comments' => 128, 'views' => 2400])" />
+                        <x-rd.profile-card :user="$profileCard" />
                     @endif
-                    <x-rd.publications :username="auth()->user()->username" />
+                    <x-rd.publications :username="auth()->user()->username" :counts="$publicationCounts ?? []" />
                     @if (!auth()->user()->hasVerifiedEmail())
                         <x-rd.verify-email />
                     @endif
