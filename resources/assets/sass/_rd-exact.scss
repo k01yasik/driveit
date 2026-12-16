@@ -297,10 +297,11 @@ $rd-shadow: 0 2px 3px #30203d18, 0 5px 12px #73482e06;
     &__id strong { font-size: 14px; overflow-wrap: anywhere; }
     &__id > span { font-size: 12px; font-weight: 400; }
     &__gear { display: flex; flex-shrink: 0; align-self: flex-start; margin: 5px 0 0 auto; }
-    // карточка профиля по макету: радиус 20, обложка 89 px, белая панель внахлёст 5 px
+    // карточка профиля по макету: радиус 20, обложка 105 px (заходит под скруглённые
+    // верхние углы белой панели), панель начинается на 84 px и перекрывает обложку на 21 px
     &--profile { border-radius: 20px; }
-    &--profile .rd-panel__cover { height: 89px; }
-    &--profile .rd-panel__body { margin-top: -5px; padding: 0 22px 5px; background: $rd-card; border-radius: 20px; }
+    &--profile .rd-panel__cover { height: 105px; }
+    &--profile .rd-panel__body { margin-top: -21px; padding: 0 22px 5px; background: $rd-card; border-radius: 20px; }
     &--profile .rd-panel__top { align-items: flex-start; gap: 14px; min-height: 34px; }
     &--profile .rd-panel__avatar { margin: -26px 0 0 2px; }
     &--profile .rd-panel__avatar .rd-ava { border: 3px solid #fff; width: 52px; height: 52px; font-size: 19px; }
