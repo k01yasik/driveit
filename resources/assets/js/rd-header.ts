@@ -1,3 +1,54 @@
+import { SuggestLoader, suggestUrl, type SearchSuggestion } from './header-search';
+
+async function fetchSuggestions(url: string): Promise<SearchSuggestion[]> {
+  const response = await fetch(url, {
+    headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error(`Search suggest failed: ${response.status}`);
+  const payload = await response.json() as {items?: SearchSuggestion[]};
+
+  return Array.isArray(payload.items) ? payload.items : [];
+}
+
+function createSuggestionRow(item: SearchSuggestion): HTMLLIElement {
+  const row = document.createElement('li');
+  row.className = 'rd-search__result';
+
+  const link = document.createElement('a');
+  link.className = 'rd-search__result-link';
+  link.href = item.url;
+
+  if (item.image) {
+    const photo = document.createElement('img');
+    photo.className = 'rd-search__result-photo';
+    photo.src = item.image;
+    photo.width = 85;
+    photo.height = 47;
+    photo.alt = '';
+    photo.loading = 'lazy';
+    link.appendChild(photo);
+  }
+
+  const text = document.createElement('span');
+  text.className = 'rd-search__result-text';
+
+  const title = document.createElement('strong');
+  title.textContent = item.name;
+  text.appendChild(title);
+
+  if (item.type) {
+    const type = document.createElement('span');
+    type.textContent = item.type;
+    text.appendChild(type);
+  }
+
+  link.appendChild(text);
+  row.appendChild(link);
+
+  return row;
+}
+
 function initializeHeader(): void {
   const header = document.querySelector<HTMLElement>('.rd-header');
   if (!header) return;
@@ -40,14 +91,50 @@ function initializeHeader(): void {
     const clear = form.querySelector<HTMLButtonElement>('[data-rd-clear]');
     if (!field || !clear) return;
 
+    const examplesList = form.querySelector<HTMLElement>('[data-rd-search-examples]');
+    const suggestionsList = form.querySelector<HTMLElement>('[data-rd-search-list]');
+    const empty = form.querySelector<HTMLElement>('[data-rd-search-empty]');
     const examples = Array.from(form.querySelectorAll<HTMLElement>('[data-rd-search-example]'));
-    const updateSearch = (): void => {
-      clear.hidden = field.value.length === 0;
-      const query = field.value.trim().toLocaleLowerCase('ru');
+
+    const filterExamples = (query: string): void => {
       examples.forEach((example) => {
         const searchableText = [example.dataset.rdSearchExample, example.textContent].join(' ').toLocaleLowerCase('ru');
         example.hidden = !searchableText.includes(query);
       });
+    };
+
+    const showExamples = (): void => {
+      if (examplesList) examplesList.hidden = false;
+      if (suggestionsList) {
+        suggestionsList.hidden = true;
+        suggestionsList.replaceChildren();
+      }
+      if (empty) empty.hidden = true;
+    };
+
+    const loader = new SuggestLoader({
+      load: (query) => fetchSuggestions(suggestUrl(form.action, query)),
+      onState: (state) => {
+        filterExamples(state.query.toLocaleLowerCase('ru'));
+
+        if (state.items === null) {
+          showExamples();
+          return;
+        }
+
+        if (suggestionsList) {
+          suggestionsList.replaceChildren(...state.items.map(createSuggestionRow));
+          suggestionsList.hidden = state.items.length === 0;
+        }
+        if (examplesList) examplesList.hidden = true;
+        if (empty) empty.hidden = state.items.length > 0;
+      },
+    });
+
+    const updateSearch = (): void => {
+      clear.hidden = field.value.length === 0;
+      filterExamples(field.value.trim().toLocaleLowerCase('ru'));
+      loader.update(field.value);
     };
 
     updateSearch();
@@ -56,6 +143,21 @@ function initializeHeader(): void {
       field.value = '';
       updateSearch();
       field.focus();
+    });
+
+    form.addEventListener('keydown', (event) => {
+      if (!suggestionsList || suggestionsList.hidden) return;
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+
+      const links = Array.from(suggestionsList.querySelectorAll<HTMLAnchorElement>('a.rd-search__result-link'));
+      if (links.length === 0) return;
+
+      event.preventDefault();
+      const current = document.activeElement instanceof HTMLAnchorElement ? links.indexOf(document.activeElement) : -1;
+      const next = event.key === 'ArrowDown'
+        ? (current + 1) % links.length
+        : (current <= 0 ? links.length - 1 : current - 1);
+      links[next].focus();
     });
   });
 

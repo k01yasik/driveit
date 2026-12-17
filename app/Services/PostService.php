@@ -12,10 +12,12 @@ use Illuminate\Support\Facades\Auth;
 class PostService
 {
     private PostRepositoryInterface $postRepository;
+    private PostCardPresenter $cardPresenter;
 
-    public function __construct(PostRepositoryInterface $postRepository)
+    public function __construct(PostRepositoryInterface $postRepository, PostCardPresenter $cardPresenter)
     {
         $this->postRepository = $postRepository;
+        $this->cardPresenter = $cardPresenter;
     }
 
     public function countPostRating(array $rating): int
@@ -137,9 +139,36 @@ class PostService
         return $this->postRepository->getPaginatedPostsOrderedById($id, config('pagination.postsPerPage'));
     }
 
-    public function search(string $query): array
+    public function search(string $query, int $perPage, int $page = 1): LengthAwarePaginator
     {
-        return $this->calculatePostStats($this->postRepository->search($query));
+        $posts = $this->postRepository->search($query, $perPage, $page);
+        $categoryMap = $this->cardPresenter->categoryMap();
+
+        return $posts
+            ->setCollection($posts->getCollection()->map(fn (array $post) => $this->cardPresenter->present($post, $categoryMap)))
+            ->withQueryString();
+    }
+
+    /**
+     * Подсказки для выпадающей панели поиска в шапке: до $limit записей.
+     *
+     * @return list<array{id: int, name: string, url: string, type: ?string, image: ?string}>
+     */
+    public function searchSuggest(string $query, int $limit = 5): array
+    {
+        $categoryMap = $this->cardPresenter->categoryMap();
+
+        return array_map(function (array $post) use ($categoryMap): array {
+            $card = $this->cardPresenter->present($post, $categoryMap);
+
+            return [
+                'id' => (int) $post['id'],
+                'name' => $post['name'],
+                'url' => route('posts.show', ['slug' => $post['slug']]),
+                'type' => $card['rd_type_label'] ?? null,
+                'image' => $post['image_path'] ?? null,
+            ];
+        }, $this->postRepository->searchSuggest($query, $limit));
     }
 
     public function getAllPosts(): array

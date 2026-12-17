@@ -171,9 +171,14 @@ final class CachedPostRepository implements PostRepositoryInterface
         return $this->postRepository->getRelatedPosts($postId, $limit);
     }
 
-    public function search(string $query): array
+    public function search(string $query, int $perPage = 10, int $page = 1): Paginator
     {
-        return $this->postRepository->search($query);
+        return $this->postRepository->search($query, $perPage, $page);
+    }
+
+    public function searchSuggest(string $query, int $limit = 5): array
+    {
+        return $this->postRepository->searchSuggest($query, $limit);
     }
 
     public function getPostsForSitemap(): array

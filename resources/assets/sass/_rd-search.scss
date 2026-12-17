@@ -1,0 +1,30 @@
+@use 'rd-exact' as *;
+
+// Страница результатов поиска (search/index) в rd-дизайне: заголовок со
+// счётчиком, карточки записей и подсветка совпадений. Карточки — те же
+// компоненты, что и на главной, поэтому здесь только раскладка и <mark>.
+.rd-search-page {
+    display: grid;
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8px 0 30px;
+
+    .rd-section-head { margin: 4px 0 0; }
+
+    .rd-pagination { margin-top: 8px; }
+}
+
+.rd-search-page mark {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: #ffe0c2;
+    color: inherit;
+}
+
+.rd-search-empty {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 20px 24px;
+}

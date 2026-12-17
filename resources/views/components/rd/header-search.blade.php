@@ -34,7 +34,7 @@
         </button>
     </div>
     <div class="{{ $mobile ? 'rd-search__results' : 'rd-header__panel rd-search__results' }}" @unless ($mobile) hidden @endunless data-rd-search-results>
-        <ul class="rd-header__list" aria-label="Примеры публикаций">
+        <ul class="rd-header__list" aria-label="Примеры публикаций" data-rd-search-examples>
             @foreach ($examples as $example)
                 <li class="rd-search__result" data-rd-search-example="зима">
                     @if ($mobile)
@@ -49,6 +49,9 @@
                 </li>
             @endforeach
         </ul>
+        {{-- живые подсказки: строки строит header-search.ts из /search/suggest --}}
+        <ul class="rd-header__list" aria-label="Результаты поиска" data-rd-search-list hidden></ul>
+        <p class="rd-search__noresults" data-rd-search-empty hidden>Ничего не найдено</p>
         <button class="rd-header__panel-footer" type="submit">Все результаты <x-rd.navigation-icon name="desktop-arrow" /></button>
     </div>
 </form>

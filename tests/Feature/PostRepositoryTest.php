@@ -230,7 +230,7 @@ class PostRepositoryTest extends TestCase
         $this->assertFalse($archived->shouldBeSearchable());
         $this->get(route('posts.show', $scheduled->slug))->assertNotFound();
         $this->get(route('amp.show', $archived->slug))->assertNotFound();
-        $this->assertSame([$legacy->id], array_column($repository->search('Visibility fixture'), 'id'));
+        $this->assertSame([$legacy->id], array_column($repository->search('Visibility fixture')->items(), 'id'));
         $this->assertSame([$legacy->slug], array_column($repository->getPostsForSitemap(), 'slug'));
         $this->assertSame(5, $repository->getTopPosts(10)[0]['views']);
 
@@ -241,7 +241,7 @@ class PostRepositoryTest extends TestCase
 
         $this->travel(1)->minute();
         $this->assertTrue($scheduled->shouldBeSearchable());
-        $this->assertContains($scheduled->id, array_column($repository->search('Visibility fixture'), 'id'));
+        $this->assertContains($scheduled->id, array_column($repository->search('Visibility fixture')->items(), 'id'));
         $this->assertSame([$scheduled->id, $legacy->id], array_column($repository->getTopPosts(10), 'id'));
         $this->assertSame([$scheduled->slug, $legacy->slug], array_column($repository->getPostsForSitemap(), 'slug'));
     }
@@ -264,10 +264,10 @@ class PostRepositoryTest extends TestCase
         $repository = app(PostRepositoryInterface::class);
 
         $this->artisan('posts:sync-scheduled-search')->assertSuccessful();
-        $this->assertSame([], $repository->search('gearbox'));
+        $this->assertSame([], $repository->search('gearbox')->items());
         $this->travel(1)->minute();
         $this->artisan('posts:sync-scheduled-search')->assertSuccessful();
-        $this->assertSame([$scheduled->id], array_column($repository->search('gearbox'), 'id'));
+        $this->assertSame([$scheduled->id], array_column($repository->search('gearbox')->items(), 'id'));
     }
 
     private function postEntity(?int $id, string $title): Post

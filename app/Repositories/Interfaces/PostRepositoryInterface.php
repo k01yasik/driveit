@@ -36,7 +36,9 @@ interface PostRepositoryInterface
 
     public function getRelatedPosts(int $postId, int $limit): array;
 
-    public function search(string $query): array;
+    public function search(string $query, int $perPage = 10, int $page = 1): Paginator;
+
+    public function searchSuggest(string $query, int $limit = 5): array;
 
     public function getPostsForSitemap(): array;
 

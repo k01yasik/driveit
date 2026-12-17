@@ -299,6 +299,8 @@ $header-mobile: 980px;
     }
 
     .rd-search__result-photo { flex: 0 0 auto; width: 85px; height: 47px; border-radius: 4px; object-fit: cover; }
+    .rd-search__result-link { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+    .rd-search__noresults { padding: 14px 16px; color: #514764; font-size: 13px; font-weight: 500; }
     .rd-search__result-text {
         display: grid;
         gap: 4px;

@@ -1,10 +1,35 @@
-@extends('layouts.main')
+@extends('layouts.rd', ['hideHero' => true])
 
 @section('content')
-    <section>
-        <div class="all-posts">
-            <h2 class="all-posts-item">{{ __('Search results for phrase:') }} "{{ $query }}"</h2>
+    <div class="rd-container">
+        <div class="rd-search-page">
+            <div class="rd-section-head">
+                <div>
+                    <h2>Поиск</h2>
+                    @if ($searches->total() > 0)
+                        <p class="rd-section-head__sub">По запросу «{{ $query }}» найдено: {{ $searches->total() }}</p>
+                    @else
+                        <p class="rd-section-head__sub">По запросу «{{ $query }}» ничего не найдено</p>
+                    @endif
+                </div>
+            </div>
+
+            @if ($searches->isEmpty())
+                <article class="rd-card rd-search-empty">
+                    <p>Проверьте раскладку клавиатуры и попробуйте другое слово или фразу.</p>
+                    <a class="rd-btn rd-btn--primary" href="{{ route('page.home') }}">На главную</a>
+                </article>
+            @else
+                @foreach ($searches as $post)
+                    @if (($post['rd_variant'] ?? 'journal') === 'article')
+                        <x-rd.post-article :post="$post" :highlight="$query" />
+                    @else
+                        <x-rd.post-journal :post="$post" :type="$post['rd_type'] ?? null" :highlight="$query" />
+                    @endif
+                @endforeach
+
+                <x-rd.pagination :paginator="$searches" :paginator-urls="true" />
+            @endif
         </div>
-        @each('components.post', $searches, 'post')
-    </section>
+    </div>
 @endsection

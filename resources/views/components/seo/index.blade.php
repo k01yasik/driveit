@@ -1,7 +1,8 @@
-@props(['title', 'description', 'url', 'image' => null, 'type' => null])
+@props(['title', 'description', 'url', 'image' => null, 'type' => null, 'robots' => null])
 
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
+@isset($robots)<meta name="robots" content="{{ $robots }}">@endisset
 <meta property="twitter:url" content="{{ $url }}">
 <meta property="twitter:title" content="{{ $title }}">
 <meta property="twitter:description" content="{{ $description }}">

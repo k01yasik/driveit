@@ -179,11 +179,32 @@ class PostRepository implements PostRepositoryInterface
             ->limit($limit)->get()->toArray();
     }
 
-    public function search(string $query): array
+    public function search(string $query, int $perPage = 10, int $page = 1): LengthAwarePaginator
+    {
+        $posts = Post::search($query)
+            ->query(fn (Builder $posts) => $posts->published()
+                ->with(['user.profile', 'categories', 'car'])
+                ->withCardStats()
+                // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
+                // а карточкам нужна абсолютная дата («28 ноября 2026»); addSelect — после
+                // withCardStats, иначе withAggregate не добавит posts.* и запрос потеряет id
+                ->addSelect('posts.date_published as published_raw'))
+            ->paginate($perPage, 'page', $page);
+
+        return $posts->through(fn (Post $post) => $post->toArray());
+    }
+
+    public function searchSuggest(string $query, int $limit = 5): array
     {
         return Post::search($query)
-            ->query(fn (Builder $posts) => $posts->published()->with(['user.profile', 'categories'])->withCardStats())
-            ->get()->toArray();
+            ->query(fn (Builder $posts) => $posts->published()
+                ->select(['posts.id', 'posts.slug', 'posts.name', 'posts.image_path'])
+                ->with(['categories' => fn ($categories) => $categories->select([
+                    'categories.id', 'categories.name', 'categories.displayname',
+                ])]))
+            ->take($limit)
+            ->get()
+            ->toArray();
     }
 
     public function getPostsForSitemap(): array
