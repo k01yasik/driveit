@@ -52,6 +52,6 @@
         {{-- живые подсказки: строки строит header-search.ts из /search/suggest --}}
         <ul class="rd-header__list" aria-label="Результаты поиска" data-rd-search-list hidden></ul>
         <p class="rd-search__noresults" data-rd-search-empty hidden>Ничего не найдено</p>
-        <button class="rd-header__panel-footer" type="submit">Все результаты <x-rd.navigation-icon name="desktop-arrow" /></button>
+        <button class="rd-header__panel-footer" type="submit" data-rd-search-footer hidden>Все результаты <x-rd.navigation-icon name="desktop-arrow" /></button>
     </div>
 </form>

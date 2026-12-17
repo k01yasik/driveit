@@ -6,10 +6,17 @@ export interface SearchSuggestion {
   image?: string | null;
 }
 
+export interface SuggestResult {
+  items: SearchSuggestion[];
+  /** сколько всего записей нашлось (может быть больше, чем в items) */
+  total: number;
+}
+
 export interface SuggestState {
   query: string;
   /** null — подсказки не запрашивались (короткий запрос или идёт загрузка) */
   items: SearchSuggestion[] | null;
+  total: number | null;
   loading: boolean;
 }
 
@@ -39,7 +46,7 @@ export class SuggestLoader {
 
   constructor(private readonly options: {
     delay?: number;
-    load: (query: string) => Promise<SearchSuggestion[]>;
+    load: (query: string) => Promise<SuggestResult>;
     onState: (state: SuggestState) => void;
   }) {
     this.delay = options.delay ?? SUGGEST_DELAY_MS;
@@ -51,7 +58,7 @@ export class SuggestLoader {
     this.generation += 1;
 
     if (!shouldSuggest(query)) {
-      this.options.onState({ query, items: null, loading: false });
+      this.options.onState({ query, items: null, total: null, loading: false });
       return;
     }
 
@@ -63,17 +70,21 @@ export class SuggestLoader {
   }
 
   private async run(query: string, generation: number): Promise<void> {
-    this.options.onState({ query, items: null, loading: true });
+    this.options.onState({ query, items: null, total: null, loading: true });
 
     let items: SearchSuggestion[] = [];
+    let total = 0;
     try {
-      items = await this.options.load(query);
+      const result = await this.options.load(query);
+      items = Array.isArray(result.items) ? result.items : [];
+      total = Number.isFinite(result.total) ? result.total : items.length;
     } catch {
       items = [];
+      total = 0;
     }
 
     if (generation !== this.generation) return;
-    this.options.onState({ query, items, loading: false });
+    this.options.onState({ query, items, total, loading: false });
   }
 
   private clearTimer(): void {

@@ -194,17 +194,20 @@ class PostRepository implements PostRepositoryInterface
         return $posts->through(fn (Post $post) => $post->toArray());
     }
 
-    public function searchSuggest(string $query, int $limit = 5): array
+    public function searchSuggest(string $query, int $limit = 3): array
     {
-        return Post::search($query)
+        $posts = Post::search($query)
             ->query(fn (Builder $posts) => $posts->published()
                 ->select(['posts.id', 'posts.slug', 'posts.name', 'posts.image_path'])
                 ->with(['categories' => fn ($categories) => $categories->select([
                     'categories.id', 'categories.name', 'categories.displayname',
                 ])]))
-            ->take($limit)
-            ->get()
-            ->toArray();
+            ->paginate($limit, 'page', 1);
+
+        return [
+            'items' => $posts->through(fn (Post $post) => $post->toArray())->items(),
+            'total' => $posts->total(),
+        ];
     }
 
     public function getPostsForSitemap(): array

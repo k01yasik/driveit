@@ -15,6 +15,20 @@
     .rd-pagination { margin-top: 8px; }
 }
 
+.rd-search-back {
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: $rd-purple;
+        font-weight: 700;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &__icon { width: 16px; height: 16px; transform: rotate(180deg); }
+}
+
 .rd-search-page mark {
     padding: 0 2px;
     border-radius: 3px;

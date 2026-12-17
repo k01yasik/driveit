@@ -33,7 +33,7 @@ test('a one-character query shows the static examples and does not call the endp
     const states = [];
     const loader = new SuggestLoader({
         delay: 0,
-        load: async (query) => { calls.push(query); return []; },
+        load: async (query) => { calls.push(query); return { items: [], total: 0 }; },
         onState: (state) => states.push(state),
     });
 
@@ -41,7 +41,7 @@ test('a one-character query shows the static examples and does not call the endp
     await wait(20);
 
     assert.deepEqual(calls, []);
-    assert.deepEqual(plain(states.at(-1)), { query: 'з', items: null, loading: false });
+    assert.deepEqual(plain(states.at(-1)), { query: 'з', items: null, total: null, loading: false });
 });
 
 test('the query is trimmed and requested once after the debounce delay', async () => {
@@ -50,7 +50,10 @@ test('the query is trimmed and requested once after the debounce delay', async (
     const states = [];
     const loader = new SuggestLoader({
         delay: 5,
-        load: async (query) => { calls.push(query); return [{ id: 1, name: 'Зимняя заметка', url: '/posts/zima' }]; },
+        load: async (query) => {
+            calls.push(query);
+            return { items: [{ id: 1, name: 'Зимняя заметка', url: '/posts/zima' }], total: 7 };
+        },
         onState: (state) => states.push(state),
     });
 
@@ -62,8 +65,31 @@ test('the query is trimmed and requested once after the debounce delay', async (
     assert.deepEqual(plain(states.at(-1)), {
         query: 'зима',
         items: [{ id: 1, name: 'Зимняя заметка', url: '/posts/zima' }],
+        total: 7,
         loading: false,
     });
+});
+
+test('the total is passed through so the card can decide about the all-results link', async () => {
+    const { SuggestLoader } = loadSearchScript();
+    const states = [];
+    const loader = new SuggestLoader({
+        delay: 0,
+        load: async () => ({
+            items: [
+                { id: 1, name: 'Первая', url: '/posts/1' },
+                { id: 2, name: 'Вторая', url: '/posts/2' },
+            ],
+            total: 2,
+        }),
+        onState: (state) => states.push(state),
+    });
+
+    loader.update('заметка');
+    await wait(20);
+
+    assert.equal(states.at(-1).items.length, 2);
+    assert.equal(states.at(-1).total, 2);
 });
 
 test('typing fast only requests the last query', async () => {
@@ -71,7 +97,7 @@ test('typing fast only requests the last query', async () => {
     const calls = [];
     const loader = new SuggestLoader({
         delay: 10,
-        load: async (query) => { calls.push(query); return []; },
+        load: async (query) => { calls.push(query); return { items: [], total: 0 }; },
         onState: () => {},
     });
 
@@ -98,15 +124,16 @@ test('a stale response is ignored when a newer query was typed', async () => {
     loader.update('зимний');
     await wait(10);
 
-    resolvers[1].resolve([{ id: 2, name: 'Зимний маршрут', url: '/posts/zimniy' }]);
+    resolvers[1].resolve({ items: [{ id: 2, name: 'Зимний маршрут', url: '/posts/zimniy' }], total: 1 });
     await wait(10);
-    resolvers[0].resolve([{ id: 1, name: 'Зимняя заметка', url: '/posts/zima' }]);
+    resolvers[0].resolve({ items: [{ id: 1, name: 'Зимняя заметка', url: '/posts/zima' }], total: 1 });
     await wait(10);
 
     const withItems = states.filter((state) => state.items !== null);
     assert.deepEqual(plain(withItems), [{
         query: 'зимний',
         items: [{ id: 2, name: 'Зимний маршрут', url: '/posts/zimniy' }],
+        total: 1,
         loading: false,
     }]);
 });
@@ -123,7 +150,7 @@ test('a failed request resolves to an empty suggestion list', async () => {
     loader.update('зима');
     await wait(20);
 
-    assert.deepEqual(plain(states.at(-1)), { query: 'зима', items: [], loading: false });
+    assert.deepEqual(plain(states.at(-1)), { query: 'зима', items: [], total: 0, loading: false });
 });
 
 test('the suggest URL encodes the query and trims the trailing slash of the action', () => {

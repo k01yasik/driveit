@@ -176,7 +176,7 @@ final class CachedPostRepository implements PostRepositoryInterface
         return $this->postRepository->search($query, $perPage, $page);
     }
 
-    public function searchSuggest(string $query, int $limit = 5): array
+    public function searchSuggest(string $query, int $limit = 3): array
     {
         return $this->postRepository->searchSuggest($query, $limit);
     }

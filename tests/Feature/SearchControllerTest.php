@@ -113,6 +113,9 @@ class SearchControllerTest extends TestCase
             ->assertSee('rd-card--journal', false)
             ->assertSee('Как подготовить автомобиль к <mark>зиме</mark>', false)
             ->assertSee('По запросу «зима» найдено: 1', false)
+            ->assertSee('rd-search-back', false)
+            ->assertSee('data-rd-back', false)
+            ->assertSee('Назад', false)
             ->assertSee(route('posts.show', ['slug' => $post->slug]), false)
             ->assertSee('<meta name="robots" content="noindex,follow">', false)
             ->assertSee('<title>Результаты поиска — «зима»</title>', false)
@@ -155,7 +158,7 @@ class SearchControllerTest extends TestCase
         $this->get(route('search.index', ['search' => 'масло', 'page' => 3]))->assertNotFound();
     }
 
-    public function test_suggest_returns_up_to_five_published_matches(): void
+    public function test_suggest_returns_limited_published_matches_with_total(): void
     {
         $this->useSearchIndex();
         $category = $this->journalCategory();
@@ -172,7 +175,10 @@ class SearchControllerTest extends TestCase
 
         $items = $response->json('items');
 
-        $this->assertCount(5, $items);
+        // по умолчанию в карточке 3 записи, всего найдено 7 — значит, нужна ссылка «Все результаты»
+        $this->assertSame(['items', 'total'], array_keys($response->json()));
+        $this->assertSame(7, $response->json('total'));
+        $this->assertCount(3, $items);
         $this->assertSame(['id', 'name', 'url', 'type', 'image'], array_keys($items[0]));
         $this->assertStringStartsWith('Зимняя заметка', $items[0]['name']);
         $this->assertSame('Бортжурнал', $items[0]['type']);
@@ -185,16 +191,43 @@ class SearchControllerTest extends TestCase
         }
     }
 
+    public function test_suggest_limit_is_configurable(): void
+    {
+        $this->useSearchIndex();
+        config(['search.suggest_limit' => 2]);
+
+        for ($number = 1; $number <= 5; $number++) {
+            $this->createPost("Зимняя заметка {$number}");
+        }
+
+        $response = $this->getJson(route('search.suggest', ['search' => 'зима']))->assertOk();
+
+        $this->assertCount(2, $response->json('items'));
+        $this->assertSame(5, $response->json('total'));
+    }
+
+    public function test_suggest_total_matches_items_when_every_match_fits_the_card(): void
+    {
+        $this->useSearchIndex();
+        $this->createPost('Зимняя заметка');
+        $this->createPost('Летняя заметка');
+
+        $response = $this->getJson(route('search.suggest', ['search' => 'зима']))->assertOk();
+
+        $this->assertCount(1, $response->json('items'));
+        $this->assertSame(1, $response->json('total'));
+    }
+
     public function test_suggest_returns_no_items_for_short_or_invalid_queries(): void
     {
         $this->mock(PostService::class)->shouldNotReceive('searchSuggest');
 
-        $this->getJson(route('search.suggest'))->assertOk()->assertExactJson(['items' => []]);
+        $this->getJson(route('search.suggest'))->assertOk()->assertExactJson(['items' => [], 'total' => 0]);
 
         foreach (['', '   ', 'а', '  а  ', ['масло'], str_repeat('a', 101)] as $query) {
             $this->getJson(route('search.suggest', ['search' => $query]))
                 ->assertOk()
-                ->assertExactJson(['items' => []]);
+                ->assertExactJson(['items' => [], 'total' => 0]);
         }
     }
 }
