@@ -12,6 +12,7 @@ import './album-upload-image';
 import './favorite';
 import './image-delete';
 import './send-request-to-friend';
+import './friend-action';
 import './channel';
 import './send-message';
 import './back-to-top';

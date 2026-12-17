@@ -55,6 +55,8 @@ interface PostRepositoryInterface
 
     public function paginateRankedPosts(PostOrder $order, int $page, int $perPage): Paginator;
 
+    public function paginateUserPosts(int $userId, ?PostOrder $order, int $page, int $perPage): Paginator;
+
     public function getPostStatus(PostEntity $postEntity): bool;
 
     public function setPublication(int $postId, bool $published): void;

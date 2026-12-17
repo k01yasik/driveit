@@ -32,4 +32,17 @@ class ImageProcessor implements ImageProcessorInterface
 
         return (string) $image->toJpeg(80);
     }
+
+    public function coverJpeg(UploadedFile $file): string
+    {
+        try {
+            $image = ImageManager::gd()->read($file);
+        } catch (DecoderException $exception) {
+            throw new InvalidArgumentException(__('The cover image could not be decoded.'), previous: $exception);
+        }
+
+        $image->coverDown(1600, 400);
+
+        return (string) $image->toJpeg(80);
+    }
 }

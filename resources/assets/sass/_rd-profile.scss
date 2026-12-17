@@ -1,0 +1,447 @@
+// Страница профиля по макету Figma «DriveIt — Профиль пользователя».
+// Загружается после rd-exact и переиспользует его токены и карточки записей.
+$rp-card: #fffdfc;
+$rp-ink: #100b15;
+$rp-purple: #491096;
+$rp-line: #e8e1e7;
+$rp-muted: #6d627c;
+
+.rd-btn--outline {
+    border: 1.5px solid #d9c9ef;
+    background: #f7f2fc;
+    color: $rp-purple;
+}
+
+.rd-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $rp-purple;
+    font-size: 13px;
+    font-weight: 700;
+    .rd-icon { width: 15px; height: 15px; }
+    &:hover { filter: brightness(.8); }
+}
+
+.rd-badge--lavender { background: #efe8f8; color: $rp-purple; font-weight: 700; }
+
+.rd-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #efe8f8;
+    color: $rp-purple;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+// ── Шапка профиля ────────────────────────────────────────────────────────────
+.rd-profile-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #251b4c;
+    color: white;
+
+    &__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    &::before {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(90deg, #17122ee6 0%, #20183da6 48%, #20183d14 100%);
+        content: '';
+    }
+
+    &__inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        gap: 24px;
+        min-height: 259px;
+        padding-top: 30px;
+        padding-bottom: 24px;
+    }
+
+    &__id { display: flex; flex: 1; align-items: flex-start; gap: 24px; min-width: 0; }
+
+    &__avatar { position: relative; flex-shrink: 0; }
+
+    &__avatar .rd-ava--profile {
+        width: 161px;
+        height: 161px;
+        border: 4px solid #fff;
+        font-size: 48px;
+        box-shadow: 0 4px 18px #00000045;
+    }
+
+    &__camera { position: absolute; right: 6px; bottom: 2px; }
+
+    &__camera label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: $rp-purple;
+        color: white;
+        cursor: pointer;
+    }
+
+    &__camera .rd-icon { width: 19px; height: 19px; }
+
+    &__text { padding-top: 10px; min-width: 0; }
+
+    h1 { font-size: 28px; font-weight: 900; line-height: 1.15; letter-spacing: -.3px; }
+
+    &__role { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; }
+    &__role .rd-icon { width: 16px; height: 16px; }
+
+    &__bio { max-width: 420px; margin-top: 6px; font-size: 13px; line-height: 1.35; }
+
+    &__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    &__actions .rd-btn--outline { border-color: #ffffff8c; background: #ffffff1f; color: white; }
+    &__cover { cursor: pointer; }
+
+    &__errors {
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: #ffffff26;
+        font-size: 12px;
+    }
+}
+
+.rd-profile-stats {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 12px 4px;
+    border-radius: 12px;
+    background: #fffbfdeb;
+    color: $rp-ink;
+    box-shadow: 0 4px 14px #2a1b4d2e;
+
+    &__item { flex: 1 1 0; min-width: 92px; padding: 0 12px; text-align: center; }
+    &__item + &__item { border-left: 1px solid $rp-line; }
+    dt { font-size: 21px; font-weight: 900; line-height: 1.1; }
+    dd { margin: 2px 0 0; font-size: 12px; }
+    a { display: block; color: inherit; }
+    a:hover dt { color: $rp-purple; }
+}
+
+// ── Колонки и заголовки карточек ─────────────────────────────────────────────
+.rd-profile-layout { padding-top: 20px; }
+.rd-profile-side { gap: 16px; }
+
+.rd-profile-block-title, .rd-side-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.2;
+    .rd-icon { width: 24px; height: 24px; color: $rp-purple; }
+}
+
+.rd-side-title { margin-bottom: 10px; font-size: 18px; .rd-icon { width: 22px; height: 22px; } }
+
+.rd-profile-layout .rd-panel { padding: 16px 18px; }
+
+.rd-profile-feed-head { margin: 4px 0 12px; }
+
+.rd-profile-owner, .rd-profile-completeness, .rd-profile-about,
+.rd-profile-cars, .rd-profile-maintenance, .rd-profile-albums,
+.rd-profile-achievements, .rd-profile-contacts, .rd-profile-routes, .rd-profile-sections {
+    position: relative;
+    overflow: hidden;
+}
+
+// ── «Мои публикации» владельца ───────────────────────────────────────────────
+.rd-profile-owner {
+    margin-bottom: 16px;
+    background: linear-gradient(120deg, #fffdfd 42%, #f6efff);
+
+    &__actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    &__all { margin-left: auto; }
+    &__scheduled { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
+    &__scheduled .rd-icon { width: 18px; height: 18px; }
+
+    &__decor {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 213px;
+        height: auto;
+        opacity: .9;
+        pointer-events: none;
+    }
+}
+
+// ── «Заполненность профиля» ─────────────────────────────────────────────────
+.rd-profile-completeness {
+    margin-top: 20px;
+    background: linear-gradient(120deg, #fffdfd 48%, #f5efff);
+
+    &__decor { position: absolute; right: 0; bottom: 0; width: 155px; height: auto; opacity: .85; pointer-events: none; }
+    &__envelope { position: absolute; right: 22px; top: 10px; width: 71px; height: auto; pointer-events: none; }
+
+    &__grid {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 18px;
+        margin-top: 12px;
+    }
+
+    &__status {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        strong { font-size: 15px; }
+        span { font-size: 12px; color: $rp-muted; }
+    }
+
+    &__list {
+        display: flex;
+        flex: 1 1 240px;
+        flex-direction: column;
+        gap: 6px;
+        max-width: 280px;
+        margin-left: auto;
+        padding-left: 18px;
+        border-left: 1px solid $rp-line;
+        font-size: 12px;
+
+        li { display: flex; align-items: center; gap: 8px; }
+    }
+
+    &__mark {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 17px;
+        height: 17px;
+        border: 1.5px solid #b9aecb;
+        border-radius: 50%;
+        color: white;
+        .rd-icon { width: 11px; height: 11px; }
+    }
+
+}
+
+.rd-profile-completeness__list li.is-done .rd-profile-completeness__mark { border-color: #56ba1a; background: #56ba1a; }
+
+.rd-profile-ring {
+    --rd-progress: 0;
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 79px;
+    height: 79px;
+    border-radius: 50%;
+    background: conic-gradient(#56ba1a calc(var(--rd-progress) * 1%), #efe9f2 0);
+
+    &::before { position: absolute; inset: 8px; border-radius: 50%; background: $rp-card; content: ''; }
+    span { position: relative; z-index: 1; font-size: 17px; font-weight: 900; }
+}
+
+// ── «О пользователе» ────────────────────────────────────────────────────────
+.rd-profile-about {
+    margin-top: 16px;
+
+    &__decor { position: absolute; right: 0; bottom: 0; width: 214px; height: auto; pointer-events: none; }
+
+    &__list { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 14px 0; margin-top: 12px; }
+
+    &__row {
+        flex: 1 1 150px;
+        min-width: 0;
+        max-width: 210px;
+        padding: 0 16px;
+        border-left: 1px solid $rp-line;
+        &:first-child { padding-left: 0; border-left: 0; }
+    }
+
+    dt { display: flex; align-items: center; gap: 6px; font-size: 12px; color: $rp-muted; }
+    dt .rd-icon { width: 18px; height: 18px; color: $rp-purple; }
+    dd { margin: 4px 0 0; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+}
+
+// ── Сайдбар ─────────────────────────────────────────────────────────────────
+.rd-profile-block__decor {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 175px;
+    height: auto;
+    opacity: .85;
+    pointer-events: none;
+}
+
+.rd-profile-block__decor--small { right: 16px; bottom: 10px; width: 58px; }
+
+.rd-profile-side .rd-panel > *:not(.rd-profile-block__decor) { position: relative; z-index: 1; }
+
+.rd-profile-car {
+    padding: 10px 0;
+
+    & + & { border-top: 1px solid $rp-line; }
+
+    &__photo { width: 100%; height: 100px; object-fit: cover; border-radius: 10px; }
+
+    &__row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        h3 { font-size: 17px; font-weight: 900; line-height: 1.2; }
+        p { margin-top: 2px; font-size: 12px; color: $rp-muted; }
+    }
+
+    .rd-link { margin-top: 6px; }
+}
+
+.rd-profile-reminder {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 0 8px;
+
+    > .rd-icon { flex-shrink: 0; width: 26px; height: 26px; color: $rp-purple; }
+    strong { font-size: 13px; line-height: 1.3; }
+    strong span { font-weight: 400; }
+    p { margin-top: 2px; font-size: 12px; color: $rp-muted; }
+}
+
+.rd-profile-albums {
+    &__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+}
+
+.rd-profile-album {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    &:hover span { color: $rp-purple; }
+    img { width: 100%; height: 66px; object-fit: cover; border-radius: 8px; }
+}
+
+.rd-profile-achievements {
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 8px;
+        margin-top: 10px;
+
+        li { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+        img { width: 55px; height: 51px; }
+        strong { font-size: 12px; line-height: 1.2; }
+        span { font-size: 11px; line-height: 1.2; color: $rp-muted; }
+    }
+}
+
+.rd-profile-contacts {
+    &__list {
+        display: flex;
+        flex-direction: column;
+        margin-top: 6px;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 0;
+            font-size: 13px;
+            & + li { border-top: 1px solid $rp-line; }
+            a {
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                &:hover { color: $rp-purple; }
+            }
+        }
+        > li > .rd-icon { width: 15px; height: 15px; color: $rp-purple; }
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 29px;
+        height: 18px;
+        border-radius: 4px;
+        background: #f0eaf3;
+        color: $rp-purple;
+        .rd-icon { width: 14px; height: 14px; }
+    }
+}
+
+.rd-profile-route {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+
+    & + & { border-top: 1px solid $rp-line; }
+    img { flex-shrink: 0; width: 90px; height: 52px; object-fit: cover; border-radius: 8px; }
+    span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    strong { font-size: 13px; line-height: 1.25; }
+    small { font-size: 11px; color: $rp-muted; }
+    &:hover strong { color: $rp-purple; }
+}
+
+.rd-profile-sections {
+    &__list {
+        display: flex;
+        flex-direction: column;
+
+        a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 0;
+            font-size: 13px;
+            &:hover { color: $rp-purple; }
+        }
+        .rd-icon { width: 18px; height: 18px; color: $rp-purple; }
+    }
+}
+
+.rd-btn--outline.is-static:hover { filter: none; box-shadow: none; }
+
+.rd-friend-action[disabled] { opacity: 1; cursor: default; }
+
+@media (max-width: 900px) {
+    .rd-profile-hero__inner { flex-direction: column; align-items: stretch; }
+    .rd-profile-stats { align-self: stretch; }
+}
+
+@media (max-width: 600px) {
+    .rd-profile-hero__inner { min-height: 0; padding-top: 22px; padding-bottom: 20px; }
+    .rd-profile-hero__id { flex-direction: column; gap: 12px; }
+    .rd-profile-hero__avatar .rd-ava--profile { width: 104px; height: 104px; font-size: 34px; }
+    .rd-profile-hero h1 { font-size: 24px; }
+    .rd-profile-hero__actions .rd-btn { flex: 1 1 auto; }
+    .rd-profile-owner__decor { display: none; }
+    .rd-profile-about__decor { opacity: .4; }
+    .rd-profile-about__row { flex-basis: 45%; }
+    .rd-profile-completeness__list { max-width: none; margin-left: 0; padding-left: 0; border-left: 0; }
+    .rd-profile-stats__item { min-width: 0; padding: 0 8px; }
+}

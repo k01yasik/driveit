@@ -19,6 +19,25 @@ class AvatarUploadService
     }
 
     /** @param array{x: int, y: int, width: int, height: int}|null $crop */
+    public function uploadCover(int $userId, UploadedFile $file): string
+    {
+        try {
+            $jpeg = $this->processor->coverJpeg($file);
+        } catch (InvalidArgumentException $exception) {
+            throw ValidationException::withMessages(['cover_upload' => $exception->getMessage()]);
+        }
+
+        return DB::transaction(function () use ($userId, $jpeg): string {
+            $url = $this->storage->storeCover($jpeg, $userId);
+            $previous = $this->profiles->replaceCover($userId, $url);
+            if ($previous !== null) {
+                DB::afterCommit(fn () => $this->storage->discardPreviousCover($previous, $userId));
+            }
+
+            return $url;
+        }, 3);
+    }
+
     public function upload(int $userId, UploadedFile $file, ?array $crop): string
     {
         try {

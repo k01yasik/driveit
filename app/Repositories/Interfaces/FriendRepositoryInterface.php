@@ -20,4 +20,6 @@ interface FriendRepositoryInterface
     public function removeFriend(int $userId, int $friendId): void;
     public function areFriends(int $userId, int $friendId): bool;
     public function getDirectoryRelationships(int $userId): Collection;
+    public function getRelationshipRows(int $userId, int $otherId): Collection;
+    public function countConfirmedFriends(int $userId): int;
 }

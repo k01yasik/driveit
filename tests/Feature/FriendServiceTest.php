@@ -81,6 +81,39 @@ class FriendServiceTest extends TestCase
         $this->assertTrue($friends->areFriends($recipient->id, $sender->id));
     }
 
+    public function test_relationship_reports_each_friendship_state_and_counts_confirmed_friends(): void
+    {
+        $alice = $this->user();
+        $bob = $this->user();
+        $charlie = $this->user();
+        $friends = app(FriendServiceInterface::class);
+
+        $this->assertSame('self', $friends->relationship($alice->id, $alice->id));
+        $this->assertSame('none', $friends->relationship($alice->id, $bob->id));
+        $this->assertSame(0, $friends->friendsCount($alice->id));
+
+        $this->assertTrue($friends->sendFriendRequest($alice->id, $bob->id));
+        $this->assertSame('outgoing', $friends->relationship($alice->id, $bob->id));
+        $this->assertSame('incoming', $friends->relationship($bob->id, $alice->id));
+        $this->assertSame(0, $friends->friendsCount($bob->id));
+
+        $this->assertTrue($friends->acceptFriendRequest($alice->id, $bob->id));
+        $this->assertSame('friends', $friends->relationship($alice->id, $bob->id));
+        $this->assertSame('friends', $friends->relationship($bob->id, $alice->id));
+        $this->assertSame(1, $friends->friendsCount($alice->id));
+        $this->assertSame(1, $friends->friendsCount($bob->id));
+
+        Friend::create(['user_id' => $charlie->id, 'friend_id' => $alice->id, 'owner' => false]);
+        $this->assertSame('none', $friends->relationship($alice->id, $charlie->id));
+        $this->assertSame('none', $friends->relationship($charlie->id, $alice->id));
+        $this->assertSame(1, $friends->friendsCount($alice->id));
+
+        $friends->removeFriend($alice->id, $bob->id);
+        $this->assertSame('none', $friends->relationship($alice->id, $bob->id));
+        $this->assertSame('none', $friends->relationship($bob->id, $alice->id));
+        $this->assertSame(0, $friends->friendsCount($alice->id));
+    }
+
     private function user(): User
     {
         $user = User::factory()->create(['email_verified_at' => now()]);

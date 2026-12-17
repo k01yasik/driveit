@@ -279,13 +279,9 @@ class UserWorkflowTest extends TestCase
             ->assertDontSee('Archived entry')
             ->assertDontSee('Unpublished entry')
             ->assertDontSee('Another author entry');
-        $this->get($profile.'?section=garage')->assertOk()
-            ->assertViewHas('section', 'garage')
-            ->assertDontSee('First journal entry');
-        $this->get($profile.'?section=about')->assertOk()
-            ->assertViewHas('section', 'about');
-        $this->get($profile.'?section[]=garage')->assertOk()
-            ->assertViewHas('section', 'journal');
+        // разделы ?section= убраны: лента всегда показывает публикации, мусор в query не ломает страницу
+        $this->get($profile.'?section=garage')->assertOk()->assertSee('First journal entry');
+        $this->get($profile.'?section[]=garage')->assertOk()->assertSee('First journal entry');
     }
 
     public function test_admin_can_upload_a_post_cover_through_the_editor_endpoint(): void

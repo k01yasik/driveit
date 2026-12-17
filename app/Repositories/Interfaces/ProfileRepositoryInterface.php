@@ -11,5 +11,7 @@ interface ProfileRepositoryInterface
 
     public function replaceAvatar(int $userId, string $avatarUrl): ?string;
 
+    public function replaceCover(int $userId, string $coverUrl): ?string;
+
     public function update(int $userId, array $attributes): void;
 }

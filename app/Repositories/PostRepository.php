@@ -253,11 +253,36 @@ class PostRepository implements PostRepositoryInterface
         return $this->rankedPosts($order)->paginate($perPage, page: $page);
     }
 
+    public function paginateUserPosts(int $userId, ?PostOrder $order, int $page, int $perPage): LengthAwarePaginator
+    {
+        $posts = Post::with(['user.profile', 'categories', 'car'])->withCardStats()
+            // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
+            // а карточкам профиля нужна абсолютная дата («28 ноября 2026»)
+            ->addSelect('posts.date_published as published_raw')
+            ->published()
+            ->where('posts.user_id', $userId);
+
+        if ($order === null) {
+            $posts->orderByDesc('posts.date_published')->orderByDesc('posts.id');
+        } else {
+            $this->applyRankedOrder($posts, $order);
+        }
+
+        return $posts->paginate($perPage, page: $page);
+    }
+
     private function rankedPosts(PostOrder $order): Builder
     {
         $posts = Post::with(['user.profile', 'categories'])->withCardStats()
             ->published();
 
+        $this->applyRankedOrder($posts, $order);
+
+        return $posts;
+    }
+
+    private function applyRankedOrder(Builder $posts, PostOrder $order): void
+    {
         match ($order) {
             PostOrder::Rating => $posts->orderByDesc('rating_count'),
             PostOrder::Comments => $posts->orderByDesc('comments_count'),
@@ -269,7 +294,7 @@ class PostRepository implements PostRepositoryInterface
                 ->orderByDesc('posts.updated_at');
         }
 
-        return $posts->orderByDesc('posts.id');
+        $posts->orderByDesc('posts.id');
     }
 
     public function getPublishedPostsCount(): int

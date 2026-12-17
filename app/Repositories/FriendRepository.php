@@ -110,6 +110,21 @@ class FriendRepository implements FriendRepositoryInterface
         })->whereColumn('user_id', '<>', 'friend_id')->get(['user_id', 'friend_id', 'confirmed']);
     }
 
+    public function getRelationshipRows(int $userId, int $otherId): Collection
+    {
+        return Friend::query()
+            ->where(fn (Builder $pair) => $pair
+                ->where(fn (Builder $row) => $row->where('user_id', $userId)->where('friend_id', $otherId))
+                ->orWhere(fn (Builder $row) => $row->where('user_id', $otherId)->where('friend_id', $userId)))
+            ->where(fn (Builder $row) => $row->where('owner', true)->orWhere('confirmed', true))
+            ->get(['user_id', 'friend_id', 'owner', 'confirmed']);
+    }
+
+    public function countConfirmedFriends(int $userId): int
+    {
+        return Friend::confirmedFriendsOfUser($userId)->distinct()->count('user_id');
+    }
+
     private function direction(int $userId, int $friendId): Builder
     {
         return Friend::where('user_id', $userId)->where('friend_id', $friendId);

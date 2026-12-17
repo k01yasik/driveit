@@ -30,6 +30,11 @@ class ProfileService
         return $this->profileRepository->replaceAvatar($userId, $avatarUrl);
     }
 
+    public function replaceCover(int $userId, string $coverUrl): ?string
+    {
+        return $this->profileRepository->replaceCover($userId, $coverUrl);
+    }
+
     public function updateVisibility(int $userId, bool $public): void
     {
         $this->profileRepository->update($userId, ['public' => $public]);
@@ -37,6 +42,9 @@ class ProfileService
 
     public function updateDetails(int $userId, array $details): void
     {
-        $this->profileRepository->update($userId, Arr::only($details, ['first_name', 'last_name', 'city', 'about']));
+        $this->profileRepository->update($userId, Arr::only($details, [
+            'first_name', 'last_name', 'city', 'about',
+            'interests', 'favorite_car', 'vk_url', 'telegram_url', 'youtube_url',
+        ]));
     }
 }

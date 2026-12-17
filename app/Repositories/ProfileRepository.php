@@ -26,6 +26,22 @@ class ProfileRepository implements ProfileRepositoryInterface
         return $previousUrl;
     }
 
+    public function replaceCover(int $userId, string $coverUrl): ?string
+    {
+        $user = User::query()->lockForUpdate()->findOrFail($userId, ['id']);
+        $profile = $user->profile()->lockForUpdate()->firstOrNew([], [
+            'public' => false,
+            'avatar' => rtrim(config('app.url'), '/').'/storage/avatars/user.svg',
+        ]);
+        $previousUrl = $profile->cover;
+        $profile->cover = $coverUrl;
+        if (!$profile->save()) {
+            throw new \RuntimeException('Could not update the cover.');
+        }
+
+        return $previousUrl;
+    }
+
     public function update(int $userId, array $attributes): void
     {
         $profile = Profile::where('user_id', $userId)->firstOrFail();
