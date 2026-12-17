@@ -59,7 +59,6 @@ class Post extends Model
     use HasFactory;
     use Searchable;
 
-    public bool $asYouType = true;
 
     protected $casts = [
         'is_verified' => 'boolean',

@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Services\SearchQueryExpander;
 use App\Services\SortService\PostOrder;
 use App\Category;
 use App\Repositories\Interfaces\PostRepositoryInterface;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 class PostRepository implements PostRepositoryInterface
 {
+    public function __construct(private SearchQueryExpander $queryExpander) {}
+
     public function store(PostEntity $postEntity, int $userId, array $postCategoriesId): void
     {
         DB::transaction(function () use ($postEntity, $userId, $postCategoriesId): void {
@@ -181,7 +184,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function search(string $query, int $perPage = 10, int $page = 1): LengthAwarePaginator
     {
-        $posts = Post::search($query)
+        $posts = Post::search($this->queryExpander->expand($query))
             ->query(fn (Builder $posts) => $posts->published()
                 ->with(['user.profile', 'categories', 'car'])
                 ->withCardStats()
@@ -196,7 +199,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function searchSuggest(string $query, int $limit = 3): array
     {
-        $posts = Post::search($query)
+        $posts = Post::search($this->queryExpander->expand($query))
             ->query(fn (Builder $posts) => $posts->published()
                 ->select(['posts.id', 'posts.slug', 'posts.name', 'posts.image_path'])
                 ->with(['categories' => fn ($categories) => $categories->select([

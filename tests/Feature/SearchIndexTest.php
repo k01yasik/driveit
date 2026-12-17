@@ -91,6 +91,32 @@ class SearchIndexTest extends TestCase
         $this->assertSame([$published->slug], array_column($this->repository->searchSuggest('резина', 5)['items'], 'slug'));
     }
 
+    public function test_prefix_of_the_last_word_finds_all_matching_posts(): void
+    {
+        $winter = $this->createPost('Как подготовить автомобиль к зиме', 'Замените масло, проверьте аккумулятор и шины.');
+        $bmw = $this->createPost('BMW E46: что проверить перед покупкой', 'Кузов, подвеска и охлаждение.');
+        $mazda = $this->createPost('Mazda MX-5: прогулка по Амстердаму', 'Неспешная поездка по городу на родстере.');
+
+        // недописанное слово «прогу» раньше давало 0 результатов
+        $this->assertSame([$mazda->id], $this->ids($this->repository->search('прогу', 10)));
+
+        // короткий префикс находит все семейства слов, а не только самое короткое
+        $ids = $this->ids($this->repository->search('пр', 10));
+        sort($ids);
+        $this->assertSame([$winter->id, $bmw->id, $mazda->id], $ids);
+
+        // опечатки по-прежнему ловятся фаззи-поиском
+        $this->assertSame([$winter->id], $this->ids($this->repository->search('аккумулятр', 10)));
+    }
+
+    public function test_suggest_finds_posts_by_a_partial_word(): void
+    {
+        $mazda = $this->createPost('Mazda MX-5: прогулка по Амстердаму');
+        $this->createPost('Как подготовить автомобиль к зиме');
+
+        $this->assertSame([$mazda->slug], array_column($this->repository->searchSuggest('прогу', 5)['items'], 'slug'));
+    }
+
     public function test_search_results_are_paginated(): void
     {
         for ($number = 1; $number <= 12; $number++) {
