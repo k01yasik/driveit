@@ -3,6 +3,12 @@
 @section('content')
     <div class="rd-container">
         <div class="rd-search-page">
+            <p class="rd-search-back">
+                <a href="{{ route('page.home') }}" data-rd-back>
+                    <x-rd.icon name="arrow-right" class="rd-search-back__icon" />Назад
+                </a>
+            </p>
+
             <div class="rd-section-head">
                 <div>
                     <h2>Поиск</h2>

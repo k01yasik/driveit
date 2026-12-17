@@ -1,14 +1,16 @@
-import { SuggestLoader, suggestUrl, type SearchSuggestion } from './header-search';
+import { SuggestLoader, suggestUrl, type SearchSuggestion, type SuggestResult } from './header-search';
 
-async function fetchSuggestions(url: string): Promise<SearchSuggestion[]> {
+async function fetchSuggestions(url: string): Promise<SuggestResult> {
   const response = await fetch(url, {
     headers: {Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
     cache: 'no-store',
   });
   if (!response.ok) throw new Error(`Search suggest failed: ${response.status}`);
-  const payload = await response.json() as {items?: SearchSuggestion[]};
+  const payload = await response.json() as {items?: SearchSuggestion[]; total?: number};
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  const total = typeof payload.total === 'number' ? payload.total : items.length;
 
-  return Array.isArray(payload.items) ? payload.items : [];
+  return {items, total};
 }
 
 function createSuggestionRow(item: SearchSuggestion): HTMLLIElement {
@@ -94,6 +96,7 @@ function initializeHeader(): void {
     const examplesList = form.querySelector<HTMLElement>('[data-rd-search-examples]');
     const suggestionsList = form.querySelector<HTMLElement>('[data-rd-search-list]');
     const empty = form.querySelector<HTMLElement>('[data-rd-search-empty]');
+    const footer = form.querySelector<HTMLElement>('[data-rd-search-footer]');
     const examples = Array.from(form.querySelectorAll<HTMLElement>('[data-rd-search-example]'));
 
     const filterExamples = (query: string): void => {
@@ -110,6 +113,7 @@ function initializeHeader(): void {
         suggestionsList.replaceChildren();
       }
       if (empty) empty.hidden = true;
+      if (footer) footer.hidden = true;
     };
 
     const loader = new SuggestLoader({
@@ -128,6 +132,10 @@ function initializeHeader(): void {
         }
         if (examplesList) examplesList.hidden = true;
         if (empty) empty.hidden = state.items.length > 0;
+        // «Все результаты» — только когда в карточке показана не вся выдача
+        if (footer) {
+          footer.hidden = !(state.total !== null && state.total > state.items.length);
+        }
       },
     });
 
@@ -195,8 +203,29 @@ function initializeHeader(): void {
   });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initializeHeader);
-} else {
+/**
+ * Кнопки «Назад» (data-rd-back): возвращают на страницу, с которой пришёл
+ * пользователь. Ссылка в href — запасной путь (главная), если истории нет.
+ * Только JS: страницы /search кэшируются nginx по URI, серверный referrer
+ * первому посетителю достался бы всем.
+ */
+function initializeBackLinks(): void {
+  document.querySelectorAll<HTMLAnchorElement>('[data-rd-back]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (window.history.length <= 1) return;
+      event.preventDefault();
+      window.history.back();
+    });
+  });
+}
+
+function initializePage(): void {
   initializeHeader();
+  initializeBackLinks();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializePage);
+} else {
+  initializePage();
 }

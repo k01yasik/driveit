@@ -12,8 +12,6 @@ use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    private const SUGGEST_LIMIT = 5;
-
     public function __construct(
         private SeoService $seoService,
         private PostService $postService,
@@ -45,11 +43,17 @@ class SearchController extends Controller
         $length = mb_strlen($query);
 
         if ($length < SearchRequest::MIN_LENGTH || $length > SearchRequest::MAX_LENGTH) {
-            return response()->json(['items' => []]);
+            return response()->json(['items' => [], 'total' => 0]);
         }
 
-        return response()->json([
-            'items' => $this->postService->searchSuggest($query, self::SUGGEST_LIMIT),
-        ]);
+        return response()->json($this->postService->searchSuggest($query, $this->suggestLimit()));
+    }
+
+    /**
+     * Сколько записей показывать в карточке подсказок: config('search.suggest_limit').
+     */
+    private function suggestLimit(): int
+    {
+        return max(1, (int) config('search.suggest_limit', 3));
     }
 }

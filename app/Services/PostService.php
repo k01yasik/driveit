@@ -150,25 +150,30 @@ class PostService
     }
 
     /**
-     * Подсказки для выпадающей панели поиска в шапке: до $limit записей.
+     * Подсказки для выпадающей панели поиска в шапке: до $limit записей
+     * и общее число найденных, чтобы фронт решал, нужна ли ссылка «Все результаты».
      *
-     * @return list<array{id: int, name: string, url: string, type: ?string, image: ?string}>
+     * @return array{items: list<array{id: int, name: string, url: string, type: ?string, image: ?string}>, total: int}
      */
-    public function searchSuggest(string $query, int $limit = 5): array
+    public function searchSuggest(string $query, int $limit = 3): array
     {
         $categoryMap = $this->cardPresenter->categoryMap();
+        $result = $this->postRepository->searchSuggest($query, $limit);
 
-        return array_map(function (array $post) use ($categoryMap): array {
-            $card = $this->cardPresenter->present($post, $categoryMap);
+        return [
+            'items' => array_map(function (array $post) use ($categoryMap): array {
+                $card = $this->cardPresenter->present($post, $categoryMap);
 
-            return [
-                'id' => (int) $post['id'],
-                'name' => $post['name'],
-                'url' => route('posts.show', ['slug' => $post['slug']]),
-                'type' => $card['rd_type_label'] ?? null,
-                'image' => $post['image_path'] ?? null,
-            ];
-        }, $this->postRepository->searchSuggest($query, $limit));
+                return [
+                    'id' => (int) $post['id'],
+                    'name' => $post['name'],
+                    'url' => route('posts.show', ['slug' => $post['slug']]),
+                    'type' => $card['rd_type_label'] ?? null,
+                    'image' => $post['image_path'] ?? null,
+                ];
+            }, $result['items']),
+            'total' => (int) $result['total'],
+        ];
     }
 
     public function getAllPosts(): array

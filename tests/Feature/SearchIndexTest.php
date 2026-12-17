@@ -88,7 +88,7 @@ class SearchIndexTest extends TestCase
         $this->createPost('Летняя резина: архив', 'Архивные шины.', ['archived_at' => now()]);
 
         $this->assertSame([$published->id], $this->ids($this->repository->search('резина', 10)));
-        $this->assertSame([$published->slug], array_column($this->repository->searchSuggest('резина', 5), 'slug'));
+        $this->assertSame([$published->slug], array_column($this->repository->searchSuggest('резина', 5)['items'], 'slug'));
     }
 
     public function test_search_results_are_paginated(): void
@@ -141,9 +141,11 @@ class SearchIndexTest extends TestCase
             $this->createPost("Зимняя резина {$number}", 'Шины.')->categories()->attach($category);
         }
 
-        $items = $this->repository->searchSuggest('зима', 5);
+        $result = $this->repository->searchSuggest('зима', 5);
 
-        $this->assertCount(5, $items);
-        $this->assertArrayHasKey('categories', $items[0]);
+        $this->assertSame(['items', 'total'], array_keys($result));
+        $this->assertCount(5, $result['items']);
+        $this->assertSame(7, $result['total']);
+        $this->assertArrayHasKey('categories', $result['items'][0]);
     }
 }

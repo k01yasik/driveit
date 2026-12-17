@@ -38,7 +38,10 @@ interface PostRepositoryInterface
 
     public function search(string $query, int $perPage = 10, int $page = 1): Paginator;
 
-    public function searchSuggest(string $query, int $limit = 5): array;
+    /**
+     * @return array{items: array, total: int}
+     */
+    public function searchSuggest(string $query, int $limit = 3): array;
 
     public function getPostsForSitemap(): array;
 
