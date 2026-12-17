@@ -271,6 +271,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/amp/{slug}', [AmpController::class, 'show'])->name('amp.show');
 Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::get('/turbo.rss', [TurboController::class, 'index']);
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 

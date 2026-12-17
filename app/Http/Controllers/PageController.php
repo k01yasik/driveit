@@ -13,6 +13,7 @@ use App\Services\{
     SuggestsService,
     PaginatorService
 };
+use App\Services\PostCardPresenter;
 use App\Services\PostViewCounter;
 use App\Services\SortService\PostOrder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -31,7 +32,8 @@ class PageController extends Controller
         private PaginatorService $paginatorService,
         private SuggestsService $suggestsService,
         private CategoryService $categoryService,
-        private PostViewCounter $postViewCounter
+        private PostViewCounter $postViewCounter,
+        private PostCardPresenter $cardPresenter
     ) {}
 
     public function home(Request $request): View
@@ -50,12 +52,12 @@ class PageController extends Controller
     private function renderHome(Request $request, int $page): View
     {
         $categories = $this->categoryService->getCategoriesForPostForm();
-        $categoryMap = $this->categoryMap($categories);
+        $categoryMap = $this->cardPresenter->categoryMap($categories);
 
         $posts = $this->postService->paginatePublishedPosts($page);
         $this->paginatorService->ensurePageExists($posts);
         $posts->setCollection(
-            $posts->getCollection()->map(fn (array $post) => $this->decorateHomePost($post, $categoryMap))
+            $posts->getCollection()->map(fn (array $post) => $this->cardPresenter->present($post, $categoryMap))
         );
 
         return view('page.home', [
@@ -121,162 +123,6 @@ class PageController extends Controller
     }
 
     /**
-     * Плоская карта категорий: id => [parent_id, name, displayname].
-     * Нужна, чтобы по категориям записи найти её верхнеуровневый тип
-     * (Бортжурналы / Маршруты / Статьи) без лишних запросов.
-     */
-    private function categoryMap($categories): array
-    {
-        $map = [];
-
-        foreach ($categories as $category) {
-            $map[$category->id] = [
-                'parent_id' => $category->parentId,
-                'name' => $category->name,
-                'displayname' => $category->displayName,
-            ];
-        }
-
-        return $map;
-    }
-
-    /**
-     * Верхнеуровневый тип записи: поднимаемся по цепочке parent_id до корня.
-     */
-    private function topLevelType(array $categoryNames, array $categoryMap): ?array
-    {
-        $attached = [];
-
-        foreach ($categoryMap as $category) {
-            if (in_array($category['name'], $categoryNames, true)) {
-                $attached[] = $category;
-            }
-        }
-
-        if ($attached === []) {
-            return null;
-        }
-
-        // тип записи — присоединённая категория верхнего уровня (Бортжурналы/Маршруты/Статьи)
-        foreach ($attached as $category) {
-            if ($category['parent_id'] === null) {
-                return $category;
-            }
-        }
-
-        // иначе (например, запись только в старой категории) поднимаемся до корня
-        $cursor = $attached[0];
-
-        for ($depth = 0; $cursor['parent_id'] !== null && $depth < 5; $depth++) {
-            if (!isset($categoryMap[$cursor['parent_id']])) {
-                break;
-            }
-
-            $cursor = $categoryMap[$cursor['parent_id']];
-        }
-
-        return $cursor;
-    }
-
-    /**
-     * Готовит данные карточки: тип записи, уточняющая категория и вариант карточки.
-     * «Статьи» рисуются как статьи, «Бортжурналы» и «Маршруты» — как бортжурналы.
-     */
-    private function decorateHomePost(array $post, array $categoryMap): array
-    {
-        $names = array_column($post['categories'] ?? [], 'name');
-        $type = $this->topLevelType($names, $categoryMap);
-
-        $post['rd_type'] = $type['displayname'] ?? ($post['categories'][0]['displayname'] ?? null);
-        $post['rd_type_slug'] = $type['name'] ?? null;
-        $post['rd_variant'] = ($type['name'] ?? null) === 'articles' ? 'article' : 'journal';
-        $post['rd_category'] = $this->specificCategory($post['categories'] ?? [], $type);
-
-        // данные карточки по макету: имя автора, абсолютная дата, счётчики
-        $author = $this->authorName($post);
-        $post['rd_author'] = $author;
-        $post['rd_author_initials'] = $this->initials($author);
-        $post['rd_date'] = $this->absoluteDate($post['published_raw'] ?? null);
-        $post['rd_likes'] = (int) ($post['rating_count'] ?? 0);
-        $post['rd_comments'] = (int) ($post['comments_count'] ?? 0);
-        $post['rd_reading'] = (int) ($post['reading_time'] ?? 0);
-
-        // в карточках макет подписывает тип в единственном числе: «Бортжурнал», «Статья»
-        $post['rd_type_label'] = match ($type['name'] ?? null) {
-            'journal' => 'Бортжурнал',
-            'articles' => 'Статья',
-            'routes' => 'Маршрут',
-            default => $type['displayname'] ?? null,
-        };
-
-        // вторая часть подписи: марка машины у бортжурнала («Бортжурнал · BMW»),
-        // иначе уточняющий раздел
-        $post['rd_type_note'] = $post['car']['make'] ?? $post['rd_category'];
-
-        return $post;
-    }
-
-    /**
-     * Имя автора для карточки: подпись из профиля, иначе логин.
-     */
-    private function authorName(array $post): ?string
-    {
-        $profile = $post['user']['profile'] ?? [];
-        $name = trim(($profile['first_name'] ?? '') . ' ' . ($profile['last_name'] ?? ''));
-
-        if ($name !== '') {
-            return $name;
-        }
-
-        return $post['user']['username'] ?? null;
-    }
-
-    /**
-     * Инициалы для аватара-заглушки: «Михаил Орлов» → «МО».
-     */
-    private function initials(?string $name): string
-    {
-        if ($name === null || $name === '') {
-            return '';
-        }
-
-        $words = preg_split('/\s+/u', trim($name)) ?: [];
-        $letters = '';
-
-        foreach ($words as $word) {
-            $letters .= mb_strtoupper(mb_substr($word, 0, 1));
-        }
-
-        return mb_substr($letters !== '' ? $letters : mb_strtoupper($name), 0, 2);
-    }
-
-    /**
-     * Абсолютная дата публикации по-русски: «28 ноября 2026».
-     */
-    private function absoluteDate(?string $value): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        return Carbon::parse($value)->locale('ru')->translatedFormat('j F Y');
-    }
-
-    /**
-     * Уточняющая (дочерняя) категория записи — для подписи «Бортжурнал • Ремонт автомобиля».
-     */
-    private function specificCategory(array $categories, ?array $type): ?string
-    {
-        foreach ($categories as $category) {
-            if ($type === null || $category['name'] !== $type['name']) {
-                return $category['displayname'];
-            }
-        }
-
-        return null;
-    }
-
-    /**
      * «Читают сейчас» — самые читаемые опубликованные записи.
      */
     private function readingNow(array $categoryMap): array
@@ -285,13 +131,13 @@ class PageController extends Controller
 
         return array_map(function (array $post) use ($categoryMap): array {
             $categories = $post['categories'] ?? [];
-            $type = $this->topLevelType(array_column($categories, 'name'), $categoryMap);
+            $type = $this->cardPresenter->topLevelType(array_column($categories, 'name'), $categoryMap);
 
             return [
                 'name' => $post['name'],
                 'slug' => $post['slug'],
                 'image_path' => $post['image_path'] ?? null,
-                'category' => $this->specificCategory($categories, $type) ?? ($type['displayname'] ?? null),
+                'category' => $this->cardPresenter->specificCategory($categories, $type) ?? ($type['displayname'] ?? null),
             ];
         }, array_slice($posts, 0, 3));
     }

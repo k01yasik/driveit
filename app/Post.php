@@ -185,7 +185,21 @@ class Post extends Model
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'body' => $this->body
+            'description' => $this->searchableText($this->description),
+            'caption' => $this->searchableText($this->caption),
+            'body' => $this->searchableText($this->body),
         ];
+    }
+
+    /**
+     * Текст для поискового индекса: без HTML-разметки и лишних пробелов,
+     * чтобы запрос «strong» или «href» не находил запись по тегам.
+     */
+    private function searchableText(?string $value): string
+    {
+        $text = preg_replace('/<[^>]*>/', ' ', (string) $value) ?? (string) $value;
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 }

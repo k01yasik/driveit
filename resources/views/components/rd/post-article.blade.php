@@ -1,9 +1,11 @@
-@props(['post' => [], 'readTime' => null])
+@props(['post' => [], 'readTime' => null, 'highlight' => null])
+@inject('searchHighlighter', 'App\Services\SearchHighlighter')
 @php
     $url = route('posts.show', ['slug' => $post['slug']]);
     $badges = collect([$post['rd_type_label'] ?? $post['rd_type'] ?? null, $post['rd_category'] ?? null])->filter()->unique()->values();
     $readTime ??= max(1, (int) ($post['rd_reading'] ?? 1));
     $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
+    $excerpt = \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 200);
 @endphp
 <article class="rd-card rd-card--article {{ empty($post['image_path']) ? 'rd-card--no-media' : '' }}">
     <div class="rd-card__text">
@@ -14,8 +16,8 @@
                 @endforeach
             </div>
         @endif
-        <h3 class="rd-card__title"><a href="{{ $url }}">{{ $post['name'] }}</a></h3>
-        <p class="rd-card__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 200) }}</p>
+        <h3 class="rd-card__title"><a href="{{ $url }}">@if ($highlight){!! $searchHighlighter->highlight($post['name'], $highlight) !!}@else{{ $post['name'] }}@endif</a></h3>
+        <p class="rd-card__excerpt">@if ($highlight){!! $searchHighlighter->highlight($excerpt, $highlight) !!}@else{{ $excerpt }}@endif</p>
         <div class="rd-metrics rd-metrics--meta">
             <span class="rd-metrics__item"><x-rd.icon name="clock" />{{ $readTime }} мин чтения</span>
             <time class="rd-metrics__item" datetime="{{ $post['published_raw'] ?? '' }}"><x-rd.icon name="calendar" />{{ $date }}</time>

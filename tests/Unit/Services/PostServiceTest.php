@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Repositories\Interfaces\PostRepositoryInterface;
+use App\Services\PostCardPresenter;
 use App\Services\PostService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
@@ -17,7 +18,7 @@ class PostServiceTest extends TestCase
         parent::setUp();
         
         $this->postRepository = $this->createMock(PostRepositoryInterface::class);
-        $this->postService = new PostService($this->postRepository);
+        $this->postService = new PostService($this->postRepository, $this->createStub(PostCardPresenter::class));
     }
 
     public function testGetTopPosts()

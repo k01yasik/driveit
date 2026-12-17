@@ -45,6 +45,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Sync After Database Commits
+    |--------------------------------------------------------------------------
+    |
+    | Правки записей идут в DB::transaction, а индексация по сохранению —
+    | синхронная. after_commit не даёт записать в индекс то, что откатилось.
+    |
+    */
+
+    'after_commit' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Chunk Sizes
     |--------------------------------------------------------------------------
     |
@@ -90,7 +102,7 @@ return [
 
     'tntsearch' => [
         'storage'  => storage_path(),
-        'fuzziness' => env('TNTSEARCH_FUZZINESS', false),
+        'fuzziness' => env('TNTSEARCH_FUZZINESS', true),
         'fuzzy' => [
             'prefix_length' => 2,
             'max_expansions' => 50,
@@ -98,6 +110,9 @@ return [
         ],
         'asYouType' => false,
         'searchBoolean' => env('TNTSEARCH_BOOLEAN', false),
+        // Русская морфология: «зима» находит «зиме», «масла» — «масло».
+        // Класс запоминается в info-таблице индекса при его создании.
+        'stemmer' => \TeamTNT\TNTSearch\Stemmer\RussianStemmer::class,
     ],
 
 ];

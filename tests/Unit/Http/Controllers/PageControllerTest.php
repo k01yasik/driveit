@@ -9,6 +9,7 @@ use App\Services\PostViewCounter;
 use App\Services\SeoService;
 use App\Http\Controllers\PageController;
 use App\Services\PaginatorService;
+use App\Services\PostCardPresenter;
 use App\Services\SuggestsService;
 use Illuminate\Http\Request;
 use Tests\TestCase;
@@ -51,6 +52,7 @@ class PageControllerTest extends TestCase
             $suggestsService,
             $this->createStub(CategoryService::class),
             $viewCounter,
+            $this->createStub(PostCardPresenter::class),
         );
 
         $response = $controller->show(Request::create('/posts/' . $postSlug), $postSlug);

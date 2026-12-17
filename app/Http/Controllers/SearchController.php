@@ -3,28 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SearchRequest;
+use App\Services\PaginatorService;
 use App\Services\PostService;
 use App\Services\SeoService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    protected SeoService $seoService;
-    protected PostService $postService;
+    private const SUGGEST_LIMIT = 5;
 
-    public function __construct(SeoService $seoService, PostService $postService)
+    public function __construct(
+        private SeoService $seoService,
+        private PostService $postService,
+        private PaginatorService $paginatorService
+    ) {}
+
+    public function index(SearchRequest $request): View
     {
-        $this->seoService = $seoService;
-        $this->postService = $postService;
-    }
-
-    public function index(SearchRequest $request)
-    {
-        $seo = $this->seoService->getSeoData($request);
-
         $query = $request->validated('search');
+        $page = (int) ($request->validated('page') ?? 1);
 
-        $searches = $this->postService->search($query);
+        $searches = $this->postService->search($query, (int) config('pagination.postsPerPage'), $page);
+        $this->paginatorService->ensurePageExists($searches);
+
+        $seo = $this->seoService->getSeoData($request, '— «' . $query . '»');
+        $seo['robots'] = 'noindex,follow';
 
         return view('search.index', compact('seo', 'query', 'searches'));
+    }
+
+    /**
+     * JSON-подсказки для панели поиска в шапке. Короткий или некорректный
+     * запрос — пустой список без 422, чтобы не засорять лог ошибок.
+     */
+    public function suggest(Request $request): JsonResponse
+    {
+        $query = $request->query('search');
+        $query = is_string($query) ? trim($query) : '';
+        $length = mb_strlen($query);
+
+        if ($length < SearchRequest::MIN_LENGTH || $length > SearchRequest::MAX_LENGTH) {
+            return response()->json(['items' => []]);
+        }
+
+        return response()->json([
+            'items' => $this->postService->searchSuggest($query, self::SUGGEST_LIMIT),
+        ]);
     }
 }

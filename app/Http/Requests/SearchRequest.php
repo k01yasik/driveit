@@ -6,6 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SearchRequest extends FormRequest
 {
+    public const MIN_LENGTH = 2;
+
+    public const MAX_LENGTH = 100;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -24,7 +28,8 @@ class SearchRequest extends FormRequest
     public function rules()
     {
         return [
-            'search' => ['required', 'string'],
+            'search' => ['required', 'string', 'min:' . self::MIN_LENGTH, 'max:' . self::MAX_LENGTH],
+            'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 }

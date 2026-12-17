@@ -1,4 +1,5 @@
-@props(['post' => [], 'type' => null, 'readTime' => null])
+@props(['post' => [], 'type' => null, 'readTime' => null, 'highlight' => null])
+@inject('searchHighlighter', 'App\Services\SearchHighlighter')
 @php
     $url = route('posts.show', ['slug' => $post['slug']]);
     // имя автора из профиля («Михаил Орлов»), иначе логин
@@ -8,6 +9,7 @@
     $label = $post['rd_type_label'] ?? $type ?? ($post['categories'][0]['displayname'] ?? null);
     $date = $post['rd_date'] ?? ($post['date_published'] ?? '');
     $readTime ??= ($post['rd_reading'] ?? 0) > 0 ? $post['rd_reading'] : null;
+    $excerpt = \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 220);
 @endphp
 <article class="rd-card rd-card--journal {{ empty($post['image_path']) ? 'rd-card--no-media' : '' }} {{ ($post['rd_type_slug'] ?? '') === 'routes' ? 'rd-card--route' : '' }}" data-post-id="{{ $post['id'] ?? '' }}" data-post-stats="{{ route('posts.stats') }}">
     <header class="rd-card__head">
@@ -30,7 +32,7 @@
         </details>
     </header>
 
-    <h3 class="rd-card__title"><a href="{{ $url }}">{{ $post['name'] }}</a></h3>
+    <h3 class="rd-card__title"><a href="{{ $url }}">@if ($highlight){!! $searchHighlighter->highlight($post['name'], $highlight) !!}@else{{ $post['name'] }}@endif</a></h3>
 
     <div class="rd-card__body">
         @if (!empty($post['image_path']))
@@ -39,7 +41,7 @@
             </a>
         @endif
         <div class="rd-card__text">
-            <p class="rd-card__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags((string) ($post['caption'] ?? '')), 220) }}</p>
+            <p class="rd-card__excerpt">@if ($highlight){!! $searchHighlighter->highlight($excerpt, $highlight) !!}@else{{ $excerpt }}@endif</p>
             <div class="rd-metrics">
                 <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span><span data-stat="views">{{ $post['views'] ?? 0 }}</span></span>
                 <span class="rd-metrics__item"><x-rd.icon name="thumb" /><span class="rd-sr">Нравится: </span><span data-stat="likes">{{ $post['rd_likes'] ?? 0 }}</span></span>
