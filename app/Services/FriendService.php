@@ -107,6 +107,38 @@ class FriendService implements FriendServiceInterface
         return $userId !== $friendId && $this->friends->areFriends($userId, $friendId);
     }
 
+    /**
+     * Состояние отношения зрителя к профилю: self, friends, outgoing, incoming, none.
+     * Зеркальные строки без владельца (недописанная заявка) не считаются.
+     */
+    public function relationship(int $viewerId, int $profileId): string
+    {
+        if ($viewerId === $profileId) {
+            return 'self';
+        }
+
+        $rows = $this->friends->getRelationshipRows($viewerId, $profileId);
+
+        if ($rows->contains(fn ($row) => (bool) $row->confirmed)) {
+            return 'friends';
+        }
+
+        if ($rows->contains(fn ($row) => (int) $row->user_id === $viewerId && (bool) $row->owner)) {
+            return 'outgoing';
+        }
+
+        if ($rows->contains(fn ($row) => (int) $row->friend_id === $viewerId)) {
+            return 'incoming';
+        }
+
+        return 'none';
+    }
+
+    public function friendsCount(int $userId): int
+    {
+        return $this->friends->countConfirmedFriends($userId);
+    }
+
     /** @param Closure(User, User): (bool|null) $change */
     private function changePair(int $firstId, int $secondId, Closure $change): bool
     {

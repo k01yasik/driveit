@@ -86,6 +86,8 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
         ->middleware('current')->name('user.settings.update');
     Route::patch('/{username}/profile', [UserPageController::class, 'updateProfile'])
         ->middleware('current')->name('user.profile.update');
+    Route::post('/{username}/cover', [UserPageController::class, 'uploadCover'])
+        ->middleware('current')->name('user.cover.upload');
     Route::post('/{username}/garage', [UserPageController::class, 'addCar'])
         ->middleware('current')->name('user.garage.store');
     Route::patch('/{username}/garage/{car}', [UserPageController::class, 'updateCar'])

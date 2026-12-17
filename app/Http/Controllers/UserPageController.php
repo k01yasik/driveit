@@ -3,46 +3,58 @@
 namespace App\Http\Controllers;
 
 use App\Services\UserService;
+use App\Services\AvatarUploadService;
 use App\Services\Interfaces\FriendServiceInterface;
 use App\Services\MessageService;
+use App\Services\PostService;
+use App\Services\ProfilePageService;
 use App\Services\SeoService;
 use App\Services\ProfileService;
+use App\Services\SortService\PostOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class UserPageController extends Controller
 {
+    /** @var array<string, PostOrder|null> */
+    private const SORTS = [
+        'newest' => null,
+        'views' => PostOrder::Views,
+        'likes' => PostOrder::Rating,
+        'comments' => PostOrder::Comments,
+    ];
+
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
         private FriendServiceInterface $friendService,
         private MessageService $messageService,
-        private ProfileService $profileService
+        private ProfileService $profileService,
+        private ProfilePageService $profilePageService,
+        private PostService $postService,
+        private AvatarUploadService $coverUploads,
     ) {}
 
     public function index(Request $request, string $username)
     {
         $seo = $this->seoService->getSeoData($request, $username);
         $profileUser = $request->attributes->get('profileUser');
-        $cars = $profileUser->cars()->with('album:id,name')->orderBy('id')->get();
-        $section = $request->query('section');
-        if (!in_array($section, ['garage', 'about'], true)) {
-            $section = 'journal';
+        $sort = (string) $request->query('sort', 'newest');
+        if (!array_key_exists($sort, self::SORTS)) {
+            $sort = 'newest';
         }
+        $page = max(1, (int) $request->query('page', 1));
+        $posts = $this->postService->paginateUserPosts($profileUser->id, self::SORTS[$sort], $page);
 
-        $posts = $section === 'journal'
-            ? $profileUser->posts()
-                ->published()
-                ->with(['user.profile', 'categories', 'rating' => fn ($votes) => $votes->where('user_id', $request->user()->id)])
-                ->withCardStats()
-                ->orderByDesc('date_published')
-                ->orderByDesc('posts.id')
-                ->paginate(config('pagination.postsPerPage'))->withQueryString()
-                ->fragment('profile-content')
-            : null;
-
-        return view('user.profile', compact('seo', 'cars', 'section', 'posts'));
+        return view('user.profile', [
+            'seo' => $seo,
+            'profile' => $this->profilePageService->build($profileUser, $request->user()?->id),
+            'posts' => $posts,
+            'sort' => $sort,
+            'active' => 'profile',
+            'hideHero' => true,
+        ]);
     }
 
     public function requests(Request $request, string $username)
@@ -98,6 +110,11 @@ class UserPageController extends Controller
             'last_name' => 'present|nullable|string|max:100',
             'city' => 'present|nullable|string|max:100',
             'about' => 'present|nullable|string|max:2000',
+            'interests' => 'sometimes|nullable|string|max:500',
+            'favorite_car' => 'sometimes|nullable|string|max:100',
+            'vk_url' => 'sometimes|nullable|url:http,https|max:255',
+            'telegram_url' => 'sometimes|nullable|url:http,https|max:255',
+            'youtube_url' => 'sometimes|nullable|url:http,https|max:255',
         ]);
 
         $this->profileService->updateDetails($request->user()->id, $data);
@@ -105,9 +122,21 @@ class UserPageController extends Controller
         return redirect()->route('user.settings', $username)->with('profileSaved', true);
     }
 
+    public function uploadCover(Request $request, string $username)
+    {
+        $request->validate(['cover_upload' => 'required|image|max:8000']);
+
+        $this->coverUploads->uploadCover($request->user()->id, $request->file('cover_upload'));
+
+        return redirect()->route('user.profile', $username);
+    }
+
     public function addCar(Request $request, string $username)
     {
-        $request->user()->cars()->create($this->validateCar($request));
+        $data = $this->validateCar($request);
+        $data['is_primary'] = $request->boolean('is_primary');
+        $car = $request->user()->cars()->create($data);
+        $this->promotePrimaryCar($request, $car);
 
         return redirect()->route('user.settings', $username);
     }
@@ -115,9 +144,19 @@ class UserPageController extends Controller
     public function updateCar(Request $request, string $username, int $car)
     {
         $car = $request->user()->cars()->findOrFail($car);
-        $car->update($this->validateCar($request));
+        $data = $this->validateCar($request);
+        $data['is_primary'] = $request->boolean('is_primary');
+        $car->update($data);
+        $this->promotePrimaryCar($request, $car);
 
         return redirect()->route('user.settings', $username);
+    }
+
+    private function promotePrimaryCar(Request $request, \App\Car $car): void
+    {
+        if ($car->is_primary) {
+            $request->user()->cars()->whereKeyNot($car->id)->update(['is_primary' => false]);
+        }
     }
 
     public function removeCar(Request $request, string $username, int $car)
@@ -145,14 +184,24 @@ class UserPageController extends Controller
 
     public function update(Request $request)
     {
-        $validated = $request->validate(['id' => 'required|integer|exists:users,id|not_in:'.Auth::id()]);
+        $validated = $request->validate([
+            'id' => 'required|integer|exists:users,id|not_in:'.Auth::id(),
+            'redirect_to' => 'nullable|string|in:requests,profile',
+            'profile_username' => 'nullable|string|exists:users,username',
+        ]);
         $user = Auth::user();
 
         $this->friendService->acceptFriendRequest($validated['id'], $user->id);
 
-        return $request->expectsJson()
-            ? response()->noContent()
-            : redirect()->route('user.requests', $user->username);
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
+
+        if (($validated['redirect_to'] ?? null) === 'profile' && isset($validated['profile_username'])) {
+            return redirect()->route('user.profile', $validated['profile_username']);
+        }
+
+        return redirect()->route('user.requests', $user->username);
     }
 
     public function readMessage(Request $request, string $username, string $friend)
@@ -186,6 +235,10 @@ class UserPageController extends Controller
             'make' => 'required|string|max:100',
             'model' => 'required|string|max:100',
             'year' => 'nullable|integer|min:1886|max:'.(now()->year + 1),
+            'body' => 'nullable|string|max:50',
+            'engine_volume' => 'nullable|numeric|min:0.5|max:20',
+            'power_hp' => 'nullable|integer|min:1|max:2000',
+            'is_primary' => 'nullable|boolean',
             'album_id' => ['nullable', 'integer', Rule::exists('albums', 'id')->where('user_id', $request->user()->id)],
         ]);
     }

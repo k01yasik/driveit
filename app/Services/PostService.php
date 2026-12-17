@@ -6,6 +6,7 @@ use App\Services\SortService\PostOrder;
 use App\Entities\Post as PostEntity;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use App\Post;
 use App\Rating;
 use Illuminate\Support\Facades\Auth;
 
@@ -233,6 +234,16 @@ class PostService
         $posts = $this->postRepository->paginateRankedPosts($order, $page, config('pagination.postsPerPage'));
 
         return $this->withPaginatedPostStats($posts);
+    }
+
+    public function paginateUserPosts(int $userId, ?PostOrder $order, int $page): LengthAwarePaginator
+    {
+        $posts = $this->postRepository->paginateUserPosts($userId, $order, $page, config('pagination.postsPerPage'));
+        $categoryMap = $this->cardPresenter->categoryMap();
+
+        return $posts
+            ->setCollection($posts->getCollection()->map(fn (Post $post) => $this->cardPresenter->present($post->toArray(), $categoryMap)))
+            ->withQueryString();
     }
 
     public function paginatePublishedPosts(int $page): LengthAwarePaginator

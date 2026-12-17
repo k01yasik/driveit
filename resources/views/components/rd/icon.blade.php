@@ -113,6 +113,12 @@
         @case('arrow-right')
             <path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>
             @break
+        @case('camera')
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+            @break
+        @case('image')
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.8" cy="8.8" r="1.8"/><path d="m21 15-3.2-3.2a2 2 0 0 0-2.8 0L6 21"/>
+            @break
         @case('users')
             <circle cx="9" cy="8" r="3.6"/><path d="M2.6 20a6.4 6.4 0 0 1 12.8 0"/>
             <path d="M16.4 5.1a3.6 3.6 0 0 1 0 6.8M18.5 20a6.4 6.4 0 0 0-1.7-4.4"/>

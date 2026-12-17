@@ -3,11 +3,16 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use App\Services\Interfaces\FriendServiceInterface;
 use App\User;
 use Illuminate\Support\Facades\Auth;
 
 class PublicUser
 {
+    public function __construct(private readonly FriendServiceInterface $friends)
+    {
+    }
+
     /**
      * Handle an incoming request.
      *
@@ -21,7 +26,10 @@ class PublicUser
 
         $userRequest = User::where('username', $username)->firstOrFail();
 
-        if ($userRequest->id !== Auth::id() && !$userRequest->profile?->public) {
+        $viewerId = (int) Auth::id();
+        if ($userRequest->id !== $viewerId
+            && !$userRequest->profile?->public
+            && !$this->friends->areFriends($viewerId, $userRequest->id)) {
             abort(403, 'User profile is not public');
         }
 

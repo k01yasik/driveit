@@ -8,9 +8,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Car extends Model
 {
-    protected $fillable = ['make', 'model', 'year', 'album_id'];
+    protected $fillable = ['make', 'model', 'year', 'body', 'engine_volume', 'power_hp', 'is_primary', 'album_id'];
 
-    protected $casts = ['odometer_km' => 'integer'];
+    protected $casts = [
+        'year' => 'integer',
+        'engine_volume' => 'float',
+        'power_hp' => 'integer',
+        'is_primary' => 'boolean',
+        'odometer_km' => 'integer',
+    ];
 
     public function maintenanceReminders(): HasMany
     {

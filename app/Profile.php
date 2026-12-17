@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  */
 class Profile extends Model
 {
-    protected $fillable = ['avatar', 'public', 'first_name', 'last_name', 'city', 'about'];
+    protected $fillable = ['avatar', 'public', 'first_name', 'last_name', 'city', 'about', 'cover', 'interests', 'favorite_car', 'vk_url', 'telegram_url', 'youtube_url'];
 
     protected $casts = ['public' => 'boolean'];
 

@@ -62,6 +62,16 @@
                         @endforeach
                         <label for="about">{{ __('About me') }}</label>
                         <textarea id="about" name="about" maxlength="2000" class="materialize-textarea">{{ old('about', $user['profile']['about'] ?? '') }}</textarea>
+                        <label for="interests">Интересы</label>
+                        <textarea id="interests" name="interests" maxlength="500" class="materialize-textarea">{{ old('interests', $user['profile']['interests'] ?? '') }}</textarea>
+                        <label for="favorite_car">Любимый автомобиль</label>
+                        <input id="favorite_car" name="favorite_car" maxlength="100" value="{{ old('favorite_car', $user['profile']['favorite_car'] ?? '') }}">
+                        <label for="vk_url">ВКонтакте</label>
+                        <input id="vk_url" name="vk_url" type="url" maxlength="255" placeholder="https://vk.com/..." value="{{ old('vk_url', $user['profile']['vk_url'] ?? '') }}">
+                        <label for="telegram_url">Telegram</label>
+                        <input id="telegram_url" name="telegram_url" type="url" maxlength="255" placeholder="https://t.me/..." value="{{ old('telegram_url', $user['profile']['telegram_url'] ?? '') }}">
+                        <label for="youtube_url">YouTube</label>
+                        <input id="youtube_url" name="youtube_url" type="url" maxlength="255" placeholder="https://youtube.com/@..." value="{{ old('youtube_url', $user['profile']['youtube_url'] ?? '') }}">
                         <button class="btn" type="submit">{{ __('Save profile') }}</button>
                     </form>
                     <h2 class="profile-title">{{ __('Garage') }}</h2>

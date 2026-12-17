@@ -218,6 +218,11 @@ final class CachedPostRepository implements PostRepositoryInterface
         return $this->postRepository->paginateRankedPosts($order, $page, $perPage);
     }
 
+    public function paginateUserPosts(int $userId, ?PostOrder $order, int $page, int $perPage): Paginator
+    {
+        return $this->postRepository->paginateUserPosts($userId, $order, $page, $perPage);
+    }
+
     public function getPostStatus(PostEntity $postEntity): bool
     {
         return $this->postRepository->getPostStatus($postEntity);

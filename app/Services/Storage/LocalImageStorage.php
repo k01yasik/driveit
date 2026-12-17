@@ -31,6 +31,27 @@ class LocalImageStorage implements ImageStorageInterface
         return $path;
     }
 
+    public function storeCover(string $imageData, int $userId): string
+    {
+        $path = 'covers/'.$userId.'/'.Str::uuid().'.jpg';
+        if (!Storage::disk('public')->put($path, $imageData)) {
+            throw new \RuntimeException('Could not store the cover.');
+        }
+
+        return $path;
+    }
+
+    public function getOwnedCoverPath(string $url, int $userId): ?string
+    {
+        $url = explode('?', $url, 2)[0];
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!is_string($path) || !preg_match("~(?:^|/)(covers/{$userId}(?:/[a-f0-9-]{36})?\\.jpg)$~D", $path, $matches)) {
+            return null;
+        }
+
+        return $this->getUrl($matches[1]) === $url ? $matches[1] : null;
+    }
+
     public function getOwnedAvatarPath(string $url, int $userId): ?string
     {
         $url = explode('?', $url, 2)[0];

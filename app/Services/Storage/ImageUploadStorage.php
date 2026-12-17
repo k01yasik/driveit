@@ -39,6 +39,23 @@ class ImageUploadStorage
         }
     }
 
+    public function storeCover(string $jpeg, int $userId): string
+    {
+        return $this->publish($this->storage->storeCover($jpeg, $userId))['url'];
+    }
+
+    public function discardPreviousCover(string $url, int $userId): void
+    {
+        try {
+            $path = $this->storage->getOwnedCoverPath($url, $userId);
+            if ($path !== null) {
+                $this->images->discardFiles([$path], preserveReferences: true);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
     /** @return array{url: string, path: string} */
     private function publish(string $path): array
     {
