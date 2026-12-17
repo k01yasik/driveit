@@ -1,11 +1,6 @@
 @props(['query', 'mobile' => false])
 @php
     $id = $mobile ? 'rd-mobile-search' : 'rd-search';
-    $examples = [
-        ['title' => 'Как подготовить автомобиль к зиме', 'type' => 'Статья', 'icon' => 'posts', 'photo' => 'tyre'],
-        ['title' => 'Зима за рулём BMW E46', 'type' => 'Бортжурнал', 'icon' => 'car', 'photo' => 'bmw'],
-        ['title' => 'Зимний маршрут по Карелии', 'type' => 'Маршрут', 'icon' => 'pin', 'photo' => 'road'],
-    ];
 @endphp
 <form class="{{ $mobile ? 'rd-header__panel rd-search-panel' : 'rd-search' }}" role="search" method="GET" action="{{ route('search.index') }}" data-rd-search>
     @if ($mobile)
@@ -33,23 +28,8 @@
             @endif
         </button>
     </div>
-    <div class="{{ $mobile ? 'rd-search__results' : 'rd-header__panel rd-search__results' }}" @unless ($mobile) hidden @endunless data-rd-search-results>
-        <ul class="rd-header__list" aria-label="Примеры публикаций" data-rd-search-examples>
-            @foreach ($examples as $example)
-                <li class="rd-search__result" data-rd-search-example="зима">
-                    @if ($mobile)
-                        <x-rd.navigation-icon :name="'result-' . $example['icon']" />
-                    @else
-                        <img class="rd-search__result-photo" src="{{ asset('images/rd/navigation/search-winter-' . $example['photo'] . '.jpg') }}" width="85" height="47" alt="" loading="lazy">
-                    @endif
-                    <span class="rd-search__result-text">
-                        <strong>{{ $example['title'] }}</strong>
-                        <span>{{ $example['type'] }}</span>
-                    </span>
-                </li>
-            @endforeach
-        </ul>
-        {{-- живые подсказки: строки строит header-search.ts из /search/suggest --}}
+    {{-- панель результатов скрыта до ввода запроса (2+ символа): строки строит rd-header.ts из /search/suggest --}}
+    <div class="{{ $mobile ? 'rd-search__results' : 'rd-header__panel rd-search__results' }}" hidden data-rd-search-results>
         <ul class="rd-header__list" aria-label="Результаты поиска" data-rd-search-list hidden></ul>
         <p class="rd-search__noresults" data-rd-search-empty hidden>Ничего не найдено</p>
         <button class="rd-header__panel-footer" type="submit" data-rd-search-footer hidden>Все результаты <x-rd.navigation-icon name="desktop-arrow" /></button>

@@ -52,6 +52,20 @@ class HeaderNavigationTest extends TestCase
         $this->assertStringContainsString('rd-mobile-search-input', $html);
     }
 
+    public function test_search_panel_has_no_static_example_suggestions(): void
+    {
+        $html = Blade::render('<x-rd.header />');
+
+        $this->assertStringNotContainsString('data-rd-search-examples', $html);
+        $this->assertStringNotContainsString('data-rd-search-example=', $html);
+        $this->assertStringNotContainsString('search-winter-', $html);
+        $this->assertStringNotContainsString('Зимний маршрут по Карелии', $html);
+        $this->assertStringNotContainsString('Зима за рулём BMW E46', $html);
+        // панель с результатами скрыта до ввода запроса — и на десктопе, и в мобильной панели
+        $this->assertSame(2, substr_count($html, 'data-rd-search-results'));
+        $this->assertSame(2, substr_count($html, 'hidden data-rd-search-results'));
+    }
+
     public function test_unread_indicator_reflects_the_current_users_notifications(): void
     {
         $user = User::factory()->create();

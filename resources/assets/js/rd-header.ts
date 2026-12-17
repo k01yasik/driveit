@@ -93,21 +93,14 @@ function initializeHeader(): void {
     const clear = form.querySelector<HTMLButtonElement>('[data-rd-clear]');
     if (!field || !clear) return;
 
-    const examplesList = form.querySelector<HTMLElement>('[data-rd-search-examples]');
+    const isDesktop = form.classList.contains('rd-search');
+    const results = form.querySelector<HTMLElement>('[data-rd-search-results]');
     const suggestionsList = form.querySelector<HTMLElement>('[data-rd-search-list]');
     const empty = form.querySelector<HTMLElement>('[data-rd-search-empty]');
     const footer = form.querySelector<HTMLElement>('[data-rd-search-footer]');
-    const examples = Array.from(form.querySelectorAll<HTMLElement>('[data-rd-search-example]'));
 
-    const filterExamples = (query: string): void => {
-      examples.forEach((example) => {
-        const searchableText = [example.dataset.rdSearchExample, example.textContent].join(' ').toLocaleLowerCase('ru');
-        example.hidden = !searchableText.includes(query);
-      });
-    };
-
-    const showExamples = (): void => {
-      if (examplesList) examplesList.hidden = false;
+    const hideResults = (): void => {
+      if (results) results.hidden = true;
       if (suggestionsList) {
         suggestionsList.hidden = true;
         suggestionsList.replaceChildren();
@@ -119,18 +112,22 @@ function initializeHeader(): void {
     const loader = new SuggestLoader({
       load: (query) => fetchSuggestions(suggestUrl(form.action, query)),
       onState: (state) => {
-        filterExamples(state.query.toLocaleLowerCase('ru'));
-
         if (state.items === null) {
-          showExamples();
+          // короткий запрос — панель не показываем; на время загрузки оставляем прежний результат
+          if (!state.loading) hideResults();
           return;
         }
 
+        if (isDesktop) {
+          disclosures.forEach((disclosure) => { disclosure.open = false; });
+        }
+        // на десктопе панель открывается только при вводе в поле (не после перезагрузки
+        // страницы с уже заполненным запросом, например на /search)
+        if (results) results.hidden = isDesktop && document.activeElement !== field;
         if (suggestionsList) {
           suggestionsList.replaceChildren(...state.items.map(createSuggestionRow));
           suggestionsList.hidden = state.items.length === 0;
         }
-        if (examplesList) examplesList.hidden = true;
         if (empty) empty.hidden = state.items.length > 0;
         // «Все результаты» — только когда в карточке показана не вся выдача
         if (footer) {
@@ -141,12 +138,12 @@ function initializeHeader(): void {
 
     const updateSearch = (): void => {
       clear.hidden = field.value.length === 0;
-      filterExamples(field.value.trim().toLocaleLowerCase('ru'));
       loader.update(field.value);
     };
 
     updateSearch();
     field.addEventListener('input', updateSearch);
+    field.addEventListener('focus', () => loader.update(field.value));
     clear.addEventListener('click', () => {
       field.value = '';
       updateSearch();
@@ -169,14 +166,6 @@ function initializeHeader(): void {
     });
   });
 
-  const openDesktopSearch = (): void => {
-    if (!desktopResults) return;
-    disclosures.forEach((disclosure) => { disclosure.open = false; });
-    desktopResults.hidden = false;
-  };
-  const desktopField = desktopSearch?.querySelector('input');
-  desktopField?.addEventListener('focus', openDesktopSearch);
-  desktopField?.addEventListener('click', openDesktopSearch);
   desktopSearch?.addEventListener('focusout', (event) => {
     if (event.relatedTarget instanceof Node && desktopSearch.contains(event.relatedTarget)) return;
     closeDesktopSearch();
