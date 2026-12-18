@@ -43,7 +43,7 @@ export function photoMarkup(photo: UploadedPhoto, options: PhotoMarkupOptions): 
         <button type="button" class="rd-photo__tool" title="Сделать обложкой" aria-label="Сделать обложкой" data-photo-cover data-image-id="${id}" data-cover-url="${escapeHtml(options.coverUrl)}">${ICON_IMAGE}</button>
       </div>
       <figcaption class="rd-photo__footer">
-        <button type="button" class="rd-photo__like" data-photo-like data-id="${id}" aria-pressed="false" title="Нравится">${ICON_HEART}<span data-photo-likes>${likes}</span></button>
+        <button type="button" class="rd-photo__like" data-photo-like data-id="${id}" aria-pressed="false" data-liked="false" title="Нравится">${ICON_HEART}<span data-photo-likes>${likes}</span></button>
       </figcaption>
     </figure>
   `;

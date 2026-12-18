@@ -93,6 +93,7 @@
                         <figcaption class="rd-photo__footer">
                             <button type="button" class="rd-photo__like {{ $image['is_favorited'] ? 'is-liked' : '' }}"
                                     data-photo-like data-id="{{ $image['id'] }}"
+                                    data-liked="{{ $image['is_favorited'] ? 'true' : 'false' }}"
                                     aria-pressed="{{ $image['is_favorited'] ? 'true' : 'false' }}" title="Нравится">
                                 <x-rd.icon name="heart" />
                                 <span data-photo-likes>{{ $image['favorites_count'] }}</span>
