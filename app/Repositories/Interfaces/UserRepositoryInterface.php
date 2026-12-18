@@ -2,6 +2,8 @@
 
 namespace App\Repositories\Interfaces;
 
+use Illuminate\Pagination\LengthAwarePaginator;
+
 interface UserRepositoryInterface
 {
     public function getCurrentUserWithProfile(int $id): array;
@@ -19,6 +21,10 @@ interface UserRepositoryInterface
     public function getMessageUser(string $username): array;
 
     public function getAllPublicUsers(int $id): array;
+
+    public function paginatePublicUsers(int $viewerId, string $tab, string $q, int $perPage, int $page): LengthAwarePaginator;
+
+    public function countPublicUsers(int $viewerId, string $tab, string $q): int;
 
     public function getAllUnbannedUsers(): array;
 }
