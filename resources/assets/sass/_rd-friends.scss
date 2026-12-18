@@ -1,0 +1,205 @@
+@use 'rd-exact' as *;
+
+// Страницы «Друзья» и «Заявки в друзья» в rd-дизайне: хлебные крошки, вкладки
+// со счётчиками, карточки людей и пустые состояния. Токены — из _rd-exact.
+.rd-friends-page {
+    display: grid;
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.rd-friends-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: #6d627c;
+    font-size: 13px;
+
+    a {
+        color: $rd-purple;
+        font-weight: 700;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    [aria-current] { color: $rd-ink; font-weight: 700; }
+}
+
+.rd-friends-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rd-friends-tabs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 1px solid $rd-line;
+    border-radius: 12px;
+    background: $rd-card;
+    color: #514764;
+    font-size: 14px;
+    font-weight: 700;
+
+    &:hover { color: $rd-purple; border-color: #d9c9ef; }
+
+    &.is-active {
+        border-color: #d9c9ef;
+        background: #f7f2fc;
+        color: $rd-purple;
+    }
+}
+
+.rd-friends-tabs__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #efe8f8;
+    color: $rd-purple;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.rd-friends-list {
+    display: grid;
+    gap: 12px;
+}
+
+.rd-friends-rows {
+    display: grid;
+    gap: 12px;
+}
+
+.rd-friend-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 16px;
+    border: 1px solid $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    box-shadow: $rd-shadow;
+}
+
+.rd-friend-card__person {
+    display: flex;
+    flex: 1 1 240px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    color: inherit;
+
+    &:hover .rd-friend-card__name { color: $rd-purple; }
+}
+
+.rd-friend-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.rd-friend-card__name {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.rd-friend-card__login {
+    color: #6d627c;
+    font-size: 13px;
+}
+
+.rd-friend-card__city {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #6d627c;
+    font-size: 12px;
+
+    .rd-icon { width: 14px; height: 14px; }
+}
+
+.rd-friend-card__date {
+    flex: 0 0 auto;
+    color: #6d627c;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.rd-friend-card__actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+
+    form { display: inline-flex; }
+    .rd-btn--sm { min-height: 34px; padding: 8px 12px; font-size: 13px; }
+    .rd-btn .rd-icon { width: 16px; height: 16px; }
+}
+
+.rd-friends-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: #a92c20;
+    font-size: 13px;
+}
+
+.rd-friends-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 20px;
+    border: 1px dashed $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    color: #514764;
+    text-align: center;
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #f4eefb;
+        color: $rd-purple;
+    }
+
+    h2 {
+        color: $rd-ink;
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    a {
+        color: $rd-purple;
+        font-weight: 700;
+
+        &:hover { text-decoration: underline; }
+    }
+}
+
+@media (max-width: 720px) {
+    .rd-friend-card__actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .rd-friend-card__date { margin-left: auto; }
+}

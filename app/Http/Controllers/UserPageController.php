@@ -25,6 +25,9 @@ class UserPageController extends Controller
         'comments' => PostOrder::Comments,
     ];
 
+    /** Друзей и заявок на странице списка: остальное — постранично. */
+    private const FRIENDS_PER_PAGE = 20;
+
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
@@ -60,11 +63,18 @@ class UserPageController extends Controller
     public function requests(Request $request, string $username)
     {
         $seo = $this->seoService->getSeoData($request);
-        $friendRequests = $this->friendService->getPendingRequests(Auth::id());
+        $userId = $request->user()->id;
+        $page = max(1, (int) $request->query('page', 1));
 
-        $outgoingRequests = $this->friendService->getOutgoingRequests(Auth::id());
+        $friendRequests = $this->friendService->paginatePendingRequests($userId, self::FRIENDS_PER_PAGE, $page)->withQueryString();
+        $outgoingRequests = $this->friendService->paginateOutgoingRequests($userId, self::FRIENDS_PER_PAGE, $page)->withQueryString();
 
-        return view('user.requests', compact('seo', 'friendRequests', 'outgoingRequests'));
+        $tab = $request->query('tab');
+        if (!in_array($tab, ['incoming', 'outgoing'], true)) {
+            $tab = $friendRequests->total() === 0 && $outgoingRequests->total() > 0 ? 'outgoing' : 'incoming';
+        }
+
+        return view('user.requests', compact('seo', 'tab', 'friendRequests', 'outgoingRequests'));
     }
 
     public function dismissRequest(Request $request, string $username, int $id)
@@ -72,14 +82,18 @@ class UserPageController extends Controller
         $data = $request->validate(['outgoing' => 'required|boolean']);
         $this->friendService->dismissRequest(Auth::id(), $id, (bool) $data['outgoing']);
 
-        return redirect()->route('user.requests', $username);
+        return $request->expectsJson()
+            ? response()->noContent()
+            : redirect()->route('user.requests', $username);
     }
 
     public function removeFriend(Request $request, string $username, int $id)
     {
         $this->friendService->removeFriend(Auth::id(), $id);
 
-        return redirect()->route('user.friends', $username);
+        return $request->expectsJson()
+            ? response()->noContent()
+            : redirect()->route('user.friends', $username);
     }
 
     public function settings(Request $request, string $username)
@@ -169,7 +183,10 @@ class UserPageController extends Controller
     public function friends(Request $request, string $username)
     {
         $seo = $this->seoService->getSeoData($request, $username);
-        $friendList = $this->friendService->getFriends($request->attributes->get('profileUser')->id);
+        $page = max(1, (int) $request->query('page', 1));
+        $friendList = $this->friendService
+            ->paginateFriends($request->attributes->get('profileUser')->id, self::FRIENDS_PER_PAGE, $page)
+            ->withQueryString();
 
         return view('user.friends', compact('seo', 'friendList'));
     }

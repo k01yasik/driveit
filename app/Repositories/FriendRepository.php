@@ -7,6 +7,7 @@ use App\Repositories\Interfaces\FriendRepositoryInterface;
 use App\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use RuntimeException;
 
 class FriendRepository implements FriendRepositoryInterface
@@ -79,6 +80,61 @@ class FriendRepository implements FriendRepositoryInterface
         return Friend::with('recipient.profile')->where('user_id', $userId)
             ->where('owner', true)->where('confirmed', false)
             ->orderBy('id')->get()->unique('friend_id')->values();
+    }
+
+    /**
+     * Входящие заявки постранично: одна строка на отправителя (min(id), как unique('user_id')
+     * в getPendingRequests) — дубли прежних неполных заявок в выборку не попадают.
+     */
+    public function paginatePendingRequests(int $userId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->paginatePairs(
+            $this->firstRowPer('user_id', fn (Builder $rows) => $rows
+                ->where('friend_id', $userId)->where('confirmed', false)->where('owner', true)),
+            'user.profile',
+            $perPage,
+            $page
+        );
+    }
+
+    public function paginateOutgoingRequests(int $userId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->paginatePairs(
+            $this->firstRowPer('friend_id', fn (Builder $rows) => $rows
+                ->where('user_id', $userId)->where('owner', true)->where('confirmed', false)),
+            'recipient.profile',
+            $perPage,
+            $page
+        );
+    }
+
+    public function paginateFriends(int $userId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->paginatePairs(
+            $this->firstRowPer('user_id', fn (Builder $rows) => $rows
+                ->where('friend_id', $userId)->where('confirmed', true)),
+            'user.profile',
+            $perPage,
+            $page
+        );
+    }
+
+    /** @param \Illuminate\Database\Query\Builder $ids */
+    private function paginatePairs($ids, string $relation, int $perPage, int $page): LengthAwarePaginator
+    {
+        return Friend::with($relation)
+            ->whereIn('id', $ids)
+            ->orderBy('id')
+            ->paginate($perPage, ['*'], 'page', $page);
+    }
+
+    /** @param callable(Builder): void $scope */
+    private function firstRowPer(string $column, callable $scope)
+    {
+        $query = Friend::query()->selectRaw('min(id)');
+        $scope($query);
+
+        return $query->groupBy($column);
     }
 
     public function dismissRequest(int $senderId, int $recipientId): void

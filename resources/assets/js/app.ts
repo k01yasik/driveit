@@ -13,6 +13,7 @@ import './favorite';
 import './image-delete';
 import './send-request-to-friend';
 import './friend-action';
+import './friend-list';
 import './channel';
 import './send-message';
 import './back-to-top';
