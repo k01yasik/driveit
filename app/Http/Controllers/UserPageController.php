@@ -25,6 +25,9 @@ class UserPageController extends Controller
         'comments' => PostOrder::Comments,
     ];
 
+    /** Диалогов на странице списка сообщений. */
+    private const DIALOGS_PER_PAGE = 20;
+
     /** Друзей и заявок на странице списка: остальное — постранично. */
     private const FRIENDS_PER_PAGE = 20;
 
@@ -194,7 +197,8 @@ class UserPageController extends Controller
     public function messages(Request $request, string $username)
     {
         $seo = $this->seoService->getSeoData($request, $username);
-        $threads = $this->messageService->getInbox(Auth::id());
+        $page = max(1, (int) $request->query('page', 1));
+        $threads = $this->messageService->paginateInbox(Auth::id(), self::DIALOGS_PER_PAGE, $page)->withQueryString();
 
         return view('user.messages', compact('seo', 'threads'));
     }
@@ -232,17 +236,39 @@ class UserPageController extends Controller
 
     public function friendMessages(Request $request, string $username, string $friendUsername)
     {
-        $seo = $this->seoService->getSeoData($request, $friendUsername);
+        $viewerId = Auth::id();
         $friend = $this->userService->getMessageUser($friendUsername);
-        $messages = $this->messageService->getConversation(Auth::id(), $friend['id']);
+        abort_if((int) $friend['id'] === (int) $viewerId, 404);
+        $seo = $this->seoService->getSeoData($request, $friendUsername);
+
+        $before = $request->query('before');
+        $beforeId = is_numeric($before) && (int) $before > 0 ? (int) $before : null;
+        $conversation = $this->messageService->getConversationPage($viewerId, (int) $friend['id'], $beforeId);
+
+        // Время показываем в часовом поясе приложения (Europe/Moscow) и по-русски.
+        $timezone = config('app.timezone');
+        $messages = array_map(function (array $message) use ($timezone): array {
+            $created = \Illuminate\Support\Carbon::parse($message['created_at'])->timezone($timezone);
+            $message['time_iso'] = $created->toIso8601String();
+            $message['time_label'] = $created->isToday()
+                ? $created->format('H:i')
+                : ($created->isCurrentYear()
+                    ? $created->locale('ru')->isoFormat('D MMMM, HH:mm')
+                    : $created->locale('ru')->isoFormat('D MMMM YYYY, HH:mm'));
+
+            return $message;
+        }, $conversation['messages']);
 
         return view('user.friendmessages', [
             'seo' => $seo,
             'friend' => $friend,
             'type' => 'post',
-            'canSendMessages' => $this->friendService->areFriends(Auth::id(), $friend['id']),
+            'canSendMessages' => $this->friendService->areFriends($viewerId, (int) $friend['id']),
+            'relationship' => $this->friendService->relationship($viewerId, (int) $friend['id']),
             'messages' => $messages,
             'messagesCount' => count($messages),
+            'hasMore' => $conversation['has_more'],
+            'oldestId' => $messages[0]['id'] ?? null,
         ]);
     }
 

@@ -20,7 +20,7 @@ class MessageController extends Controller
             'username' => $user->username,
             'url' => route('user.profile', ['username' => $user->username]),
             'avatar' => $user->profile?->avatar,
-            'time' => $message->created_at->format('d F, Y H:i'),
+            'time' => $message->created_at->locale('ru')->isoFormat('D MMMM, YYYY HH:mm'),
             'text' => $message->text,
         ];
     }

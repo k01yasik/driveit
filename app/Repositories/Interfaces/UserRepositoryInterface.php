@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Interfaces;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface UserRepositoryInterface
@@ -21,6 +22,9 @@ interface UserRepositoryInterface
     public function getMessageUser(string $username): array;
 
     public function getAllPublicUsers(int $id): array;
+
+    /** @return Collection пользователи с профилями по id (ключ — id) */
+    public function getUsersWithProfiles(array $ids): Collection;
 
     public function paginatePublicUsers(int $viewerId, string $tab, string $q, int $perPage, int $page): LengthAwarePaginator;
 

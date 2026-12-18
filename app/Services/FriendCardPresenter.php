@@ -48,4 +48,25 @@ class FriendCardPresenter
             'about' => $about !== '' ? $about : null,
         ];
     }
+
+    /**
+     * Карточка по массиву пользователя (User::with('profile')->toArray()).
+     *
+     * @param array<string, mixed> $user
+     * @return array{id: int, username: string, name: string, avatar: ?string, city: ?string}
+     */
+    public function fromArray(array $user): array
+    {
+        $profile = is_array($user['profile'] ?? null) ? $user['profile'] : [];
+        $username = (string) ($user['username'] ?? '');
+        $name = trim(($profile['first_name'] ?? '').' '.($profile['last_name'] ?? ''));
+
+        return [
+            'id' => (int) ($user['id'] ?? 0),
+            'username' => $username,
+            'name' => $name !== '' ? $name : $username,
+            'avatar' => $profile['avatar'] ?? null,
+            'city' => $profile['city'] ?? null,
+        ];
+    }
 }
