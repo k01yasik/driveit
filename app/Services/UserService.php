@@ -4,6 +4,7 @@ namespace App\Services;
 
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserService
 {
@@ -54,5 +55,15 @@ class UserService
     public function getAllPublicUsers(int $id): array
     {
         return $this->userRepository->getAllPublicUsers($id);
+    }
+
+    public function paginatePublicUsers(int $viewerId, string $tab, string $q, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->userRepository->paginatePublicUsers($viewerId, $tab, $q, $perPage, $page);
+    }
+
+    public function countPublicUsers(int $viewerId, string $tab, string $q): int
+    {
+        return $this->userRepository->countPublicUsers($viewerId, $tab, $q);
     }
 }

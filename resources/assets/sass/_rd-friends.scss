@@ -74,6 +74,49 @@
     gap: 12px;
 }
 
+.rd-friends-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid $rd-line;
+    border-radius: 16px;
+    background: $rd-card;
+    box-shadow: $rd-shadow;
+    transition: border-color .15s, box-shadow .15s;
+
+    &:focus-within {
+        border-color: #b79be0;
+        box-shadow: 0 0 0 3px #49109622, $rd-shadow;
+    }
+
+    &__icon {
+        display: inline-flex;
+        color: #6d627c;
+
+        .rd-icon { width: 18px; height: 18px; }
+    }
+
+    // селектор с тегом: легаси-правило input[type=search] (0,1,1) иначе перебивает рамку
+    input.rd-friends-search__input {
+        flex: 1 1 200px;
+        min-width: 0;
+        min-height: 36px;
+        padding: 6px 4px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: $rd-ink;
+        font-size: 14px;
+
+        &::placeholder { color: #8f859d; }
+
+        &:focus { outline: none; box-shadow: none; }
+    }
+}
+
 .rd-friends-rows {
     display: grid;
     gap: 12px;
@@ -129,6 +172,18 @@
     font-size: 12px;
 
     .rd-icon { width: 14px; height: 14px; }
+}
+
+.rd-friend-card__about {
+    display: -webkit-box;
+    margin-top: 2px;
+    overflow: hidden;
+    color: #514764;
+    font-size: 13px;
+    line-height: 1.35;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
 .rd-friend-card__date {
