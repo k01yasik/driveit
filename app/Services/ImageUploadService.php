@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Album;
 use App\Enums\EditorAttachmentType;
+use App\Image;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
 use App\Services\Storage\ImageUploadStorage;
 use Illuminate\Http\UploadedFile;
@@ -27,22 +28,28 @@ class ImageUploadService
     public function uploadEditorAttachment(int $userId, EditorAttachmentType $type, UploadedFile $file): string
     {
         return DB::transaction(function () use ($userId, $type, $file): string {
-            return $this->storeAlbumImage($this->albums->getOrCreatePostAlbum($userId), $file, $type);
+            return $this->storeAlbumImage($this->albums->getOrCreatePostAlbum($userId), $file, $type)->url;
         }, 3);
     }
 
-    /** @param array<array-key, UploadedFile> $files */
-    public function uploadAlbumPhotos(int $userId, string $albumName, array $files): void
+    /**
+     * @param array<array-key, UploadedFile> $files
+     * @return list<Image>
+     */
+    public function uploadAlbumPhotos(int $userId, string $albumName, array $files): array
     {
-        DB::transaction(function () use ($userId, $albumName, $files): void {
+        return DB::transaction(function () use ($userId, $albumName, $files): array {
             $album = $this->albums->getForOwner($userId, $albumName);
+            $created = [];
             foreach ($files as $file) {
-                $this->storeAlbumImage($album, $file);
+                $created[] = $this->storeAlbumImage($album, $file);
             }
+
+            return $created;
         }, 3);
     }
 
-    private function storeAlbumImage(Album $album, UploadedFile $file, ?EditorAttachmentType $type = null): string
+    private function storeAlbumImage(Album $album, UploadedFile $file, ?EditorAttachmentType $type = null): Image
     {
         $directory = "albums/{$album->path}";
         if ($type !== null) {
@@ -50,11 +57,10 @@ class ImageUploadService
         }
 
         $stored = $this->storage->store($file, $directory);
-        $this->images->create($stored + [
+
+        return $this->images->create($stored + [
             'album_id' => $album->id,
             'name' => $file->getClientOriginalName(),
         ]);
-
-        return $stored['url'];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\{AlbumImageUploadRequest, AvatarImageRequest, BodyImageUpload, PostImageUpload};
+use App\Image;
 use App\Services\AvatarUploadService;
 use App\Services\ImageService;
 use App\Services\ImageUploadService;
@@ -54,13 +55,23 @@ class ImageUploadController extends Controller
     public function uploadToAlbum(AlbumImageUploadRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $this->imageUploadService->uploadAlbumPhotos(
+        $images = $this->imageUploadService->uploadAlbumPhotos(
             $request->user()->id,
             $data['album_name'],
             $data['images_upload']
         );
 
-        return response()->json(['status' => 'success'], 201);
+        return response()->json([
+            'status' => 'success',
+            'images' => array_map(fn (Image $image) => [
+                'id' => $image->id,
+                'name' => $image->name,
+                'url' => $image->url,
+                'url_thumbnail' => $image->url_thumbnail,
+                'favorites_count' => 0,
+                'is_favorited' => false,
+            ], $images),
+        ], 201);
     }
 
     public function deleteImage(Request $request): JsonResponse

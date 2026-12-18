@@ -38,12 +38,21 @@ class ImageRepository implements ImageRepositoryInterface
         return Image::where('path', $path)->orWhere('path_thumbnail', $path)->exists();
     }
 
-    public function getAllByAlbumId(int $albumId): array
+    public function getAllByAlbumId(int $albumId, ?int $viewerId = null): array
     {
-        return Image::withCount('favorites')
+        $query = Image::withCount('favorites')
             ->where('album_id', $albumId)
-            ->latest()->orderByDesc('id')
-            ->get()
-            ->toArray();
+            ->latest()->orderByDesc('id');
+        if ($viewerId !== null) {
+            $query->withExists(['favorites as is_favorited' => fn ($favorites) => $favorites->where('user_id', $viewerId)]);
+        }
+
+        $images = $query->get()->toArray();
+        foreach ($images as &$image) {
+            $image['is_favorited'] = (bool) ($image['is_favorited'] ?? false);
+        }
+        unset($image);
+
+        return $images;
     }
 }

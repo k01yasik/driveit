@@ -96,7 +96,9 @@ class UserWorkflowTest extends TestCase
         $parameters = [$alice->username, $album->name];
 
         $this->actingAs($bob)->get(route('user.albums.index', $alice->username))->assertOk()
-            ->assertDontSee('class="right create-album"', false);
+            ->assertDontSee('Создать альбом')
+            ->assertDontSee('Переименовать')
+            ->assertDontSee('Удалить');
         $this->get(route('user.albums.show', $parameters))->assertOk()
             ->assertViewHas('album', fn (Album $shown) => $shown->is($album));
         $this->get(route('user.albums.show', [$alice->username, 'missing']))->assertNotFound();

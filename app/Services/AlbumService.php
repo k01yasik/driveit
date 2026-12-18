@@ -5,14 +5,18 @@ namespace App\Services;
 use App\Album;
 use App\Exceptions\AlbumNotFoundException;
 use App\Repositories\Interfaces\AlbumRepositoryInterface;
+use App\Repositories\Interfaces\ImageRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class AlbumService
 {
-    public function __construct(private readonly AlbumRepositoryInterface $albums)
-    {
+    public function __construct(
+        private readonly AlbumRepositoryInterface $albums,
+        private readonly ImageRepositoryInterface $images,
+        private readonly ImageService $imageService
+    ) {
     }
 
     /** @return Collection<int, Album> */
@@ -23,7 +27,10 @@ class AlbumService
 
     public function getForOwner(int $ownerId, string $name): Album
     {
-        return $this->albums->findByName($ownerId, $name) ?? throw new AlbumNotFoundException('Album not found');
+        $album = $this->albums->findByName($ownerId, $name) ?? throw new AlbumNotFoundException('Album not found');
+        abort_if($album->isPostAlbum(), 404);
+
+        return $album;
     }
 
     public function getEditableAlbum(int $ownerId, string $name): Album
@@ -55,6 +62,43 @@ class AlbumService
 
             $this->validateName($ownerId, $name, $album);
             $this->albums->rename($album, $name);
+        }, 3);
+    }
+
+    public function deleteAlbum(int $ownerId, string $name): void
+    {
+        DB::transaction(function () use ($ownerId, $name): void {
+            $this->albums->lockOwner($ownerId);
+            $album = $this->getForOwner($ownerId, $name);
+            $paths = [];
+            foreach ($album->images()->get() as $image) {
+                $paths[] = $image->path;
+                $paths[] = $image->path_thumbnail;
+                $this->images->delete($image);
+            }
+            $this->albums->delete($album);
+
+            DB::afterCommit(fn () => $this->imageService->discardFiles(
+                array_values(array_filter($paths)),
+                preserveReferences: true
+            ));
+        }, 3);
+    }
+
+    public function setCover(int $ownerId, string $name, int $imageId): string
+    {
+        return DB::transaction(function () use ($ownerId, $name, $imageId): string {
+            $this->albums->lockOwner($ownerId);
+            $album = $this->getForOwner($ownerId, $name);
+            $image = $album->images()->whereKey($imageId)->first();
+            if ($image === null) {
+                throw ValidationException::withMessages(['image_id' => __('Photo not found in this album.')]);
+            }
+
+            $cover = $image->url_thumbnail ?: $image->url;
+            $this->albums->setCover($album, $cover);
+
+            return $cover;
         }, 3);
     }
 

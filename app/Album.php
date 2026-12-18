@@ -17,6 +17,11 @@ class Album extends Model
         return strtolower($this->name) === self::POSTS_NAME;
     }
 
+    public function getCoverUrlAttribute(): string
+    {
+        return $this->cover ?: ($this->attributes['last_image_url'] ?? null) ?: asset('images/rd/photo/profile-road.webp');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

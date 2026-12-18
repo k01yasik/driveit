@@ -16,9 +16,9 @@ class ImageService
     ) {
     }
 
-    public function getAlbumImages(int $albumId): array
+    public function getAlbumImages(int $albumId, ?int $viewerId = null): array
     {
-        return $this->imageRepository->getAllByAlbumId($albumId);
+        return $this->imageRepository->getAllByAlbumId($albumId, $viewerId);
     }
 
     public function deleteImage(int $userId, int $albumId, int $imageId): void
