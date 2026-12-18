@@ -52,34 +52,53 @@ test('scroll-to-top is optional, updates after one frame and respects reduced mo
     assert.deepEqual(moves, [[0, 'auto']]);
 });
 
-test('favorites handle clicks on nested icons and render the numeric JSON count', async () => {
+test('likes toggle between add and remove and render the numeric JSON count', async () => {
     let click;
     const counter = { textContent: '2' };
-    const footer = { querySelector: () => counter };
-    const button = { dataset: { id: '13' }, closest: () => footer };
+    const classes = new Map();
+    const figure = { classList: { toggle(name, value) { classes.set(name, value); } } };
+    const button = {
+        dataset: { id: '13', liked: 'false' },
+        attributes: {},
+        querySelector: selector => (selector === '[data-photo-likes]' ? counter : null),
+        classList: { toggle(name, value) { button.likedClass = [name, value]; } },
+        setAttribute(name, value) { this.attributes[name] = value; },
+        closest: () => figure,
+    };
     let resolveRequest;
-    let requests = 0;
+    const requests = [];
     loadScript('favorite.ts', {
         document: {
             addEventListener(_, handler) { click = handler; },
             querySelector: () => ({ content: 'token' }),
         },
         fetch(url, options) {
-            requests++;
-            assert.equal(url, '/user/favorite/add');
-            assert.equal(options.body.get('id'), '13');
-            assert.equal(options.headers['X-CSRF-TOKEN'], 'token');
+            requests.push({ url, id: options.body.get('id'), token: options.headers['X-CSRF-TOKEN'] });
             return new Promise(resolve => { resolveRequest = resolve; });
         },
     });
 
     click({ target: { closest: () => button } });
     click({ target: { closest: () => button } });
-    assert.equal(requests, 1);
+    assert.deepEqual(requests, [{ url: '/user/favorite/add', id: '13', token: 'token' }]);
     resolveRequest({ ok: true, json: async () => ({ success: true, count: 3 }) });
     await setImmediate();
     assert.equal(counter.textContent, '3');
+    assert.equal(button.dataset.liked, 'true');
+    assert.equal(button.attributes['aria-pressed'], 'true');
+    assert.deepEqual(button.likedClass, ['is-liked', true]);
+    assert.equal(classes.get('is-favorited'), true);
     assert.equal(button.dataset.pending, undefined);
+
+    click({ target: { closest: () => button } });
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].url, '/user/favorite/remove');
+    resolveRequest({ ok: true, json: async () => ({ success: true, count: 2 }) });
+    await setImmediate();
+    assert.equal(counter.textContent, '2');
+    assert.equal(button.dataset.liked, 'false');
+    assert.equal(button.attributes['aria-pressed'], 'false');
+    assert.deepEqual(button.likedClass, ['is-liked', false]);
 });
 
 test('a reply to any comment is inserted after its subtree and resets reply state', async () => {
@@ -123,33 +142,63 @@ test('a reply to any comment is inserted after its subtree and resets reply stat
     assert.equal(editor.innerHTML, 'New text');
 });
 
-test('opening an album photo uses the full-size URL and closing removes the dialog', () => {
+test('the album lightbox opens the full-size photo and steps through the gallery', () => {
     const node = tag => ({
-        tag, listeners: {},
-        setAttribute() {},
+        tag, listeners: {}, attributes: {}, disabled: false,
+        setAttribute(name, value) { this.attributes[name] = value; },
         addEventListener(event, handler) { this.listeners[event] = handler; },
         append(...children) { this.children = children; },
         showModal() { this.open = true; },
-        close() { this.open = false; this.listeners.close(); },
+        close() { this.open = false; this.listeners.close?.(); },
         remove() { this.removed = true; },
     });
-    let click;
+    const photos = [
+        { dataset: { url: '/first.jpg' }, querySelector: () => ({ src: '/first-thumb.jpg', alt: 'Первое' }) },
+        { dataset: { url: '/second.jpg' }, querySelector: () => ({ src: '/second-thumb.jpg', alt: 'Второе' }) },
+    ];
+    const listeners = new Map();
     let preview;
     loadScript('fullpage-image.ts', {
         document: {
-            addEventListener(_, handler) { click = handler; },
-            querySelector: () => null,
+            addEventListener(event, handler) { listeners.set(event, handler); },
+            removeEventListener(event) { listeners.delete(event); },
+            querySelector: selector => (selector === '.rd-lightbox' ? preview ?? null : null),
+            querySelectorAll: selector => (selector === '[data-photo]' ? photos : []),
             createElement: node,
             body: { append(dialog) { preview = dialog; } },
         },
     });
-    click({ target: { closest: () => null } });
+
+    const click = listeners.get('click');
+    click({ target: { closest: selector => (selector === '[data-photo-open]' ? {} : null) } });
     assert.equal(preview, undefined);
-    click({ target: { closest: () => ({ dataset: { url: '/original.jpg' }, src: '/thumbnail.jpg', alt: 'Car' }) } });
-    assert.equal(preview.children[1].src, '/original.jpg');
+
+    click({
+        target: {
+            closest: selector => (selector === '[data-photo-open]' ? {} : selector === '[data-photo]' ? photos[0] : null),
+        },
+    });
+    const [close, prev, image, next, counter] = preview.children;
     assert.equal(preview.open, true);
-    preview.children[0].listeners.click();
+    assert.equal(image.src, '/first.jpg');
+    assert.equal(image.alt, 'Первое');
+    assert.equal(counter.textContent, '1 / 2');
+    assert.equal(prev.disabled, true);
+    assert.equal(next.disabled, false);
+
+    next.listeners.click();
+    assert.equal(image.src, '/second.jpg');
+    assert.equal(counter.textContent, '2 / 2');
+    assert.equal(next.disabled, true);
+
+    listeners.get('keydown')({ key: 'ArrowLeft' });
+    assert.equal(image.src, '/first.jpg');
+    listeners.get('keydown')({ key: 'Escape' });
+    assert.equal(preview.open, false);
     assert.equal(preview.removed, true);
+    assert.equal(listeners.has('keydown'), false);
+
+    close.listeners.click();
 });
 
 test('an unsuccessful cover upload preserves the current image and resets the input', async () => {

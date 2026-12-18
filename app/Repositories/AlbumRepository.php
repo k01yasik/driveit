@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Album;
+use App\Image;
 use App\Repositories\Interfaces\AlbumRepositoryInterface;
 use App\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,7 +14,16 @@ class AlbumRepository implements AlbumRepositoryInterface
 {
     public function listForOwner(int $ownerId): Collection
     {
-        return Album::where('user_id', $ownerId)->orderBy('id')->get();
+        return Album::where('user_id', $ownerId)
+            ->whereRaw('LOWER(name) <> ?', [Album::POSTS_NAME])
+            ->withCount('images')
+            ->addSelect(['last_image_url' => Image::query()
+                ->selectRaw('COALESCE(url_thumbnail, url)')
+                ->whereColumn('album_id', 'albums.id')
+                ->orderByDesc('id')
+                ->limit(1)])
+            ->orderBy('id')
+            ->get();
     }
 
     public function findByName(int $ownerId, string $name): ?Album
@@ -41,6 +51,21 @@ class AlbumRepository implements AlbumRepositoryInterface
         $album->name = $name;
         if (!$album->save()) {
             throw new RuntimeException('Could not rename the album.');
+        }
+    }
+
+    public function delete(Album $album): void
+    {
+        if (!$album->delete()) {
+            throw new RuntimeException('Could not delete the album.');
+        }
+    }
+
+    public function setCover(Album $album, ?string $cover): void
+    {
+        $album->cover = $cover;
+        if (!$album->save()) {
+            throw new RuntimeException('Could not update the album cover.');
         }
     }
 }

@@ -14,5 +14,5 @@ interface ImageRepositoryInterface
 
     public function referencesPath(string $path): bool;
 
-    public function getAllByAlbumId(int $albumId): array;
+    public function getAllByAlbumId(int $albumId, ?int $viewerId = null): array;
 }

@@ -118,6 +118,8 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
             Route::post('/', [UserAlbumsController::class, 'store'])->name('user.albums.store');
             Route::get('/{albumname}/edit', [UserAlbumsController::class, 'edit'])->name('user.albums.edit');
             Route::put('/{albumname}', [UserAlbumsController::class, 'update'])->name('user.albums.update');
+            Route::patch('/{albumname}/cover', [UserAlbumsController::class, 'setCover'])->name('user.albums.cover');
+            Route::delete('/{albumname}', [UserAlbumsController::class, 'destroy'])->name('user.albums.destroy');
         });
 
         Route::get('/{albumname}', [UserAlbumsController::class, 'show'])->name('user.albums.show');

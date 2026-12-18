@@ -6,8 +6,10 @@ use App\Http\Requests\NewAlbumRequest;
 use App\Services\AlbumService;
 use App\Services\ImageService;
 use App\Services\SeoService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class UserAlbumsController extends Controller
@@ -39,7 +41,7 @@ class UserAlbumsController extends Controller
 
         return view('user.albums.show', [
             'seo' => $this->seoService->getSeoData($request, $album->name),
-            'images' => $this->imageService->getAlbumImages($album->id),
+            'images' => $this->imageService->getAlbumImages($album->id, $request->user()?->id),
             'album' => $album
         ]);
     }
@@ -66,5 +68,24 @@ class UserAlbumsController extends Controller
         $this->albumService->renameAlbum($request->user()->id, $albumname, $request->validated('name'));
 
         return redirect()->route('user.albums.index', compact('username'));
+    }
+
+    public function destroy(Request $request, string $username, string $albumname): RedirectResponse|Response
+    {
+        $this->albumService->deleteAlbum($request->user()->id, $albumname);
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
+
+        return redirect()->route('user.albums.index', compact('username'));
+    }
+
+    public function setCover(Request $request, string $username, string $albumname): JsonResponse
+    {
+        $data = $request->validate(['image_id' => 'required|integer']);
+        $cover = $this->albumService->setCover($request->user()->id, $albumname, (int) $data['image_id']);
+
+        return response()->json(['cover' => $cover]);
     }
 }

@@ -81,11 +81,18 @@ class AlbumServiceTest extends TestCase
         $this->assertSame(2, $album->images()->count());
         $params = [$owner->username, $album->name];
         $this->get(route('user.albums.index', $owner->username))->assertOk()
-            ->assertSee(route('user.albums.show', $params))
+            ->assertDontSee(route('user.albums.show', $params))
             ->assertDontSee(route('user.albums.edit', $params));
-        $this->get(route('user.albums.edit', $params))->assertForbidden();
-        $this->putJson(route('user.albums.update', $params), ['name' => 'other'])->assertForbidden();
+        $this->get(route('user.albums.show', $params))->assertNotFound();
+        $this->get(route('user.albums.edit', $params))->assertNotFound();
+        $this->putJson(route('user.albums.update', $params), ['name' => 'other'])->assertNotFound();
+        $this->deleteJson(route('user.albums.destroy', $params))->assertNotFound();
+        $this->postJson(route('user.albums.image.upload'), [
+            'album_name' => Album::POSTS_NAME,
+            'images_upload' => [UploadedFile::fake()->image('manual.png')],
+        ])->assertNotFound();
         $this->assertSame(Album::POSTS_NAME, $album->refresh()->name);
+        $this->assertSame(2, $album->images()->count());
     }
 
     private function user(): User

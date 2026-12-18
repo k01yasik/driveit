@@ -1,114 +1,114 @@
-@extends('layouts.profile')
+@extends('layouts.rd', ['hideHero' => true])
 
 @section('content')
-    <div class="row">
-        <div class="col s12 m12 l3">
-            @include('components.profile')
-        </div>
-        <div class="col s12 m12 l9">
-            <div class="album-block">
-                <div class="album-breadcrumbs">
-                    <a href="{{ route('user.profile', ['username' => $user['username']]) }}" class="album-breadcrumbs-item"><div>{{ __('Profile') }}</div></a>
-                    <span class="album-breadcrumbs-item">/</span>
-                    <a href="{{ route('user.albums.index', ['username' => $user['username']]) }}" class="album-breadcrumbs-item">{{ __('Albums') }}</a>
-                    <span class="album-breadcrumbs-item">/</span>
-                    <div class="album-breadcrumbs-item breadcrumbs-bold-item">{{ $album->name }}</div>
+    @php
+        $username = $user['username'];
+        $albumName = $album->name;
+        $albumTitle = mb_strtoupper(mb_substr($albumName, 0, 1)) . mb_substr($albumName, 1);
+        $albumUrl = route('user.albums.show', ['username' => $username, 'albumname' => $albumName]);
+        $coverUrl = route('user.albums.cover', ['username' => $username, 'albumname' => $albumName]);
+    @endphp
+    <div class="rd-container">
+        <div class="rd-albums-page">
+            <nav class="rd-friends-crumbs" aria-label="Навигация">
+                <a href="{{ route('user.profile', ['username' => $username]) }}">Профиль</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('user.albums.index', ['username' => $username]) }}">Альбомы</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ $albumName }}</span>
+            </nav>
+
+            <div class="rd-section-head">
+                <div>
+                    <h1>{{ $albumTitle }}</h1>
+                    <p class="rd-section-head__sub" data-album-count>{{ count($images) }} фото</p>
                 </div>
                 @if ($currentUserProfile)
-                    <div class="add-image">
-                        <div class="add-image-button">
-                            <svg version="1.1" class="add-image-plus" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 533.333 533.333" style="enable-background:new 0 0 533.333 533.333;"
-                            xml:space="preserve">
-                                <g>
-                                    <path d="M516.667,200H333.333V16.667C333.333,7.462,325.871,0,316.667,0h-100C207.462,0,200,7.462,200,16.667V200H16.667
-                                    C7.462,200,0,207.462,0,216.667v100c0,9.204,7.462,16.666,16.667,16.666H200v183.334c0,9.204,7.462,16.666,16.667,16.666h100
-                                    c9.204,0,16.667-7.462,16.667-16.666V333.333h183.333c9.204,0,16.667-7.462,16.667-16.666v-100
-                                    C533.333,207.462,525.871,200,516.667,200z"></path>
-                                </g>
-                            </svg>
-                        </div>
-                        <div class="image-progress-wrapper">
-                            <progress max="100" value="0" class="image-progress"></progress>
-                        </div>
-                        <div class="add-image-footer">{{ __('Add an image') }}</div>
-                        <form enctype="multipart/form-data" id="upload_image_to_album">
-                            <input type="file" id="upload_image_to_album_input" accept="image/jpeg,image/png" name="upload_image_to_album_input" multiple data-name="{{ $album->name }}" data-username="{{ $user['username'] }}">
+                    <div class="rd-section-head__sort rd-album-toolbar">
+                        <a class="rd-btn rd-btn--outline rd-btn--sm" href="{{ route('user.albums.edit', ['username' => $username, 'albumname' => $albumName]) }}">
+                            <x-rd.icon name="pencil" /> Переименовать
+                        </a>
+                        <form method="POST" action="{{ route('user.albums.destroy', ['username' => $username, 'albumname' => $albumName]) }}"
+                              data-confirm-submit
+                              data-confirm="Удалить альбом «{{ $albumName }}»? Все фото будут удалены.">
+                            @csrf
+                            @method('DELETE')
+                            <button class="rd-btn rd-btn--outline rd-btn--sm rd-btn--danger" type="submit">
+                                <x-rd.icon name="trash" /> Удалить альбом
+                            </button>
                         </form>
                     </div>
                 @endif
-                @if (count($images) > 0)
-                    <div class="image-wrapper">
-                    @foreach($images  as $image)
-                        <div class="image-block">
-                            @if ($image['url_thumbnail'])
-                                @if ($currentUserProfile)
-                                    <div class="image-block-top">
-                                        <div class="image-block-top-button" data-id="{{ $image['id'] }}" data-album="{{ $album->id }}">
-                                            <svg version="1.1" class="image-block-button-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 94.926 94.926" style="enable-background:new 0 0 94.926 94.926;"
-                                            xml:space="preserve">
-                                                <g>
-                                                    <path d="M55.931,47.463L94.306,9.09c0.826-0.827,0.826-2.167,0-2.994L88.833,0.62C88.436,0.224,87.896,0,87.335,0
-                                                    c-0.562,0-1.101,0.224-1.498,0.62L47.463,38.994L9.089,0.62c-0.795-0.795-2.202-0.794-2.995,0L0.622,6.096
-                                                    c-0.827,0.827-0.827,2.167,0,2.994l38.374,38.373L0.622,85.836c-0.827,0.827-0.827,2.167,0,2.994l5.473,5.476
-                                                    c0.397,0.396,0.936,0.62,1.498,0.62s1.1-0.224,1.497-0.62l38.374-38.374l38.374,38.374c0.397,0.396,0.937,0.62,1.498,0.62
-                                                    s1.101-0.224,1.498-0.62l5.473-5.476c0.826-0.827,0.826-2.167,0-2.994L55.931,47.463z"></path>
-                                                </g>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                @endif
-                                <img src="{{$image['url_thumbnail']}}" data-url="{{$image['url']}}" />
-                                <div class="image-block-footer">
-                                    <div class="image-block-footer-counter">{{ $image['favorites_count'] }}</div>
-                                    <div class="image-block-footer-wrapper">
-                                        <div class="image-block-footer-button" data-id="{{ $image['id'] }}" data-username="{{ $user['username'] }}">
-                                            <svg version="1.1" class="heart-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve">
-                                                <g>
-                                                    <path d="M255,489.6l-35.7-35.7C86.7,336.6,0,257.55,0,160.65C0,81.6,61.2,20.4,140.25,20.4c43.35,0,86.7,20.4,114.75,53.55
-                                                    C283.05,40.8,326.4,20.4,369.75,20.4C448.8,20.4,510,81.6,510,160.65c0,96.9-86.7,175.95-219.3,293.25L255,489.6z"></path>
-                                                </g>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
-                            @else
-                                @if($currentUserProfile)
-                                    <div class="image-block-top">
-                                        <div class="image-block-top-button" data-id="{{ $image['id'] }}" data-album="{{ $album->id }}">
-                                            <svg version="1.1" class="image-block-button-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 94.926 94.926" style="enable-background:new 0 0 94.926 94.926;"
-                                                 xml:space="preserve">
-                                                <g>
-                                                    <path d="M55.931,47.463L94.306,9.09c0.826-0.827,0.826-2.167,0-2.994L88.833,0.62C88.436,0.224,87.896,0,87.335,0
-                                                    c-0.562,0-1.101,0.224-1.498,0.62L47.463,38.994L9.089,0.62c-0.795-0.795-2.202-0.794-2.995,0L0.622,6.096
-                                                    c-0.827,0.827-0.827,2.167,0,2.994l38.374,38.373L0.622,85.836c-0.827,0.827-0.827,2.167,0,2.994l5.473,5.476
-                                                    c0.397,0.396,0.936,0.62,1.498,0.62s1.1-0.224,1.497-0.62l38.374-38.374l38.374,38.374c0.397,0.396,0.937,0.62,1.498,0.62
-                                                    s1.101-0.224,1.498-0.62l5.473-5.476c0.826-0.827,0.826-2.167,0-2.994L55.931,47.463z"></path>
-                                                </g>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                @endif
-                                <img src="{{ $image['url'] }}" />
-                                <div class="image-block-footer">
-                                    <div class="image-block-footer-counter">{{ $image['favorites_count'] }}</div>
-                                    <div class="image-block-footer-wrapper">
-                                        <div class="image-block-footer-button" data-id="{{ $image['id'] }}" data-username="{{ $user['username'] }}">
-                                            <svg version="1.1" class="heart-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve">
-                                                <g>
-                                                    <path d="M255,489.6l-35.7-35.7C86.7,336.6,0,257.55,0,160.65C0,81.6,61.2,20.4,140.25,20.4c43.35,0,86.7,20.4,114.75,53.55
-                                                    C283.05,40.8,326.4,20.4,369.75,20.4C448.8,20.4,510,81.6,510,160.65c0,96.9-86.7,175.95-219.3,293.25L255,489.6z"></path>
-                                                </g>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                    @endforeach
+            </div>
+
+            @if ($currentUserProfile)
+                <div class="rd-album-upload" data-album-upload
+                     data-upload-url="{{ route('user.albums.image.upload') }}"
+                     data-album-name="{{ $albumName }}"
+                     data-album-id="{{ $album->id }}"
+                     data-cover-url="{{ $coverUrl }}">
+                    <input class="rd-sr" type="file" id="album-upload-input" accept="image/jpeg,image/png" multiple
+                           name="images_upload[]" data-album-upload-input>
+                    <label class="rd-album-upload__zone" for="album-upload-input">
+                        <span class="rd-album-upload__icon"><x-rd.icon name="image" /></span>
+                        <span class="rd-album-upload__text">
+                            <strong>Добавить фото</strong>
+                            <span>Перетащите файлы сюда или выберите на устройстве — JPEG и PNG до 5 МБ.</span>
+                        </span>
+                    </label>
+                    <progress class="rd-album-upload__progress" max="100" hidden data-album-upload-progress></progress>
+                    <p class="rd-album-upload__error" role="alert" hidden data-album-upload-error></p>
                 </div>
+            @endif
+
+            <section class="rd-album-grid" data-album-grid aria-label="Фотографии альбома">
+                @foreach ($images as $image)
+                    @php
+                        $thumb = $image['url_thumbnail'] ?: $image['url'];
+                        $isCover = $album->cover && $album->cover === $thumb;
+                    @endphp
+                    <figure class="rd-photo {{ $image['is_favorited'] ? 'is-favorited' : '' }}"
+                            data-photo
+                            data-photo-id="{{ $image['id'] }}"
+                            data-url="{{ $image['url'] }}"
+                            data-thumb="{{ $thumb }}">
+                        <button type="button" class="rd-photo__open" data-photo-open aria-label="Открыть фото «{{ $image['name'] }}»">
+                            <img class="rd-photo__img" src="{{ $thumb }}" alt="{{ $image['name'] }}" loading="lazy">
+                        </button>
+                        @if ($currentUserProfile)
+                            <div class="rd-photo__tools">
+                                <button type="button" class="rd-photo__tool" title="Удалить фото" aria-label="Удалить фото"
+                                        data-photo-delete data-id="{{ $image['id'] }}" data-album="{{ $album->id }}">
+                                    <x-rd.icon name="x" />
+                                </button>
+                                <button type="button" class="rd-photo__tool" title="Сделать обложкой" aria-label="Сделать обложкой"
+                                        data-photo-cover data-image-id="{{ $image['id'] }}" data-cover-url="{{ $coverUrl }}">
+                                    <x-rd.icon name="image" />
+                                </button>
+                            </div>
+                        @endif
+                        @if ($isCover)
+                            <span class="rd-photo__cover-badge" data-photo-cover-badge>Обложка</span>
+                        @endif
+                        <figcaption class="rd-photo__footer">
+                            <button type="button" class="rd-photo__like {{ $image['is_favorited'] ? 'is-liked' : '' }}"
+                                    data-photo-like data-id="{{ $image['id'] }}"
+                                    aria-pressed="{{ $image['is_favorited'] ? 'true' : 'false' }}" title="Нравится">
+                                <x-rd.icon name="heart" />
+                                <span data-photo-likes>{{ $image['favorites_count'] }}</span>
+                            </button>
+                        </figcaption>
+                    </figure>
+                @endforeach
+            </section>
+
+            <div class="rd-album-empty" data-album-empty @if (count($images) > 0) hidden @endif>
+                <span class="rd-friends-empty__icon"><x-rd.icon name="image" /></span>
+                <h2>В альбоме пока нет фото</h2>
+                @if ($currentUserProfile)
+                    <p>Загрузите первые снимки — перетащите файлы в область выше.</p>
                 @else
-                    <div class="no-images">{{ __('The album is empty') }}</div>
-                    <div class="image-wrapper" style="display:none;"></div>
+                    <p>Автор ещё не добавил сюда фотографии.</p>
                 @endif
             </div>
         </div>

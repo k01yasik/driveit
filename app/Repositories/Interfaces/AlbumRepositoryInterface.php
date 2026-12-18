@@ -17,4 +17,8 @@ interface AlbumRepositoryInterface
     public function create(int $ownerId, string $name): Album;
 
     public function rename(Album $album, string $name): void;
+
+    public function delete(Album $album): void;
+
+    public function setCover(Album $album, ?string $cover): void;
 }
