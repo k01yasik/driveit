@@ -31,7 +31,7 @@ test('photo markup escapes fields and includes owner controls', () => {
     assert.match(html, /data-photo-open/);
     assert.match(html, /data-photo-delete data-id="7" data-album="5"/);
     assert.match(html, /data-photo-cover data-image-id="7" data-cover-url="\/user\/alice\/albums\/photos\/cover"/);
-    assert.match(html, /data-photo-like data-id="7" aria-pressed="false"/);
+    assert.match(html, /data-photo-like data-id="7" aria-pressed="false" data-liked="false"/);
     assert.match(html, /data-photo-likes>0</);
 
     const noThumb = photoMarkup({ id: 8, url: '/photos/8.jpg', url_thumbnail: null, name: 'b.jpg' }, { albumId: 5, coverUrl: '/cover' });

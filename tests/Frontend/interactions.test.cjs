@@ -52,6 +52,45 @@ test('scroll-to-top is optional, updates after one frame and respects reduced mo
     assert.deepEqual(moves, [[0, 'auto']]);
 });
 
+test('an initially liked photo sends remove on the first click even without a data-liked attribute', async () => {
+    let click;
+    const counter = { textContent: '1' };
+    const button = {
+        dataset: { id: '9' },
+        attributes: { 'aria-pressed': 'true' },
+        querySelector: selector => (selector === '[data-photo-likes]' ? counter : null),
+        classList: { toggle(name, value) { button.likedClass = [name, value]; } },
+        getAttribute(name) { return this.attributes[name] ?? null; },
+        setAttribute(name, value) { this.attributes[name] = value; },
+        closest: () => null,
+    };
+    const requests = [];
+    let resolveRequest;
+    loadScript('favorite.ts', {
+        document: {
+            addEventListener(_, handler) { click = handler; },
+            querySelector: () => ({ content: 'token' }),
+        },
+        fetch(url, options) {
+            requests.push({ url, id: options.body.get('id') });
+            return new Promise(resolve => { resolveRequest = resolve; });
+        },
+    });
+
+    click({ target: { closest: () => button } });
+    assert.deepEqual(requests, [{ url: '/user/favorite/remove', id: '9' }]);
+    resolveRequest({ ok: true, json: async () => ({ success: true, count: 0 }) });
+    await setImmediate();
+    assert.equal(button.dataset.liked, 'false');
+    assert.equal(button.attributes['aria-pressed'], 'false');
+    assert.deepEqual(button.likedClass, ['is-liked', false]);
+    assert.equal(counter.textContent, '0');
+
+    click({ target: { closest: () => button } });
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].url, '/user/favorite/add');
+});
+
 test('likes toggle between add and remove and render the numeric JSON count', async () => {
     let click;
     const counter = { textContent: '2' };

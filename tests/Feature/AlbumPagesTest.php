@@ -134,6 +134,8 @@ class AlbumPagesTest extends TestCase
             ->assertSee('Обложка')
             ->assertSee('aria-pressed="true"', false)
             ->assertSee('is-liked', false)
+            ->assertSee('data-liked="true"', false)
+            ->assertSee('data-liked="false"', false)
             ->assertDontSee('Добавить фото')
             ->assertDontSee('data-album-upload', false)
             ->assertDontSee('data-photo-delete', false)
@@ -157,6 +159,8 @@ class AlbumPagesTest extends TestCase
             ->assertSee('data-photo-cover', false)
             ->assertSee(route('user.albums.cover', ['username' => 'alice', 'albumname' => 'photos']), false)
             ->assertDontSee('aria-pressed="true"', false)
+            ->assertSee('data-liked="false"', false)
+            ->assertDontSee('data-liked="true"', false)
             ->assertViewHas('images', function (array $images) use ($first): bool {
                 $byId = collect($images)->keyBy('id');
 
