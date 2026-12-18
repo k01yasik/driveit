@@ -1,109 +1,263 @@
-@extends('layouts.profile')
+@extends('layouts.rd', ['hideHero' => true])
 
 @section('content')
-    <div class="row">
-        <div class="col s12 m12 l3 sm-margin-bottom-2">
-            @include('components.profile')
-        </div>
-        <div class="col s12 m12 l9">
-            <div class="profile-block">
-                <div class="album-breadcrumbs">
-                    <a href="{{ route('user.profile', ['username' => $user['username']]) }}" class="album-breadcrumbs-item"><div>{{ __('Profile') }}</div></a>
-                    <span class="album-breadcrumbs-item">/</span>
-                    <div class="album-breadcrumbs-item breadcrumbs-bold-item">{{ __('Settings') }}</div>
+    @php
+        $username = $user['username'];
+        $profile = $user['profile'] ?? [];
+        $public = (bool) ($profile['public'] ?? false);
+    @endphp
+    <div class="rd-container">
+        <div class="rd-settings-page">
+            <nav class="rd-friends-crumbs" aria-label="Навигация">
+                <a href="{{ route('user.profile', ['username' => $username]) }}">Профиль</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Настройки</span>
+            </nav>
+
+            <div class="rd-section-head">
+                <div>
+                    <h1>Настройки</h1>
+                    <p class="rd-section-head__sub">Профиль, гараж и видимость для других пользователей.</p>
                 </div>
-                <div class="profile-block-content">
-                    @if( $user['profile']['public'])
-                        <div class="public-user flex flex-v-center">
-                            <svg version="1.1" class="public-user-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 26 26">
-                                <path d="m.3,14c-0.2-0.2-0.3-0.5-0.3-0.7s0.1-0.5 0.3-0.7l1.4-1.4c0.4-0.4 1-0.4 1.4,0l.1,.1 5.5,5.9c0.2,0.2 0.5,0.2 0.7,0l13.4-13.9h0.1v-8.88178e-16c0.4-0.4 1-0.4 1.4,0l1.4,1.4c0.4,0.4 0.4,1 0,1.4l0,0-16,16.6c-0.2,0.2-0.4,0.3-0.7,0.3-0.3,0-0.5-0.1-0.7-0.3l-7.8-8.4-.2-.3z"></path>
-                            </svg>
-                        </div>
-                    @else
-                        <div class="public-user flex flex-v-center">
-                            <svg version="1.1" class="public-user-uncheck" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 15.381 15.381" style="enable-background:new 0 0 15.381 15.381;" xml:space="preserve">
-                                <g>
-                                    <g>
-                                        <path d="M12.016,15.381h-8.65c-1.558,0-2.826-1.268-2.826-2.825v-9.73C0.54,1.268,1.808,0,3.366,0h8.65
-                                        c1.558,0,2.825,1.268,2.825,2.826v9.73C14.841,14.114,13.574,15.381,12.016,15.381z M3.366,1.305
-                                        c-0.839,0-1.521,0.683-1.521,1.521v9.73c0,0.838,0.683,1.521,1.521,1.521h8.65c0.839,0,1.521-0.684,1.521-1.521v-9.73
-                                        c0-0.839-0.683-1.521-1.521-1.521C12.016,1.305,3.366,1.305,3.366,1.305z"></path>
-                                    </g>
-                                </g>
-                            </svg>
-                        </div>
-                    @endif
-                    <div class="profile-block-content-label">{{ __('Public profile?') }}</div>
-                    <form method="POST" action="{{ route('user.settings.update', $user['username']) }}">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="public" value="{{ $user['profile']['public'] ? 0 : 1 }}">
-                        <button type="submit" class="btn">
-                            {{ $user['profile']['public'] ? __('Make profile private') : __('Make profile public') }}
-                        </button>
-                    </form>
-                    @if ($errors->any())
-                        <ul role="alert">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    @endif
-                    @if (session('profileSaved'))
-                        <p role="status">{{ __('Profile saved') }}</p>
-                    @endif
-                    <h2 class="profile-title">{{ __('Edit profile') }}</h2>
-                    <form method="POST" action="{{ route('user.profile.update', $user['username']) }}">
-                        @csrf
-                        @method('PATCH')
-                        @foreach (['first_name' => 'First name', 'last_name' => 'Last name', 'city' => 'City'] as $field => $label)
-                            <label for="{{ $field }}">{{ __($label) }}</label>
-                            <input id="{{ $field }}" name="{{ $field }}" maxlength="100" value="{{ old($field, $user['profile'][$field] ?? '') }}">
+                <div class="rd-section-head__sort">
+                    <a class="rd-btn rd-btn--outline rd-btn--sm" href="{{ route('user.profile', ['username' => $username]) }}">
+                        Открыть профиль
+                    </a>
+                </div>
+            </div>
+
+            <nav class="rd-settings-nav" aria-label="Разделы настроек">
+                <a class="rd-settings-nav__item" href="#profile">Профиль</a>
+                <a class="rd-settings-nav__item" href="#garage">Гараж</a>
+                <a class="rd-settings-nav__item" href="#visibility">Видимость</a>
+            </nav>
+
+            {{-- Профиль --}}
+            <section class="rd-settings-card" id="profile" aria-labelledby="settings-profile-title">
+                <header class="rd-settings-card__head">
+                    <div>
+                        <h2 id="settings-profile-title">Профиль</h2>
+                        <p>Так вас видят другие пользователи в карточке профиля и публикациях.</p>
+                    </div>
+                </header>
+
+                @if (session('profileSaved'))
+                    <p class="rd-settings-alert rd-settings-alert--success" role="status" data-settings-saved>Профиль сохранён</p>
+                @endif
+
+                <form class="rd-settings-form" method="POST" action="{{ route('user.profile.update', ['username' => $username]) }}">
+                    @csrf
+                    @method('PATCH')
+
+                    <div class="rd-settings-grid">
+                        @foreach (['first_name' => 'Имя', 'last_name' => 'Фамилия', 'city' => 'Город'] as $field => $label)
+                            <div class="rd-field">
+                                <label for="{{ $field }}">{{ $label }}</label>
+                                <input id="{{ $field }}" name="{{ $field }}" maxlength="100"
+                                       value="{{ old($field, $profile[$field] ?? '') }}"
+                                       @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror>
+                                @error($field)
+                                    <p class="rd-field__error" id="{{ $field }}-error" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
                         @endforeach
-                        <label for="about">{{ __('About me') }}</label>
-                        <textarea id="about" name="about" maxlength="2000" class="materialize-textarea">{{ old('about', $user['profile']['about'] ?? '') }}</textarea>
-                        <label for="interests">Интересы</label>
-                        <textarea id="interests" name="interests" maxlength="500" class="materialize-textarea">{{ old('interests', $user['profile']['interests'] ?? '') }}</textarea>
-                        <label for="favorite_car">Любимый автомобиль</label>
-                        <input id="favorite_car" name="favorite_car" maxlength="100" value="{{ old('favorite_car', $user['profile']['favorite_car'] ?? '') }}">
-                        <label for="vk_url">ВКонтакте</label>
-                        <input id="vk_url" name="vk_url" type="url" maxlength="255" placeholder="https://vk.com/..." value="{{ old('vk_url', $user['profile']['vk_url'] ?? '') }}">
-                        <label for="telegram_url">Telegram</label>
-                        <input id="telegram_url" name="telegram_url" type="url" maxlength="255" placeholder="https://t.me/..." value="{{ old('telegram_url', $user['profile']['telegram_url'] ?? '') }}">
-                        <label for="youtube_url">YouTube</label>
-                        <input id="youtube_url" name="youtube_url" type="url" maxlength="255" placeholder="https://youtube.com/@..." value="{{ old('youtube_url', $user['profile']['youtube_url'] ?? '') }}">
-                        <button class="btn" type="submit">{{ __('Save profile') }}</button>
-                    </form>
-                    <h2 class="profile-title">{{ __('Garage') }}</h2>
-                    <p><a href="{{ route('user.maintenance.index', $user['username']) }}">{{ __('Maintenance reminders') }}</a></p>
-                    <ul class="request-list">
+                    </div>
+
+                    <div class="rd-field">
+                        <label for="about">О себе</label>
+                        <textarea id="about" name="about" rows="4" maxlength="2000"
+                                  @error('about') aria-invalid="true" aria-describedby="about-error" @enderror>{{ old('about', $profile['about'] ?? '') }}</textarea>
+                        @error('about')
+                            <p class="rd-field__error" id="about-error" role="alert">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="rd-settings-grid">
+                        <div class="rd-field">
+                            <label for="interests">Интересы</label>
+                            <textarea id="interests" name="interests" rows="3" maxlength="500"
+                                      @error('interests') aria-invalid="true" aria-describedby="interests-error" @enderror>{{ old('interests', $profile['interests'] ?? '') }}</textarea>
+                            @error('interests')
+                                <p class="rd-field__error" id="interests-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div class="rd-field">
+                            <label for="favorite_car">Любимый автомобиль</label>
+                            <input id="favorite_car" name="favorite_car" maxlength="100"
+                                   value="{{ old('favorite_car', $profile['favorite_car'] ?? '') }}"
+                                   @error('favorite_car') aria-invalid="true" aria-describedby="favorite_car-error" @enderror>
+                            @error('favorite_car')
+                                <p class="rd-field__error" id="favorite_car-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <fieldset class="rd-settings-fieldset">
+                        <legend>Ссылки на соцсети</legend>
+                        <p class="rd-field__hint">Полные адреса с https:// — они показываются в карточке профиля.</p>
+                        <div class="rd-settings-grid">
+                            @foreach (['vk_url' => ['ВКонтакте', 'https://vk.com/...'], 'telegram_url' => ['Telegram', 'https://t.me/...'], 'youtube_url' => ['YouTube', 'https://youtube.com/@...']] as $field => [$label, $placeholder])
+                                <div class="rd-field">
+                                    <label for="{{ $field }}">{{ $label }}</label>
+                                    <input id="{{ $field }}" name="{{ $field }}" type="url" maxlength="255" placeholder="{{ $placeholder }}"
+                                           value="{{ old($field, $profile[$field] ?? '') }}"
+                                           @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror>
+                                    @error($field)
+                                        <p class="rd-field__error" id="{{ $field }}-error" role="alert">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            @endforeach
+                        </div>
+                    </fieldset>
+
+                    <div class="rd-settings-form__actions">
+                        <button class="rd-btn rd-btn--primary" type="submit">Сохранить профиль</button>
+                    </div>
+                </form>
+            </section>
+
+            {{-- Гараж --}}
+            <section class="rd-settings-card" id="garage" aria-labelledby="settings-garage-title">
+                <header class="rd-settings-card__head">
+                    <div>
+                        <h2 id="settings-garage-title">Гараж</h2>
+                        <p>Автомобили в профиле и напоминания о техобслуживании.</p>
+                    </div>
+                    <a class="rd-btn rd-btn--outline rd-btn--sm" href="{{ route('user.maintenance.index', ['username' => $username]) }}">
+                        <x-rd.icon name="wrench" /> Напоминания о ТО
+                    </a>
+                </header>
+
+                @if ($cars->isEmpty())
+                    <div class="rd-settings-empty" data-garage-empty>
+                        <span class="rd-friends-empty__icon"><x-rd.icon name="car" /></span>
+                        <h3>В гараже пока нет автомобилей</h3>
+                        <p>Добавьте машину — она появится в профиле, а для неё можно будет вести напоминания о ТО.</p>
+                    </div>
+                @else
+                    <div class="rd-cars">
                         @foreach ($cars as $car)
-                            <li class="users-element">
-                                <span>{{ $car->make }} {{ $car->model }} @if ($car->year) ({{ $car->year }}) @endif</span>
-                                <details>
-                                    <summary>{{ __('Edit car') }}</summary>
-                                    <form method="POST" action="{{ route('user.garage.update', [$user['username'], $car->id]) }}">
+                            @php
+                                $carForm = 'car-'.$car->id;
+                                $carTitle = trim($car->make.' '.$car->model).($car->year ? ' ('.$car->year.')' : '');
+                                $carAlbum = $car->album && !$car->album->isPostAlbum() ? $car->album : null;
+                            @endphp
+                            <article class="rd-car-card" data-car-card>
+                                <div class="rd-car-card__head">
+                                    <div class="rd-car-card__title-wrap">
+                                        <h3 class="rd-car-card__title">{{ $carTitle }}</h3>
+                                        @if ($car->is_primary)
+                                            <span class="rd-badge rd-badge--primary" data-car-primary>Основной</span>
+                                        @endif
+                                    </div>
+                                    <form method="POST" action="{{ route('user.garage.destroy', ['username' => $username, 'car' => $car->id]) }}"
+                                          data-confirm-submit
+                                          data-confirm="Удалить автомобиль {{ $carTitle }} из гаража?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="rd-btn rd-btn--outline rd-btn--sm rd-btn--danger" type="submit">
+                                            <x-rd.icon name="trash" /> Удалить
+                                        </button>
+                                    </form>
+                                </div>
+
+                                @php
+                                    $specs = [];
+                                    if ($car->body) {
+                                        $specs['Кузов'] = $car->body;
+                                    }
+                                    if ($car->engine_volume) {
+                                        $specs['Двигатель'] = rtrim(rtrim(number_format((float) $car->engine_volume, 1, '.', ''), '0'), '.').' л';
+                                    }
+                                    if ($car->power_hp) {
+                                        $specs['Мощность'] = $car->power_hp.' л.с.';
+                                    }
+                                @endphp
+                                @if ($specs !== [] || $carAlbum)
+                                    <dl class="rd-car-card__specs">
+                                        @foreach ($specs as $label => $value)
+                                            <div>
+                                                <dt>{{ $label }}</dt>
+                                                <dd>{{ $value }}</dd>
+                                            </div>
+                                        @endforeach
+                                        @if ($carAlbum)
+                                            <div>
+                                                <dt>Фотоальбом</dt>
+                                                <dd>
+                                                    <a href="{{ route('user.albums.show', ['username' => $username, 'albumname' => $carAlbum->name]) }}">
+                                                        {{ $carAlbum->name }}
+                                                    </a>
+                                                </dd>
+                                            </div>
+                                        @endif
+                                    </dl>
+                                @endif
+
+                                <details class="rd-car-card__details" @if (old('car_form') === $carForm) open @endif>
+                                    <summary>
+                                        <span class="rd-car-card__edit-label rd-car-card__edit-label--closed">Редактировать автомобиль</span>
+                                        <span class="rd-car-card__edit-label rd-car-card__edit-label--open">Свернуть</span>
+                                    </summary>
+                                    <form class="rd-settings-form rd-settings-form--car" method="POST"
+                                          action="{{ route('user.garage.update', ['username' => $username, 'car' => $car->id]) }}">
                                         @csrf
                                         @method('PATCH')
                                         @include('user.car-fields', ['car' => $car])
-                                        <button class="btn" type="submit">{{ __('Save car') }}</button>
+                                        <div class="rd-settings-form__actions">
+                                            <button class="rd-btn rd-btn--primary" type="submit">Сохранить автомобиль</button>
+                                        </div>
                                     </form>
                                 </details>
-                                <form method="POST" action="{{ route('user.garage.destroy', [$user['username'], $car->id]) }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn-flat" type="submit">{{ __('Remove car') }}</button>
-                                </form>
-                            </li>
+                            </article>
                         @endforeach
-                    </ul>
-                    <form method="POST" action="{{ route('user.garage.store', $user['username']) }}">
+                    </div>
+                @endif
+
+                <details class="rd-car-add" data-car-add @if ($cars->isEmpty() || old('car_form') === 'new-car') open @endif>
+                    <summary><x-rd.icon name="plus" /> Добавить автомобиль</summary>
+                    <form class="rd-settings-form rd-settings-form--car" method="POST"
+                          action="{{ route('user.garage.store', ['username' => $username]) }}">
                         @csrf
                         @include('user.car-fields', ['car' => null])
-                        <button class="btn" type="submit">{{ __('Add car') }}</button>
+                        <div class="rd-settings-form__actions">
+                            <button class="rd-btn rd-btn--primary" type="submit">Добавить автомобиль</button>
+                        </div>
                     </form>
-                </div>
-            </div>
+                </details>
+            </section>
+
+            {{-- Видимость профиля --}}
+            <section class="rd-settings-card" id="visibility" aria-labelledby="settings-visibility-title">
+                <header class="rd-settings-card__head">
+                    <div>
+                        <h2 id="settings-visibility-title">Видимость профиля</h2>
+                        <p>Публичный профиль виден всем в каталоге и поиске. Закрытый — только вам и друзьям.</p>
+                    </div>
+                    <span class="rd-badge {{ $public ? 'rd-badge--success' : 'rd-badge--muted' }}" data-visibility-status>
+                        {{ $public ? 'Публичный' : 'Закрытый' }}
+                    </span>
+                </header>
+
+                @if (session('visibilitySaved'))
+                    <p class="rd-settings-alert rd-settings-alert--success" role="status" data-visibility-saved>Настройки видимости сохранены</p>
+                @endif
+
+                <form class="rd-visibility-form" method="POST" action="{{ route('user.settings.update', ['username' => $username]) }}" data-visibility-form>
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="public" value="0">
+                    <label class="rd-switch">
+                        <input class="rd-switch__input" type="checkbox" name="public" value="1" @checked($public) data-visibility-input>
+                        <span class="rd-switch__track" aria-hidden="true"></span>
+                        <span class="rd-switch__label">Профиль открыт для всех</span>
+                    </label>
+                    <button class="rd-btn rd-btn--primary" type="submit" data-visibility-submit>Сохранить</button>
+                </form>
+                @error('public')
+                    <p class="rd-field__error" role="alert">{{ $message }}</p>
+                @enderror
+            </section>
         </div>
     </div>
 @endsection

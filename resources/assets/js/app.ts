@@ -13,6 +13,7 @@ import './album-cover';
 import './favorite';
 import './image-delete';
 import './confirm-submit';
+import './visibility-toggle';
 import './friend-action';
 import './friend-list';
 import './channel';
