@@ -372,6 +372,11 @@
     box-shadow: $rd-shadow;
     text-align: center;
 
+    // display: grid перебивает UA-правило [hidden] { display: none }, поэтому
+    // атрибут hidden нужно поддержать явно — иначе плашка пустого альбома
+    // остаётся видимой, когда фото уже есть.
+    &[hidden] { display: none; }
+
     h2 { font-size: 18px; font-weight: 700; }
 
     p {
