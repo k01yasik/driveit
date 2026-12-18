@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 
@@ -82,6 +83,11 @@ final class CachedUserRepository implements UserRepositoryInterface
     public function getAllPublicUsers(int $id): array
     {
         return $this->userRepository->getAllPublicUsers($id);
+    }
+
+    public function getUsersWithProfiles(array $ids): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->userRepository->getUsersWithProfiles($ids);
     }
 
     public function paginatePublicUsers(int $viewerId, string $tab, string $q, int $perPage, int $page): LengthAwarePaginator

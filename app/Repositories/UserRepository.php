@@ -59,6 +59,12 @@ class UserRepository implements UserRepositoryInterface
             ->toArray();
     }
 
+    /** @return \Illuminate\Database\Eloquent\Collection пользователи с профилями по id (ключ — id) */
+    public function getUsersWithProfiles(array $ids): \Illuminate\Database\Eloquent\Collection
+    {
+        return User::with('profile')->whereKey($ids)->get()->keyBy('id');
+    }
+
     /**
      * Каталог «Поиск друзей» постранично: публичные профили без самого зрителя и забаненных,
      * поиск по логину, имени, фамилии и городу, вкладка — отношение к зрителю.
