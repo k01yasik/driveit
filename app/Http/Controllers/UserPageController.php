@@ -106,8 +106,11 @@ class UserPageController extends Controller
         if (!$user->profile) {
             $user->setRelation('profile', $this->profileService->initialize($user));
         }
-        $albums = $user->albums()->orderBy('name')->get(['id', 'name']);
-        $cars = $user->cars()->orderBy('id')->get();
+        $albums = $user->albums()
+            ->whereRaw('LOWER(name) <> ?', [\App\Album::POSTS_NAME])
+            ->orderBy('name')
+            ->get(['id', 'name']);
+        $cars = $user->cars()->with('album')->orderBy('id')->get();
 
         return view('user.settings', compact('seo', 'albums', 'cars'));
     }
@@ -117,7 +120,7 @@ class UserPageController extends Controller
         $validated = $request->validate(['public' => 'required|boolean']);
         $this->profileService->updateVisibility($request->user()->id, (bool) $validated['public']);
 
-        return redirect()->route('user.settings', $username);
+        return redirect()->route('user.settings', $username)->with('visibilitySaved', true);
     }
 
     public function updateProfile(Request $request, string $username)
