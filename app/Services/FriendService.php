@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\FriendRepositoryInterface;
 use App\Services\Interfaces\FriendServiceInterface;
 use App\User;
 use Closure;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -88,6 +89,21 @@ class FriendService implements FriendServiceInterface
     public function getOutgoingRequests(int $userId): Collection
     {
         return $this->friends->getOutgoingRequests($userId);
+    }
+
+    public function paginatePendingRequests(int $userId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->friends->paginatePendingRequests($userId, $perPage, $page);
+    }
+
+    public function paginateOutgoingRequests(int $userId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->friends->paginateOutgoingRequests($userId, $perPage, $page);
+    }
+
+    public function paginateFriends(int $userId, int $perPage, int $page): LengthAwarePaginator
+    {
+        return $this->friends->paginateFriends($userId, $perPage, $page);
     }
 
     public function dismissRequest(int $userId, int $otherId, bool $outgoing): void
