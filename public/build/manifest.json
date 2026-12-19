@@ -1,15 +1,15 @@
 {
   "resources/assets/js/app.ts": {
-    "file": "assets/app-C8l-K9Gb.js",
+    "file": "assets/app-B4gNcB5X.js",
     "name": "app",
     "src": "resources/assets/js/app.ts",
     "isEntry": true,
     "css": [
-      "assets/app-CYk3D8Uy.css"
+      "assets/app-BHypOvsa.css"
     ]
   },
   "resources/assets/sass/app.scss": {
-    "file": "assets/app-DxkCvcJg.css",
+    "file": "assets/app-Ch42_drh.css",
     "name": "app",
     "names": [
       "app.css"

@@ -7,6 +7,7 @@ namespace App\DTO;
 class CommentStoreResultDTO
 {
     public function __construct(
+        public readonly int $id,
         public readonly int $level,
         public readonly string $username,
         public readonly string $avatar,

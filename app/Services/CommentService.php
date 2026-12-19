@@ -101,6 +101,7 @@ class CommentService
         ));
 
         return new CommentStoreResultDTO(
+            id: (int) ($savedComment['id'] ?? 0),
             level: $savedComment['level'],
             username: $user->username,
             avatar: $savedComment['user']['profile']['avatar'] ?? '',

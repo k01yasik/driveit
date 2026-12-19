@@ -146,6 +146,10 @@
         @case('telegram')
             <path d="M21.4 3.6 2.9 10.5l5.6 2.1 2.1 5.6z"/><path d="M21.4 3.6 8.5 12.6"/>
             @break
+        @case('link')
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.9"/>
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.1"/>
+            @break
         @case('youtube')
             <rect x="2.5" y="5.6" width="19" height="12.8" rx="4"/><path d="m11 9.6 4.4 2.4-4.4 2.4z"/>
             @break

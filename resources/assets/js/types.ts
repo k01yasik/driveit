@@ -1,4 +1,5 @@
 export interface CommentResponse {
+  id?: string | number;
   level: string;
   url: string;
   avatar: string;

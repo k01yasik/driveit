@@ -118,7 +118,10 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostBySlugWithUserData(string $slug): array
     {
-        $post = Post::with(['user.profile', 'categories'])->withCardStats()
+        $post = Post::with(['user.profile', 'categories', 'car'])->withCardStats()
+            // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
+            // а шапке записи нужна абсолютная дата («28 ноября 2026»)
+            ->addSelect('posts.date_published as published_raw')
             ->published()->where('slug', $slug)->firstOrFail();
         $publishedAt = $post->getRawOriginal('date_published');
 
@@ -181,7 +184,9 @@ class PostRepository implements PostRepositoryInterface
             ->orderByDesc('related.shared_categories')
             ->orderByDesc('posts.date_published')
             ->orderByDesc('posts.id')
-            ->with(['user.profile', 'categories'])->withCardStats()
+            ->with(['user.profile', 'categories', 'car'])->withCardStats()
+            // сырая дата публикации для rd-карточек похожих записей
+            ->addSelect('posts.date_published as published_raw')
             ->limit($limit)->get()->toArray();
     }
 

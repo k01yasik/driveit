@@ -249,7 +249,7 @@ class TextEditor {
 
 // Initialize the editor when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-  if (document.querySelector('.text-editor-body')) {
+  if (document.querySelector('.text-editor-body') && document.querySelector('.select-item-sub')) {
     new TextEditor();
   }
 });
