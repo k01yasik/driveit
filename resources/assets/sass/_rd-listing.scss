@@ -1,0 +1,26 @@
+@use 'rd-exact' as *;
+
+// Страницы списков записей: «Посты», «Бортжурналы», «Маршруты» и разделы
+// категорий. Заголовок со счётчиком, rd-карточки, пагинация и пустое состояние.
+.rd-listing-page {
+    display: grid;
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8px 0 30px;
+
+    .rd-section-head { margin: 4px 0 0; }
+    .rd-section-head h1 { font-size: 27px; font-weight: 900; line-height: 1.12; letter-spacing: -.4px; }
+    .rd-pagination { margin-top: 8px; }
+}
+
+.rd-listing-empty {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 20px 24px;
+}
+
+@media (max-width: 600px) {
+    .rd-listing-page .rd-section-head h1 { font-size: 25px; }
+}

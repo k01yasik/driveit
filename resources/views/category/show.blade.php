@@ -1,36 +1,60 @@
-@extends('layouts.main')
+@extends('layouts.rd', ['hideHero' => true])
 
 @section('content')
-    <div class="breadcrumbs flex flex-v-center">
-        <ul class="flex flex-v-center">
-            <li class="flex flex-v-center">
-                <a href="{{ route('page.home') }}" class="breadcrumbs-home-link">
-                    <svg version="1.1" class="home-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 27.02 27.02" xml:space="preserve">
-                        <g>
-                            <path d="M3.674,24.876c0,0-0.024,0.604,0.566,0.604c0.734,0,6.811-0.008,6.811-0.008l0.01-5.581
-                            c0,0-0.096-0.92,0.797-0.92h2.826c1.056,0,0.991,0.92,0.991,0.92l-0.012,5.563c0,0,5.762,0,6.667,0
-                            c0.749,0,0.715-0.752,0.715-0.752V14.413l-9.396-8.358l-9.975,8.358C3.674,14.413,3.674,24.876,3.674,24.876z"></path>
-                            <path d="M0,13.635c0,0,0.847,1.561,2.694,0l11.038-9.338l10.349,9.28c2.138,1.542,2.939,0,2.939,0
-                            L13.732,1.54L0,13.635z"></path>
-                            <polygon points="23.83,4.275 21.168,4.275 21.179,7.503 23.83,9.752 	"></polygon>
-                        </g>
-                    </svg>
-                </a>
-            </li>
-            <li class="flex flex-v-center"><span>/</span></li>
-            <li class="flex flex-v-center"><a href="{{ route('posts.index') }}">{{ __('Posts') }}</a></li>
-            <li class="flex flex-v-center"><span>/</span></li>
-            @foreach($categories as $category)
-                <li class="flex flex-v-center"><a href="{{ route('category.show', ['category' => $category['name']]) }}">{{mb_strtoupper(mb_substr($category['displayname'], 0, 1)) . mb_substr($category['displayname'], 1)}}</a></li>
-                @if (!($loop->last))
-                    <li class="flex flex-v-center"><span>/</span></li>
+    @php
+        $currentCategory = end($categories);
+        $categoryTitle = $currentCategory['displayname'] ?? '';
+        $descriptions = [
+            'journal' => 'Бортжурналы участников DriveIt: поездки, обслуживание и опыт владения автомобилем.',
+            'routes' => 'Маршруты и поездки участников DriveIt: куда съездить и что посмотреть в пути.',
+        ];
+        $subtitle = $descriptions[$categoryName] ?? 'Публикации раздела «' . $categoryTitle . '».';
+    @endphp
+    <div class="rd-container">
+        <div class="rd-listing-page">
+            <nav class="rd-friends-crumbs" aria-label="Навигация">
+                <a href="{{ route('page.home') }}">Главная</a>
+                @foreach ($categories as $category)
+                    <span aria-hidden="true">/</span>
+                    @if ($loop->last)
+                        <span aria-current="page">{{ $category['displayname'] }}</span>
+                    @else
+                        <a href="{{ route('category.show', ['category' => $category['name']]) }}">{{ $category['displayname'] }}</a>
+                    @endif
+                @endforeach
+            </nav>
+
+            <div class="rd-section-head">
+                <div>
+                    <h1>{{ $categoryTitle }}</h1>
+                    <p class="rd-section-head__sub">
+                        @if ($posts->total() > 0)
+                            {{ $subtitle }} Записей: {{ $posts->total() }}.
+                        @else
+                            {{ $subtitle }}
+                        @endif
+                    </p>
+                </div>
+            </div>
+
+            @forelse ($posts as $post)
+                @if (($post['rd_variant'] ?? 'journal') === 'article')
+                    <x-rd.post-article :post="$post" />
+                @else
+                    <x-rd.post-journal :post="$post" :type="$post['rd_type'] ?? null" />
                 @endif
-            @endforeach
-        </ul>
+            @empty
+                <article class="rd-card rd-listing-empty">
+                    <p>В этом разделе пока нет записей.</p>
+                    <a class="rd-btn rd-btn--primary" href="{{ route('posts.index') }}">Все посты</a>
+                </article>
+            @endforelse
+
+            <x-rd.pagination
+                :paginator="$posts"
+                first-route="category.show"
+                page-route="category.paginate"
+                :route-parameters="['category' => $categoryName]" />
+        </div>
     </div>
-    @each('components.post', $posts, 'post')
-    @include('components.pagination', [
-        'paginator' => $posts, 'firstRoute' => 'category.show', 'pageRoute' => 'category.paginate',
-        'routeParameters' => ['category' => $categoryName],
-    ])
 @endsection

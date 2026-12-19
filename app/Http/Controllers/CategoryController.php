@@ -29,15 +29,18 @@ class CategoryController extends Controller
             return response()->json(['posts' => PostCardResource::collection($posts->items())->resolve($request), 'pagination' => $this->paginatorService->calculatePages($posts)]);
         }
 
-        $title = 'Статьи в категории ' . $category->displayName;
-        $description = $id > 1 ? $title : 'Все ' . $title;
-        $suffix = $id > 1 ? '. Страница - ' . $id . '.' : '';
+        $title = $category->displayName;
+        $description = 'Все записи раздела «' . $category->displayName . '» на DriveIt';
+        $suffix = $id > 1 ? ' — страница ' . $id : '';
 
         return view('category.show', [
             'categoryName' => $category->name,
             'posts' => $posts,
             'categories' => $this->categoryService->getCategoryNameWithParentName($category),
-            'seo' => ['title' => $title . $suffix, 'description' => $description . $suffix],
+            'seo' => [
+                'title' => $title . $suffix,
+                'description' => $description . ($id > 1 ? '. Страница ' . $id : '') . '.',
+            ],
         ]);
     }
 }

@@ -46,7 +46,7 @@
         <x-noscript.googletag-noscript />
         <x-noscript.yandex-noscript />
 
-        <x-rd.header :active="$active ?? 'home'" />
+        <x-rd.header :active="$active ?? null" />
         {{-- hideHero: внутренние страницы (например уведомления) без первого экрана главной --}}
         @unless ($hideHero ?? false)
             <x-rd.hero />

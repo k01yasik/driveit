@@ -61,9 +61,12 @@ class PostSortingTest extends TestCase
         $firstPage = route('posts.index', ['source' => 'feed']);
         $lastPage = route('posts.paginate', ['id' => 20, 'source' => 'feed']);
         $this->get(route('posts.paginate', 2).'?source=feed&page=9')->assertOk()
-            ->assertSee('href="'.$firstPage.'" rel="prev"', false)
+            ->assertSee('rd-pagination', false)
+            ->assertSee('href="'.$firstPage.'"', false)
+            ->assertSee('href="'.$lastPage.'"', false)
+            ->assertSee('href="'.route('posts.paginate', ['id' => 3, 'source' => 'feed']).'" rel="next"', false)
+            ->assertSee('<span class="rd-pagination__item is-current" aria-current="page">2</span>', false)
             ->assertDontSee(route('posts.paginate', ['id' => 1, 'source' => 'feed']))
-            ->assertSee($lastPage)
             ->assertSee('&hellip;', false)
             ->assertDontSee(route('posts.paginate', ['id' => 12, 'source' => 'feed']));
         $this->get(route('posts.paginate', 21))->assertNotFound();

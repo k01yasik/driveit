@@ -131,7 +131,10 @@ class PostRepository implements PostRepositoryInterface
     {
         return Category::findOrFail($categoryId)
             ->posts()
-            ->with(['user.profile', 'categories'])->withCardStats()
+            ->with(['user.profile', 'categories', 'car'])->withCardStats()
+            // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
+            // а карточкам списков нужна абсолютная дата («28 ноября 2026»)
+            ->addSelect('posts.date_published as published_raw')
             ->published()
             ->orderByDesc('posts.date_published')
             ->orderByDesc('posts.id')

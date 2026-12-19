@@ -120,7 +120,8 @@ class RatingServiceTest extends TestCase
         DB::table('profiles')->insert(['user_id' => $alice->id, 'avatar' => '/avatar.png', 'public' => true]);
         $post = $this->createPost($alice);
         $page = route('posts.show', 'rated-post');
-        $listing = route('posts.index');
+        // карточки с кнопкой голосования остались в рейтинговых списках (легаси-слой)
+        $listing = route('posts.rated');
 
         $this->get($page)->assertOk()->assertDontSee('aria-pressed=', false);
         $this->actingAs($alice)->get($listing)->assertOk()->assertSee('aria-pressed="false"', false);

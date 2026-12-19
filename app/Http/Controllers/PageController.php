@@ -174,6 +174,11 @@ class PageController extends Controller
         $posts = $this->postService->paginatePublishedPosts($id);
         $this->paginatorService->ensurePageExists($posts);
 
+        $categoryMap = $this->cardPresenter->categoryMap();
+        $posts->setCollection(
+            $posts->getCollection()->map(fn (array $post) => $this->cardPresenter->present($post, $categoryMap))
+        );
+
         return view('posts.index', [
             'seo' => $this->seoService->getSeoData($request),
             'posts' => $posts,
