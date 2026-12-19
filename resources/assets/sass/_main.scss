@@ -1569,46 +1569,8 @@ footer ul li:last-child {
   margin: 0 0 1em;
 }
 
-.login-wrapper {
-  background: $white;
-  margin: 0 auto;
-  max-width: 450px;
-  padding: 2em;
-}
-
-.height-3 {
-  line-height: 3em;
-}
-
-.line-height-1-2 {
-  line-height: 1.5;
-}
-
-.form-caption h2, 
-.form-caption h3 {
-  font-weight: normal;
-  margin: 0;
-}
-
-.form-caption h2 {
-  text-transform: uppercase;
-}
-
 .margin-bottom-2 {
   margin-bottom: 2em;
-}
-
-.margin-top-3 {
-  margin-top: 3em;
-}
-
-.form-body input {
-  height: 3em;
-  line-height: 3em;
-}
-
-.form-body input[type=checkbox] {
-  float: left;
 }
 
 input[type=checkbox],
@@ -1621,73 +1583,11 @@ input[type=radio] + label {
   display: inline-block;
 }
 
-.submit-form {
-  display: block;
-  height: 3em;
-  width: 100%;
-}
-
 .profile-wrapper {
   align-items: flex-start;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-}
-
-.social-btn {
-  background: $white;
-  border: 0;
-  border-radius: 3px;
-  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px 0 rgba(0,0,0,0.06);
-  color: $white;
-  display: inline-block;
-  font-weight: normal;
-  height: 3em;
-  line-height: 3em;
-  margin-bottom: 1em;
-  padding: 0;
-  transition: all 0.5s ease-in-out;
-  vertical-align: middle;
-  white-space: nowrap;
-  width: 100%;
-}
-
-.social-btn:hover {
-  background: $primary-1;
-}
-
-.social-btn:hover .left-block {
-  background: $white;
-}
-
-.social-btn:hover .facebook-login-svg,
-.social-btn:hover .google-login-svg {
-  fill: $primary-1;
-}
-
-.social-btn:hover .right-block {
-  color: $white;
-}
-
-.social-btn .left-block {
-  background: $primary-1;
-  border-radius: 3px;
-  margin: 0.5em;
-  transition: all 0.5s ease-in-out;
-}
-
-.social-btn .left-block,
-.social-btn .left-block i {
-  float: left;
-  height: 2em;
-  width: 2em;
-}
-
-.social-btn .right-block {
-  color: $gray-2;
-  float: left;
-  margin-left: 1.5em;
-  transition: all 0.5s ease-in-out;
 }
 
 .user-profile {
@@ -3003,15 +2903,6 @@ main {
   margin: 0.5em;
 }
 
-.facebook-login-svg,
-.google-login-svg {
-  fill: $white;
-  height: 1em;
-  margin: 0.5em;
-  transition: all 0.5s ease-in-out;
-  width: 1em;
-}
-
 .upload-button-svg {
   fill: $white;
   float: left;
@@ -3171,27 +3062,6 @@ main {
   visibility: hidden;
 }
 
-.privacy-policy {
-  color: $gray-11;
-  font-size: 0.75em;
-  margin: 3rem 0 0;
-}
-
-.privacy-policy a {
-  color: $primary-1;
-  font-weight: bold;
-}
-
-.error-message {
-  align-items: center;
-  color: rgba(239, 71, 71, 0.6);
-  display: flex;
-  font-size: 0.75em;
-  font-weight: bold;
-  height: 3rem;
-  line-height: 4;
-}
-
 .sitetop-bg {
   background: $secondary-2-1;
 }
@@ -3275,10 +3145,6 @@ main {
     max-width: 225px;
   }
   
-  .form-caption h2 { 
-    font-size: 1.15em; 
-  }
-  
   .user-block-avatar { 
     margin: .5em 0; 
   }
@@ -3309,10 +3175,6 @@ main {
   
   aside { 
     margin-top: 2em; 
-  }
-  
-  .login-wrapper { 
-    width: 80%; 
   }
   
   .user-profile { 
@@ -3444,18 +3306,6 @@ main {
   .post-buttons-changed, 
   .suggest-buttons p { 
     margin: .5em .75em 0; 
-  }
-}
-
-@media (max-width: 374px) {
-  .remember {
-    font-size: .875em;
-    height: 3rem;
-    line-height: 3rem;
-  }
-  
-  .social-btn .right-block { 
-    font-size: .875em; 
   }
 }
 

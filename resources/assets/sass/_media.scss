@@ -37,12 +37,6 @@
     max-width: 225px;
   }
 
-  .form-caption {
-    h2 {
-      font-size: 1.15em;
-    }
-  }
-
   .user-block-avatar {
     margin: .5em 0;
   }
@@ -107,10 +101,6 @@
 
   aside {
     margin-top: 2em;
-  }
-
-  .login-wrapper {
-    width: 80%;
   }
 
   .user-profile {
@@ -197,20 +187,6 @@
   .post-buttons, .post-buttons-changed, .suggest-buttons {
     p {
       margin: .5em .75em 0;
-    }
-  }
-}
-
-@media only screen and (max-width: 374px) {
-  .remember {
-    font-size: .875em;
-    height: 3rem;
-    line-height: 3rem;
-  }
-
-  .social-btn {
-    .right-block {
-      font-size: .875em;
     }
   }
 }

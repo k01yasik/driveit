@@ -1607,54 +1607,8 @@ footer {
   }
 }
 
-.login-wrapper {
-  background: $white;
-  padding: 2em;
-  margin: 0 auto;
-  max-width: 450px;
-
-  @media only screen and (max-width: 600px) {
-    max-width: 340px;
-    margin: 0 auto;
-  }
-}
-
-.height-3 {
-  line-height: 3em;
-}
-
-.line-height-1-2 {
-  line-height: 1.5;
-}
-
-.form-caption {
-  h2, h3 {
-    margin: 0;
-    font-weight: normal;
-  }
-
-  h2 {
-    text-transform: uppercase;
-  }
-}
-
 .margin-bottom-2 {
   margin-bottom: 2em;
-}
-
-.margin-top-3 {
-  margin-top: 3em;
-}
-
-.form-body {
-  input {
-    height: 3em;
-    line-height: 3em;
-  }
-
-  input[type=checkbox] {
-    float: left;
-  }
 }
 
 input[type=checkbox], input[type=radio] {
@@ -1663,12 +1617,6 @@ input[type=checkbox], input[type=radio] {
   &+label {
     display: inline-block;
   }
-}
-
-.submit-form {
-  height: 3em;
-  display: block;
-  width: 100%;
 }
 
 .profile-wrapper {
@@ -1686,60 +1634,6 @@ input[type=checkbox], input[type=radio] {
   @media only screen and (max-width: 424px) {
     margin-bottom: 1em;
     width: 100%;
-  }
-}
-
-.social-btn {
-  width: 100%;
-  margin-bottom: 1em;
-  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px 0 rgba(0,0,0,0.06);
-  border: 0;
-  padding: 0;
-  background: $white;
-  transition: all .5s ease-in-out;
-  border-radius: 3px;
-  height: 3em;
-  line-height: 3em;
-  display: inline-block;
-  font-weight: normal;
-  vertical-align: middle;
-  white-space: nowrap;
-  color: $white;
-
-  &:hover {
-    background: $primary-1;
-
-    .left-block {
-      background: $white;
-    }
-
-    .facebook-login-svg, .google-login-svg {
-      fill: $primary-1;
-    }
-
-    .right-block {
-      color: $white;
-    }
-  }
-
-  .left-block {
-    margin: .5em;
-    background: $primary-1;
-    border-radius: 3px;
-  }
-
-  .left-block, .left-block i {
-    transition: all .5s ease-in-out;
-    float: left;
-    width: 2em;
-    height: 2em;
-  }
-
-  .right-block {
-    transition: all .5s ease-in-out;
-    color: $gray-2;
-    float: left;
-    margin-left: 1.5em;
   }
 }
 
@@ -3053,13 +2947,6 @@ main {
   margin: .5em;
 }
 
-.facebook-login-svg, .google-login-svg {
-  width: 1em;
-  fill: $white;
-  margin: .5em;
-  transition: all .5s ease-in-out;
-}
-
 .upload-button-svg {
   float: left;
   fill: $white;
@@ -3211,27 +3098,6 @@ main {
 
 .grecaptcha-badge {
   visibility: hidden;
-}
-
-.privacy-policy {
-  margin: 3rem 0 0;
-  font-size: .75em;
-  color: $gray-11;
-
-  a {
-    color: $primary-1;
-    font-weight: bold;
-  }
-}
-
-.error-message {
-  color: rgb(239 71 71 / 60%);
-  height: 3rem;
-  line-height: 4;
-  font-size: .75em;
-  display: flex;
-  align-items: center;
-  font-weight: bold;
 }
 
 .sitetop-bg {
