@@ -49,8 +49,12 @@ class PostService
     public function getPaginatedPostsByCategoryId(int $categoryId, int $id): LengthAwarePaginator
     {
         $posts = $this->postRepository->getPaginatedPostsByCategoryId($categoryId, $id, config('pagination.postsPerPage'));
+        $posts = $this->withPaginatedPostStats($posts);
+        $categoryMap = $this->cardPresenter->categoryMap();
 
-        return $this->withPaginatedPostStats($posts);
+        return $posts
+            ->setCollection($posts->getCollection()->map(fn (array $post) => $this->cardPresenter->present($post, $categoryMap)))
+            ->withQueryString();
     }
 
     public function store(PostEntity $postEntity, int $userId, array $postCategoriesId): void
