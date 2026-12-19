@@ -8,7 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="yandex-verification" content="2b915c6348ef147d" />
-        <x-seo.index :title="$seo['title']" :description="$seo['description']" :url="url()->current()" :robots="$seo['robots'] ?? null" />
+        <x-seo.index :title="$seo['title']" :description="$seo['description']" :image="$seo['image'] ?? null" :type="$seo['type'] ?? null" :url="url()->current()" :robots="$seo['robots'] ?? null" />
         <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
         <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
         <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
@@ -40,6 +40,7 @@
         </script>
         @endif
         <x-schema />
+        @stack('head')
     </head>
     <body class="rd-page">
         <a class="rd-skip" href="#latest-posts">{{ ($hideHero ?? false) ? 'К содержимому' : 'К последним записям' }}</a>

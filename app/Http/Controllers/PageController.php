@@ -265,6 +265,7 @@ class PageController extends Controller
     {
         $post = $this->postService->getPostBySlugWithUserData($slug);
         $this->postViewCounter->record($request, $post);
+        $post = $this->cardPresenter->present($post, $this->cardPresenter->categoryMap());
 
         return view('posts.show', [
             'seo' => $this->getPostSeoData($post),

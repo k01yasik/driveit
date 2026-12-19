@@ -6,6 +6,8 @@ import './editor';
 import './small-menu';
 import './rating';
 import './post-stats';
+import './post-share';
+import './comment-editor';
 import './add-comment';
 import './publish-comment';
 import './album-upload-image';
@@ -26,6 +28,3 @@ import './post-chart';
 import './fullpage-image';
 import './flash-messages';
 import './click-menu';
-
-import 'social-likes-next';
-import 'social-likes-next/lib/social-likes_birman.css';

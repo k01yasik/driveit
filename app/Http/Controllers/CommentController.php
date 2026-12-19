@@ -74,6 +74,7 @@ class CommentController extends Controller
         $result = $this->commentService->store($comment);
 
         return response()->json([
+            'id' => $result->id,
             'level' => $result->level,
             'username' => $result->username,
             'avatar' => $result->avatar,

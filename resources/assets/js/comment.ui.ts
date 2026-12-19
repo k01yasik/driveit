@@ -16,19 +16,27 @@ export class CommentUI {
   }
 
   public createCommentHtml(comment: CommentResponse): string {
+    const level = Math.min(Math.max(Number(comment.level) || 0, 0), 5);
+    const id = comment.id ? ` id='comment-${escape(String(comment.id))}'` : '';
+    const username = escape(String(comment.username));
+    const avatar = String(comment.avatar ?? '');
+    const face = avatar && !avatar.includes('user.svg')
+      ? `<span class='rd-ava'><img src='${escape(avatar)}' alt='${username}' /></span>`
+      : `<span class='rd-ava'>${escape(username.slice(0, 2).toUpperCase())}</span>`;
+    const body = /</.test(comment.message) ? comment.message : `<p>${escape(String(comment.message))}</p>`;
     return `
-      <div class='comment-item level-${escape(String(comment.level))}' data-level='${escape(String(comment.level))}'>
-        <div class='header'>
-          <a href='${escape(String(comment.url))}' class='user-avatar-link header-item'>
-            <img src='${escape(String(comment.avatar))}' class='user-avatar' alt='${escape(String(comment.username))}' />
+      <article${id} class='comment-item rd-comment level-${level}' data-level='${level}' style='--comment-level: ${level}'>
+        <header class='rd-comment__head'>
+          <a href='${escape(String(comment.url))}' class='rd-comment__author'>
+            ${face}
+            <span class='rd-comment__author-text'><strong>${username}</strong><span>@${username}</span></span>
           </a>
-          <a href='${escape(String(comment.url))}' class='post-author header-item'>${escape(String(comment.username))}</a>
-          <div class='right'>${escape(String(comment.created_at))}</div>
+          <time class='rd-comment__time'>${escape(String(comment.created_at))}</time>
+        </header>
+        <div class='rd-comment__body'>
+          ${body}
         </div>
-        <div class='body'>
-          ${comment.message}
-        </div>
-      </div>
+      </article>
     `;
   }
 

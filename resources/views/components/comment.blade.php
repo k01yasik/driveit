@@ -1,26 +1,38 @@
-<div id="comment-{{ $comment['id'] }}" class="comment-item level-{{ $comment['level'] }}" data-level="{{ $comment['level'] }}">
-    <div class="comment-header">
-        <a href="{{ route('user.profile', ['username' => $comment['user']['username']]) }}" class="user-avatar-link header-item">
-            <img src="{{ $comment['user']['profile']['avatar'] ?? asset('storage/avatars/user.svg') }}" class="user-avatar" alt="{{ $comment['user']['username'] }}" />
+@php
+    $profile = $comment['user']['profile'] ?? [];
+    $authorName = trim(($profile['first_name'] ?? '') . ' ' . ($profile['last_name'] ?? '')) ?: $comment['user']['username'];
+    $isOwn = auth()->check() && (int) auth()->id() === (int) $comment['user_id'];
+    $isVerified = (int) $comment['is_verified'] === 1;
+@endphp
+<article id="comment-{{ $comment['id'] }}" class="comment-item rd-comment level-{{ $comment['level'] }}" data-level="{{ $comment['level'] }}" style="--comment-level: {{ min((int) $comment['level'], 5) }}">
+    <header class="rd-comment__head">
+        <a class="rd-comment__author" href="{{ route('user.profile', ['username' => $comment['user']['username']]) }}">
+            <x-rd.ava :name="$authorName" :avatar="$profile['avatar'] ?? null" />
+            <span class="rd-comment__author-text">
+                <strong>{{ $authorName }}</strong>
+                <span>{{ '@' . $comment['user']['username'] }}</span>
+            </span>
         </a>
-        <a href="{{ route('user.profile', ['username' => $comment['user']['username']]) }}" class="post-author header-item">{{ $comment['user']['username'] }}</a>
-        <div class="right">{{ $comment['created_at'] }}</div>
-        @if (auth()->check() && (int) auth()->id() === (int) $comment['user_id'])
-            <a href="{{ route('user.comment.edit', [$comment['user']['username'], $comment['id']]) }}">{{ __('Edit comment') }}</a>
-        @endif
-        @if ($comment['level'] < 3 && $comment['is_verified'] == 1 && $authenticated)
-            <div class="right reply-button" data-level="{{ $comment['level'] }}" data-parent="{{ $comment['id'] }}">{{ __('Reply') }}</div>
-        @endif
-    </div>
-    <div class="body">
-        @if ( $comment['is_verified'] == 1)
+        <time class="rd-comment__time">{{ $comment['created_at'] }}</time>
+    </header>
+    <div class="rd-comment__body">
+        @if ($isVerified)
             {!! $comment['message'] !!}
         @else
-            <p>{{ __('Comment was sent for moderation.') }}</p>
+            <p>Комментарий отправлен на модерацию.</p>
         @endif
     </div>
-</div>
-
+    @if ($isOwn || ($comment['level'] < 3 && $isVerified && $authenticated))
+        <footer class="rd-comment__actions">
+            @if ($isOwn)
+                <a class="rd-comment__action" href="{{ route('user.comment.edit', [$comment['user']['username'], $comment['id']]) }}">Редактировать</a>
+            @endif
+            @if ($comment['level'] < 3 && $isVerified && $authenticated)
+                <button type="button" class="rd-comment__action reply-button" data-level="{{ $comment['level'] }}" data-parent="{{ $comment['id'] }}">Ответить</button>
+            @endif
+        </footer>
+    @endif
+</article>
 @foreach ($comment['children'] ?? [] as $reply)
     @include('components.comment', ['comment' => $reply])
 @endforeach

@@ -44,6 +44,10 @@ class PageControllerTest extends TestCase
             ->method('record')
             ->with($this->isInstanceOf(Request::class), $expectedPost);
 
+        $presenter = $this->createStub(PostCardPresenter::class);
+        $presenter->method('categoryMap')->willReturn([]);
+        $presenter->method('present')->willReturnCallback(fn (array $post) => $post);
+
         $controller = new PageController(
             $seoService,
             $commentService,
@@ -52,7 +56,7 @@ class PageControllerTest extends TestCase
             $suggestsService,
             $this->createStub(CategoryService::class),
             $viewCounter,
-            $this->createStub(PostCardPresenter::class),
+            $presenter,
         );
 
         $response = $controller->show(Request::create('/posts/' . $postSlug), $postSlug);

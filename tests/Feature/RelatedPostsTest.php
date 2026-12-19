@@ -39,8 +39,10 @@ class RelatedPostsTest extends TestCase
         $this->assertSame([$saved->id, $bestMatch->id, $match->id], array_column($cards, 'id'));
         $this->assertSame(1, $cards[2]['rating_count']);
         $this->assertTrue($cards[2]['viewer_voted']);
-        $response->assertSee(asset('storage/avatars/user.svg'))
-            ->assertDontSee(route('posts.show', $unrelated->slug));
+        $response->assertSee('rd-post-related', false)
+            ->assertSee(route('posts.show', ['slug' => $saved->slug]), false)
+            ->assertSee(route('posts.show', ['slug' => $bestMatch->slug]), false)
+            ->assertDontSee(route('posts.show', ['slug' => $unrelated->slug]));
     }
 
     public function test_recommendations_follow_visibility_and_category_changes_without_rebuilding_links(): void
