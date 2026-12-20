@@ -55,12 +55,12 @@
         bottom: 10px;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 4px 9px;
+        gap: 4px;
+        padding: 4px 8px;
         border-radius: 10px;
         background: #ffffffdd;
         color: $rd-ink;
-        font-size: 12px;
+        @include rd-text(12px);
         font-weight: 700;
         backdrop-filter: blur(4px);
 
@@ -70,15 +70,14 @@
     &__body {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 12px 14px 14px;
+        gap: 12px;
+        padding: 12px 16px 16px;
     }
 
     &__name {
         color: $rd-ink;
-        font-size: 16px;
+        @include rd-text(16px);
         font-weight: 700;
-        line-height: 1.25;
         overflow-wrap: anywhere;
     }
 
@@ -103,37 +102,36 @@
 
 .rd-album-form-card {
     display: grid;
-    gap: 14px;
-    padding: 22px;
+    gap: 16px;
+    padding: 24px;
     border: 1px solid $rd-line;
     border-radius: 20px;
     background: $rd-card;
     box-shadow: $rd-shadow;
 
     h1 {
-        font-size: 22px;
+        @include rd-text(22px);
         font-weight: 800;
-        line-height: 1.2;
     }
 
-    form { display: grid; gap: 10px; }
+    form { display: grid; gap: 12px; }
 
     &__label {
         color: #514764;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 700;
     }
 
     &__input {
         width: 100%;
         min-height: 44px;
-        padding: 10px 14px;
+        padding: 12px 16px;
         border: 1px solid $rd-line;
         border-radius: 12px;
         background: #fbf8fb;
         color: $rd-ink;
         font: inherit;
-        font-size: 15px;
+        @include rd-text(15px);
 
         &:focus {
             border-color: #b79be0;
@@ -146,20 +144,19 @@
 
     &__hint {
         color: #6d627c;
-        font-size: 13px;
-        line-height: 1.4;
+        @include rd-text(13px);
     }
 
     &__error {
         color: #a92c20;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 600;
     }
 
     &__actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 12px;
         margin-top: 4px;
     }
 }
@@ -175,13 +172,13 @@
 
 .rd-album-upload {
     display: grid;
-    gap: 10px;
+    gap: 12px;
 
     &__zone {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding: 16px 18px;
+        gap: 16px;
+        padding: 16px 20px;
         border: 1.5px dashed #cbb6e6;
         border-radius: 18px;
         background: #faf7fd;
@@ -216,10 +213,9 @@
         gap: 2px;
         min-width: 0;
         color: #6d627c;
-        font-size: 13px;
-        line-height: 1.35;
+        @include rd-text(13px);
 
-        strong { color: $rd-ink; font-size: 15px; }
+        strong { color: $rd-ink; @include rd-text(15px); }
     }
 
     &__progress {
@@ -230,7 +226,7 @@
 
     &__error {
         color: #a92c20;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 600;
     }
 }
@@ -238,7 +234,7 @@
 .rd-album-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 14px;
+    gap: 16px;
 }
 
 .rd-photo {
@@ -279,7 +275,7 @@
         top: 10px;
         right: 10px;
         display: flex;
-        gap: 6px;
+        gap: 8px;
         opacity: 0;
         transition: opacity .15s;
     }
@@ -312,11 +308,11 @@
         position: absolute;
         top: 10px;
         left: 10px;
-        padding: 4px 10px;
+        padding: 4px 12px;
         border-radius: 10px;
         background: $rd-purple;
         color: #fff;
-        font-size: 11px;
+        @include rd-text(11px);
         font-weight: 700;
         letter-spacing: .02em;
     }
@@ -325,19 +321,19 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        padding: 8px 10px;
+        padding: 8px 12px;
     }
 
     &__like {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 5px 10px;
+        gap: 8px;
+        padding: 4px 12px;
         border: 1px solid $rd-line;
         border-radius: 12px;
         background: #fff;
         color: #6d627c;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 700;
         cursor: pointer;
         transition: color .15s, border-color .15s, background .15s;
@@ -377,12 +373,11 @@
     // остаётся видимой, когда фото уже есть.
     &[hidden] { display: none; }
 
-    h2 { font-size: 18px; font-weight: 700; }
+    h2 { @include rd-text(18px); font-weight: 700; }
 
     p {
         color: #6d627c;
-        font-size: 14px;
-        line-height: 1.45;
+        @include rd-text(14px);
     }
 }
 
@@ -467,7 +462,7 @@
         grid-column: 2;
         grid-row: 2;
         color: #ffffffcc;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 600;
     }
 }
@@ -478,20 +473,20 @@
     .rd-albums-grid,
     .rd-album-grid {
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 10px;
+        gap: 12px;
     }
 
     .rd-album-form-card { padding: 16px; }
 
     .rd-album-toolbar { width: 100%; }
 
-    .rd-album-upload__zone { padding: 14px; }
+    .rd-album-upload__zone { padding: 16px; }
 
     .rd-lightbox[open] { padding: 56px 8px 12px; }
 
     .rd-lightbox__nav {
         width: 38px;
         height: 38px;
-        font-size: 26px;
+        @include rd-text(26px);
     }
 }

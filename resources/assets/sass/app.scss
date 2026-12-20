@@ -1,12 +1,8 @@
 @use 'normalize-scss/sass/normalize/import-now';
-@use 'grid';
-@use 'custom';
-@use 'media';
-@use 'card';
-@use 'admin';
-@use 'rating';
-@use 'interactions';
-@use 'profile';
+
+// Стили DriveIt: только rd-слой. Легаси-слой (_custom, _main, _admin, _grid, _media,
+// _card, _profile, _rating, _interactions, _variables) удалён — оставшиеся страницы
+// переводятся на rd-разметку.
 @use 'rd-exact';
 
 @use 'rd-header';

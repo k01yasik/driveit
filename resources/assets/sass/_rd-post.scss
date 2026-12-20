@@ -7,14 +7,14 @@
     gap: 20px;
     max-width: 860px;
     margin: 0 auto;
-    padding: 20px 0 30px;
+    padding: 20px 0 32px;
 }
 
 .rd-post {
     display: grid;
     gap: 16px;
     min-width: 0;
-    padding: 20px 24px 22px;
+    padding: 20px 24px 24px;
     border: 1px solid $rd-line;
     border-radius: 20px;
     background: $rd-card;
@@ -23,7 +23,7 @@
     .rd-friends-crumbs { margin-bottom: 2px; }
 }
 
-.rd-post-head { display: grid; gap: 10px; }
+.rd-post-head { display: grid; gap: 12px; }
 .rd-post-car {
     gap: 4px;
     background: #efe8f8;
@@ -32,9 +32,8 @@
     .rd-icon { width: 14px; height: 14px; }
 }
 .rd-post-title {
-    font-size: 34px;
+    @include rd-text(34px);
     font-weight: 900;
-    line-height: 1.12;
     letter-spacing: -.6px;
     overflow-wrap: anywhere;
 }
@@ -43,28 +42,27 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 18px;
+    gap: 12px 20px;
     color: #514764;
-    font-size: 13px;
+    @include rd-text(13px);
 }
 .rd-post-author {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     color: $rd-ink;
     font-weight: 700;
-    .rd-ava { width: 42px; height: 42px; font-size: 15px; }
+    .rd-ava { width: 42px; height: 42px; @include rd-text(15px); }
     &__text {
         display: flex;
         flex-direction: column;
-        line-height: 1.25;
-        span { color: #6d627c; font-size: 12px; font-weight: 500; }
+        span { color: #6d627c; @include rd-text(12px); font-weight: 500; }
     }
 }
 .rd-post-meta__item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     .rd-icon { width: 16px; height: 16px; color: #6d627c; }
 }
 
@@ -81,11 +79,11 @@
     align-items: center;
     gap: 8px 16px;
     color: #514764;
-    font-size: 13px;
+    @include rd-text(13px);
     &__item {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         .rd-icon { width: 18px; height: 18px; color: #6d627c; }
     }
 }
@@ -94,22 +92,22 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
-    &__metrics { gap: 10px 16px; }
+    gap: 12px 16px;
+    &__metrics { gap: 12px 16px; }
     &__comments:hover { color: $rd-purple; }
 }
 
 .rd-post-vote {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-height: 32px;
-    padding: 5px 12px;
+    padding: 4px 12px;
     border: 1px solid $rd-line;
     border-radius: 10px;
     background: #faf7fc;
     color: #514764;
-    font-size: 13px;
+    @include rd-text(13px);
     font-weight: 700;
     transition: border-color .15s, color .15s, background .15s;
     .rd-icon { width: 18px; height: 18px; color: #6d627c; }
@@ -128,7 +126,7 @@
         padding-left: 8px;
         border-left: 1px solid $rd-line;
         color: #6d627c;
-        font-size: 12px;
+        @include rd-text(12px);
         font-weight: 500;
     }
 }
@@ -138,7 +136,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    &__label { margin-right: 2px; color: #6d627c; font-size: 12px; font-weight: 700; }
+    &__label { margin-right: 2px; color: #6d627c; @include rd-text(12px); font-weight: 700; }
     &__btn {
         display: inline-flex;
         align-items: center;
@@ -153,30 +151,29 @@
         .rd-icon { width: 18px; height: 18px; }
         &:hover { border-color: #d9c9ef; background: #f7f2fc; }
     }
-    &__status { flex-basis: 100%; color: $rd-purple; font-size: 12px; font-weight: 700; }
+    &__status { flex-basis: 100%; color: $rd-purple; @include rd-text(12px); font-weight: 700; }
 }
 
 .rd-post-body {
     max-width: 720px;
-    font-size: 16px;
-    line-height: 1.7;
+    @include rd-text(16px);
     color: #211a34;
     overflow-wrap: anywhere;
 
-    > * + * { margin-top: 14px; }
+    > * + * { margin-top: 16px; }
     p { margin: 0; }
-    h2 { margin-top: 26px; font-size: 26px; font-weight: 900; line-height: 1.15; letter-spacing: -.4px; }
-    h3 { margin-top: 22px; font-size: 20px; font-weight: 800; line-height: 1.2; }
-    h4 { margin-top: 18px; font-size: 17px; font-weight: 700; }
-    ul, ol { margin: 14px 0 0; padding-left: 24px; }
+    h2 { margin-top: 28px; @include rd-text(26px); font-weight: 900; letter-spacing: -.4px; }
+    h3 { margin-top: 24px; @include rd-text(20px); font-weight: 800; }
+    h4 { margin-top: 20px; @include rd-text(17px); font-weight: 700; }
+    ul, ol { margin: 16px 0 0; padding-left: 24px; }
     ul { list-style: disc; }
     ol { list-style: decimal; }
-    li + li { margin-top: 6px; }
+    li + li { margin-top: 8px; }
     a { color: $rd-purple; text-decoration: underline; text-underline-offset: 2px; }
     strong, b { font-weight: 700; }
     blockquote {
         margin: 16px 0 0;
-        padding: 10px 16px;
+        padding: 12px 16px;
         border-left: 3px solid #b79be0;
         border-radius: 0 12px 12px 0;
         background: #f7f2fc;
@@ -184,12 +181,12 @@
     }
     img { max-width: 100%; height: auto; margin: 16px 0 0; border-radius: 14px; }
     figure { margin: 16px 0 0; }
-    figcaption { margin-top: 6px; color: #6d627c; font-size: 12px; }
-    code { padding: 1px 5px; border-radius: 6px; background: #f0edf4; font-size: .9em; }
-    pre { overflow-x: auto; padding: 12px 14px; border-radius: 12px; background: #f0edf4; }
+    figcaption { margin-top: 8px; color: #6d627c; @include rd-text(12px); }
+    code { padding: 1px 4px; border-radius: 6px; background: #f0edf4; font-size: .9em; }
+    pre { overflow-x: auto; padding: 12px 16px; border-radius: 12px; background: #f0edf4; }
     pre code { padding: 0; background: none; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 8px 10px; border: 1px solid $rd-line; text-align: left; }
+    table { width: 100%; border-collapse: collapse; @include rd-text(14px); }
+    th, td { padding: 8px 12px; border: 1px solid $rd-line; text-align: left; }
     th { background: #f7f2fc; }
     iframe, video { max-width: 100%; border-radius: 14px; }
 }
@@ -217,26 +214,26 @@
     justify-content: center;
     min-width: 26px;
     height: 22px;
-    margin-left: 6px;
+    margin-left: 8px;
     padding: 0 8px;
     border-radius: 11px;
     background: #efe8f8;
     color: $rd-purple;
-    font-size: 13px;
+    @include rd-text(13px);
     font-weight: 700;
     vertical-align: middle;
 }
 .rd-post-flash {
-    padding: 10px 14px;
+    padding: 12px 16px;
     border: 1px solid #d9c9ef;
     border-radius: 12px;
     background: #f7f2fc;
     color: $rd-purple;
-    font-size: 13px;
+    @include rd-text(13px);
     font-weight: 700;
 }
-.rd-comments { display: grid; gap: 10px; }
-.rd-post-empty { padding: 18px 20px; color: #6d627c; }
+.rd-comments { display: grid; gap: 12px; }
+.rd-post-empty { padding: 20px 20px; color: #6d627c; }
 
 .rd-comment {
     display: grid;
@@ -255,28 +252,26 @@
         align-items: center;
         gap: 8px;
         color: $rd-ink;
-        .rd-ava { width: 32px; height: 32px; font-size: 12px; }
+        .rd-ava { width: 32px; height: 32px; @include rd-text(12px); }
     }
     &__author-text {
         display: flex;
         flex-direction: column;
-        line-height: 1.2;
-        font-size: 13px;
-        span { color: #6d627c; font-size: 11px; font-weight: 500; }
+        @include rd-text(13px);
+        span { color: #6d627c; @include rd-text(11px); font-weight: 500; }
     }
-    &__time { margin-left: auto; color: #6d627c; font-size: 11px; white-space: nowrap; }
+    &__time { margin-left: auto; color: #6d627c; @include rd-text(11px); white-space: nowrap; }
     &__body {
         color: #211a34;
-        font-size: 14px;
-        line-height: 1.55;
+        @include rd-text(14px);
         overflow-wrap: anywhere;
         p { margin: 0; }
-        p + p { margin-top: 6px; }
+        p + p { margin-top: 8px; }
         a { color: $rd-purple; text-decoration: underline; }
-        img { max-width: 100%; margin-top: 6px; border-radius: 10px; }
+        img { max-width: 100%; margin-top: 8px; border-radius: 10px; }
         blockquote {
-            margin: 6px 0 0;
-            padding: 6px 12px;
+            margin: 8px 0 0;
+            padding: 8px 12px;
             border-left: 3px solid #b79be0;
             border-radius: 0 8px 8px 0;
             background: #f7f2fc;
@@ -288,7 +283,7 @@
         border: 0;
         background: none;
         color: $rd-purple;
-        font-size: 12px;
+        @include rd-text(12px);
         font-weight: 700;
         cursor: pointer;
         &:hover { text-decoration: underline; }
@@ -299,8 +294,8 @@
     display: grid;
     gap: 12px;
     justify-items: start;
-    padding: 18px 20px;
-    p { color: #514764; font-size: 14px; }
+    padding: 20px 20px;
+    p { color: #514764; @include rd-text(14px); }
     &__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 }
 
@@ -308,7 +303,7 @@
 .rd-comment-form {
     display: grid;
     gap: 8px;
-    padding: 12px 14px 14px;
+    padding: 12px 16px 16px;
     border: 1px solid $rd-line;
     border-radius: 16px;
     background: $rd-card;
@@ -326,7 +321,7 @@
         border-radius: 8px;
         background: transparent;
         color: #514764;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 700;
         .rd-icon { width: 16px; height: 16px; }
         &:hover { border-color: $rd-line; background: #f7f2fc; color: $rd-purple; }
@@ -335,31 +330,30 @@
         min-height: 96px;
         max-height: 360px;
         overflow-y: auto;
-        padding: 10px 12px;
+        padding: 12px 12px;
         border: 1px solid $rd-line;
         border-radius: 12px;
         background: #fff;
         color: #211a34;
-        font-size: 14px;
-        line-height: 1.5;
+        @include rd-text(14px);
         outline: none;
         &:focus { border-color: #b79be0; box-shadow: 0 0 0 3px #49109622; }
         p { margin: 0; }
-        p + p { margin-top: 6px; }
+        p + p { margin-top: 8px; }
         blockquote {
-            margin: 6px 0 0;
-            padding: 6px 12px;
+            margin: 8px 0 0;
+            padding: 8px 12px;
             border-left: 3px solid #b79be0;
             border-radius: 0 8px 8px 0;
             background: #f7f2fc;
         }
         ul { list-style: disc; padding-left: 20px; }
         ol { list-style: decimal; padding-left: 20px; }
-        img { max-width: 100%; margin-top: 6px; border-radius: 10px; }
+        img { max-width: 100%; margin-top: 8px; border-radius: 10px; }
         a { color: $rd-purple; text-decoration: underline; }
     }
-    &__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    &__hint { color: #6d627c; font-size: 12px; }
+    &__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    &__hint { color: #6d627c; @include rd-text(12px); }
     &__foot .rd-btn { margin-left: auto; }
 }
 
@@ -367,44 +361,44 @@
 .rd-comment-edit { max-width: 720px; }
 .rd-comment-edit-form {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     padding: 20px 24px;
     border: 1px solid $rd-line;
     border-radius: 20px;
     background: $rd-card;
     box-shadow: $rd-shadow;
 
-    &__label { font-size: 13px; font-weight: 700; }
+    &__label { @include rd-text(13px); font-weight: 700; }
     &__input {
         width: 100%;
         min-height: 180px;
-        padding: 12px 14px;
+        padding: 12px 16px;
         border: 1px solid $rd-line;
         border-radius: 12px;
         background: #fff;
         color: $rd-ink;
-        font: 15px/1.55 'Roboto', 'Segoe UI', sans-serif;
+        font: 15px/24px 'Roboto', 'Segoe UI', sans-serif;
         resize: vertical;
         &:focus { outline: none; border-color: #b79be0; box-shadow: 0 0 0 3px #49109622; }
     }
-    &__hint { color: #6d627c; font-size: 12px; }
-    &__error { color: #a92c20; font-size: 13px; font-weight: 700; }
+    &__hint { color: #6d627c; @include rd-text(12px); }
+    &__error { color: #a92c20; @include rd-text(13px); font-weight: 700; }
     &__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 }
 
 @media (max-width: 700px) {
-    .rd-post { padding: 16px 14px 18px; border-radius: 16px; }
-    .rd-post-title { font-size: 26px; }
+    .rd-post { padding: 16px 16px 20px; border-radius: 16px; }
+    .rd-post-title { @include rd-text(26px); }
     .rd-post-cover img { max-height: 360px; }
     .rd-post-body {
-        font-size: 15px;
-        h2 { font-size: 22px; }
-        h3 { font-size: 18px; }
+        @include rd-text(15px);
+        h2 { @include rd-text(22px); }
+        h3 { @include rd-text(18px); }
     }
     .rd-comment {
         margin-left: calc(min(var(--comment-level, 0), 5) * 10px);
-        padding: 10px 12px;
+        padding: 12px 12px;
     }
     .rd-post-vote__hint { display: none; }
-    .rd-comment-edit-form { padding: 16px 14px; border-radius: 16px; }
+    .rd-comment-edit-form { padding: 16px 16px; border-radius: 16px; }
 }

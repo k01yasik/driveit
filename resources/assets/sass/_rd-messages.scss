@@ -18,9 +18,9 @@
 .rd-dialog {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     min-width: 0;
-    padding: 14px 16px;
+    padding: 16px 16px;
     border: 1px solid $rd-line;
     border-radius: 20px;
     background: $rd-card;
@@ -53,18 +53,17 @@
     }
 
     &__name {
-        font-size: 16px;
+        @include rd-text(16px);
         font-weight: 700;
-        line-height: 1.25;
         overflow-wrap: anywhere;
     }
 
-    &__login { color: #6d627c; font-size: 13px; }
+    &__login { color: #6d627c; @include rd-text(13px); }
 
     &__time {
         margin-left: auto;
         color: #6d627c;
-        font-size: 12px;
+        @include rd-text(12px);
         white-space: nowrap;
     }
 
@@ -73,8 +72,7 @@
         min-width: 0;
         overflow: hidden;
         color: #514764;
-        font-size: 13px;
-        line-height: 1.35;
+        @include rd-text(13px);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -88,11 +86,11 @@
         justify-content: center;
         min-width: 24px;
         height: 24px;
-        padding: 0 7px;
+        padding: 0 8px;
         border-radius: 12px;
         background: $rd-orange;
         color: #fff;
-        font-size: 12px;
+        @include rd-text(12px);
         font-weight: 700;
     }
 }
@@ -110,7 +108,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 14px 16px;
+        padding: 16px 16px;
         border-bottom: 1px solid $rd-line;
     }
 
@@ -127,14 +125,14 @@
 
     &__who { display: flex; flex-direction: column; min-width: 0; }
 
-    &__name { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+    &__name { @include rd-text(16px); font-weight: 700; overflow-wrap: anywhere; }
 
-    &__login { color: #6d627c; font-size: 13px; }
+    &__login { color: #6d627c; @include rd-text(13px); }
 
     &__messages {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
         max-height: min(60vh, 560px);
         padding: 16px;
         overflow-y: auto;
@@ -143,11 +141,11 @@
 
     &__older {
         align-self: center;
-        padding: 6px 12px;
+        padding: 8px 12px;
         border-radius: 10px;
         background: #f0e8fa;
         color: $rd-purple;
-        font-size: 13px;
+        @include rd-text(13px);
         font-weight: 700;
 
         &:hover { filter: brightness(.95); }
@@ -156,14 +154,14 @@
     &__empty {
         margin: auto;
         color: #6d627c;
-        font-size: 14px;
+        @include rd-text(14px);
         text-align: center;
     }
 
     &__form {
         display: flex;
         align-items: flex-end;
-        gap: 10px;
+        gap: 12px;
         padding: 12px 16px;
         border-top: 1px solid $rd-line;
     }
@@ -173,14 +171,13 @@
         min-width: 0;
         min-height: 42px;
         max-height: 140px;
-        padding: 10px 12px;
+        padding: 12px 12px;
         border: 1px solid $rd-line;
         border-radius: 12px;
         background: #fbf8fb;
         color: $rd-ink;
         font: inherit;
-        font-size: 14px;
-        line-height: 1.4;
+        @include rd-text(14px);
         resize: none;
 
         &::placeholder { color: #8f859d; }
@@ -195,13 +192,13 @@
     &__hint {
         padding: 0 16px 12px;
         color: #8f859d;
-        font-size: 12px;
+        @include rd-text(12px);
     }
 
     &__error {
         padding: 0 16px 12px;
         color: #a92c20;
-        font-size: 13px;
+        @include rd-text(13px);
     }
 
     &__locked {
@@ -210,10 +207,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 14px 16px;
+        padding: 16px 16px;
         border-top: 1px solid $rd-line;
         color: #514764;
-        font-size: 14px;
+        @include rd-text(14px);
     }
 
     &__locked-actions {
@@ -235,7 +232,7 @@
     &__avatar {
         flex: 0 0 auto;
 
-        .rd-ava { width: 34px; height: 34px; font-size: 12px; }
+        .rd-ava { width: 34px; height: 34px; @include rd-text(12px); }
 
         img {
             display: block;
@@ -254,16 +251,15 @@
     }
 
     &__text {
-        padding: 10px 14px;
+        padding: 12px 16px;
         border: 1px solid $rd-line;
         border-radius: 16px;
         background: #fff;
         color: $rd-ink;
-        font-size: 14px;
-        line-height: 1.45;
+        @include rd-text(14px);
         overflow-wrap: anywhere;
 
-        p { margin: 0 0 6px; }
+        p { margin: 0 0 8px; }
         p:last-child { margin-bottom: 0; }
         img { max-width: 100%; height: auto; margin: 4px 0; border-radius: 10px; }
         a { color: $rd-purple; text-decoration: underline; }
@@ -278,7 +274,7 @@
         a { color: #fff; }
     }
 
-    &__time { color: #8f859d; font-size: 11px; }
+    &__time { color: #8f859d; @include rd-text(11px); }
 
     &--own &__time { text-align: right; }
 }

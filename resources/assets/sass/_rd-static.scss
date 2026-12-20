@@ -6,12 +6,11 @@
     gap: 12px;
     max-width: 860px;
     margin: 0 auto;
-    padding: 8px 0 30px;
+    padding: 8px 0 32px;
 
     &__head h1 {
-        font-size: 27px;
+        @include rd-text(27px);
         font-weight: 900;
-        line-height: 1.12;
         letter-spacing: -.4px;
     }
 
@@ -25,11 +24,10 @@
 
     &__prose {
         color: #211a34;
-        font-size: 15px;
-        line-height: 1.65;
+        @include rd-text(15px);
         overflow-wrap: anywhere;
 
-        > * + * { margin-top: 14px; }
+        > * + * { margin-top: 16px; }
 
         a {
             color: $rd-purple;
@@ -48,7 +46,7 @@
 
         li {
             position: relative;
-            padding-left: 30px;
+            padding-left: 32px;
             counter-increment: rd-rule;
 
             &::before {
@@ -77,14 +75,13 @@
     gap: 12px;
     max-width: 860px;
     margin: 0 auto;
-    padding: 8px 0 30px;
+    padding: 8px 0 32px;
 
     .rd-section-head { margin: 4px 0 0; }
 
     .rd-section-head h1 {
-        font-size: 27px;
+        @include rd-text(27px);
         font-weight: 900;
-        line-height: 1.12;
         letter-spacing: -.4px;
     }
 
@@ -99,9 +96,8 @@
     box-shadow: $rd-shadow;
 
     h2 {
-        font-size: 21px;
+        @include rd-text(21px);
         font-weight: 900;
-        line-height: 1.2;
         letter-spacing: -.3px;
         overflow-wrap: anywhere;
     }
@@ -109,9 +105,8 @@
     &__lead {
         margin-top: 8px;
         color: #514764;
-        font-size: 14px;
+        @include rd-text(14px);
         font-weight: 600;
-        line-height: 1.45;
     }
 
     &__body {
@@ -119,8 +114,7 @@
         padding-top: 12px;
         border-top: 1px solid $rd-line;
         color: #211a34;
-        font-size: 14px;
-        line-height: 1.65;
+        @include rd-text(14px);
         overflow-wrap: anywhere;
     }
 }
@@ -131,7 +125,7 @@
     border-radius: 20px;
     background: $rd-card;
     color: #6d627c;
-    font-size: 14px;
+    @include rd-text(14px);
     text-align: center;
 }
 
@@ -139,28 +133,28 @@
     .rd-static-page,
     .rd-news-page {
         .rd-static-page__head h1,
-        .rd-section-head h1 { font-size: 25px; }
+        .rd-section-head h1 { @include rd-text(25px); }
     }
 
-    .rd-static-page__card { padding: 18px; }
+    .rd-static-page__card { padding: 20px; }
 
-    .rd-static-page__prose { font-size: 14px; }
+    .rd-static-page__prose { @include rd-text(14px); }
 
     .rd-news-card { padding: 16px; }
 
-    .rd-news-card h2 { font-size: 19px; }
+    .rd-news-card h2 { @include rd-text(19px); }
 }
 
 @media (max-width: 390px) {
     .rd-static-page,
     .rd-news-page {
         .rd-static-page__head h1,
-        .rd-section-head h1 { font-size: 23px; }
+        .rd-section-head h1 { @include rd-text(23px); }
     }
 
-    .rd-static-page__card { padding: 14px; }
+    .rd-static-page__card { padding: 16px; }
 
-    .rd-news-card { padding: 14px; }
+    .rd-news-card { padding: 16px; }
 
-    .rd-news-empty { padding: 20px 14px; }
+    .rd-news-empty { padding: 20px 16px; }
 }

@@ -1,0 +1,77 @@
+// Вертикальный ритм rd-слоя.
+//
+// Базовая единица — 4px ($rhythm-unit). По ней выровнены:
+//   • межстрочные интервалы: кегль → интерлиньяж из карты $rd-leading (кратный 4px);
+//   • отступы: margin / padding / gap кратны 4px (1–3px остаются только у декоративных
+//     сдвигов-«волосков»).
+// Кегль и интерлиньяж вместе задаёт миксин rd-text(), отступы — функция rd-space().
+// Новые правила писать через эти API, а не через «магические» px: на шкалу опирается
+// тест tests/Unit/Design/VerticalRhythmTest.php.
+//
+// Опорные строки: основной текст 14px/20px (5 × 4px), заголовки 16/24, 20/28, 28/36.
+
+@use 'sass:map';
+@use 'sass:math';
+
+$rhythm-unit: 4px;
+$rd-base-size: 14px;
+$rd-base-leading: 20px; // 5 × 4px — интерлиньяж основного текста
+
+// Шаги шкалы отступов (шаг × $rhythm-unit): 0, 4, 8, 12, 16, 20, 24, 28, 32,
+// 36, 40, 44, 48, 56, 64, 80, 112 px.
+$rd-space-steps: (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 28);
+
+// Кегль → интерлиньяж, кратный 4px. Минимум — 16px (4 строки сетки).
+$rd-leading: (
+    11px: 16px, 12px: 16px, 13px: 20px, 14px: 20px, 15px: 24px, 16px: 24px,
+    17px: 24px, 18px: 24px, 19px: 24px, 20px: 28px, 21px: 28px, 22px: 28px,
+    23px: 28px, 24px: 32px, 25px: 32px, 26px: 32px, 27px: 32px, 28px: 36px,
+    30px: 40px, 34px: 40px, 36px: 44px, 40px: 48px, 44px: 52px, 48px: 56px,
+    52px: 60px, 56px: 64px, 64px: 72px, 72px: 80px, 96px: 104px, 128px: 136px,
+);
+
+// Отступ в шагах сетки: rd-space(3) → 12px.
+@function rd-space($steps) {
+    @return $steps * $rhythm-unit;
+}
+
+// Интерлиньяж для кегля. Неизвестный кегль — ближайшее кратное 4px снизу,
+// но не меньше 16px (≈1.4 от кегля, округлённое вверх до шага сетки).
+@function rd-leading($size) {
+    @if map.has-key($rd-leading, $size) {
+        @return map.get($rd-leading, $size);
+    }
+    @return math.max(16px, math.ceil(math.div($size * 1.4, $rhythm-unit)) * $rhythm-unit);
+}
+
+// Кегль + интерлиньяж из шкалы. Явный $leading — для иконочных глифов (line-height: 1)
+// и прочих не-текстовых случаев.
+@mixin rd-text($size, $leading: null) {
+    font-size: $size;
+    @if $leading {
+        line-height: $leading;
+    } @else {
+        line-height: rd-leading($size);
+    }
+}
+
+// Отладочная сетка базовых линий: @include rd-baseline-grid на body.rd-page,
+// чтобы глазами проверить, что строки текста садятся на шаг сетки.
+@mixin rd-baseline-grid($leading: $rd-base-leading) {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 121, 8, .18) 0,
+        rgba(255, 121, 8, .18) 1px,
+        transparent 1px,
+        transparent $leading
+    );
+}
+
+// Токены шкалы для рантайма (инспектор, будущие компоненты на CSS-переменных).
+.rd-page {
+    --rd-rhythm: #{$rhythm-unit};
+    --rd-base-leading: #{$rd-base-leading};
+    @each $step in $rd-space-steps {
+        --rd-space-#{$step}: #{rd-space($step)};
+    }
+}
