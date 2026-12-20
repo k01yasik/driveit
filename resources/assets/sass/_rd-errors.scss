@@ -1,0 +1,105 @@
+@use 'rd-exact' as *;
+
+// Страницы ошибок 403 и 404 в rd-дизайне: одна карточка по центру
+// с крупным кодом, заголовком, пояснением и действиями.
+.rd-error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 44px 28px 40px;
+    border: 1px solid $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    box-shadow: $rd-shadow;
+    text-align: center;
+
+    &__code {
+        color: $rd-purple;
+        font-size: clamp(72px, 16vw, 128px);
+        font-weight: 900;
+        line-height: .95;
+        letter-spacing: -.04em;
+        background: linear-gradient(120deg, #4b1c8b 20%, #ff7908 120%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    &__title {
+        color: $rd-ink;
+        font-size: 26px;
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -.3px;
+    }
+
+    &__text {
+        max-width: 520px;
+        color: #514764;
+        font-size: 15px;
+        line-height: 1.45;
+    }
+
+    &__list {
+        display: grid;
+        gap: 8px;
+        max-width: 520px;
+        margin: 0;
+        padding: 0;
+        color: #514764;
+        font-size: 14px;
+        line-height: 1.4;
+        text-align: left;
+        counter-reset: rd-error-item;
+
+        li {
+            position: relative;
+            padding: 10px 14px 10px 38px;
+            border: 1px solid $rd-line;
+            border-radius: 12px;
+            background: #fbf8fb;
+            counter-increment: rd-error-item;
+
+            &::before {
+                position: absolute;
+                top: 10px;
+                left: 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: #f0e6fb;
+                color: $rd-purple;
+                content: counter(rd-error-item);
+                font-size: 11px;
+                font-weight: 700;
+            }
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+    }
+}
+
+.rd-content .rd-error-page {
+    margin-top: 32px;
+    margin-bottom: 48px;
+}
+
+@media (max-width: 560px) {
+    .rd-error-page {
+        padding: 32px 16px 28px;
+
+        &__title { font-size: 22px; }
+    }
+}
