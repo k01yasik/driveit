@@ -1,47 +1,90 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('admin-title') · {{ config('app.name') }}</title>
+    <title>@yield('admin-title', 'Панель управления') · DriveIt</title>
     <link rel="icon" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
 </head>
 <body class="admin-page">
-    <a class="admin-skip-link" href="#admin-content">{{ __('Skip to content') }}</a>
-    <header class="admin-topbar">
-        <div class="admin-topbar-inner">
-            <a class="admin-brand" href="{{ route('admin.index') }}">Drive<span>It</span></a>
-            <div class="admin-topbar-links">
-                <a href="{{ route('page.home') }}">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                        <path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/>
-                    </svg>
-                    {{ __('View site') }}
-                </a>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                            <path d="M10 17l5-5-5-5m5 5H3m12-8h5v16h-5"/>
-                        </svg>
-                        {{ __('Log out') }}
-                    </button>
-                </form>
-            </div>
+    @php
+        $administrator = auth()->user();
+        $adminAvatar = $administrator?->profile?->avatar ?: null;
+        $adminName = $administrator?->username ?? 'Admin';
+        $adminNav = \App\Support\AdminNav::items();
+    @endphp
+
+    <a class="admin-skip-link" href="#admin-content">К содержимому</a>
+
+    <header class="admin-header">
+        <div class="admin-header__left">
+            <button type="button" class="admin-menu-toggle" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Меню разделов">
+                <x-admin.icon name="menu" :size="22"/>
+            </button>
+            <a class="admin-header__brand" href="{{ route('admin.index') }}" aria-label="DriveIt — панель управления">
+                <img src="{{ asset('images/admin/logo.png') }}" width="150" height="66" alt="DriveIt">
+            </a>
+            <span class="admin-header__divider" aria-hidden="true"></span>
+            <span class="admin-header__caption">Панель управления</span>
+        </div>
+        <div class="admin-header__right">
+            <form class="admin-header__search" action="{{ route('search.index') }}" method="get" role="search">
+                <x-admin.icon name="search" :size="20"/>
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Поиск" aria-label="Поиск по сайту">
+            </form>
+            <a class="admin-header__site" href="{{ route('page.home') }}">
+                <x-admin.icon name="external" :size="20"/>
+                <span>Открыть сайт</span>
+            </a>
+            <a class="admin-header__bell" href="{{ route('user.notifications', ['username' => $adminName]) }}" aria-label="Уведомления">
+                <x-admin.icon name="bell" :size="24"/>
+                <span class="admin-header__bell-dot" aria-hidden="true"></span>
+            </a>
+            <a class="admin-header__profile" href="{{ route('user.profile', ['username' => $adminName]) }}" aria-label="Профиль администратора">
+                <x-admin.avatar :src="$adminAvatar" :name="$adminName"/>
+                <x-admin.icon name="chevron-down" :size="16"/>
+            </a>
         </div>
     </header>
 
     <div class="admin-shell">
-        <aside class="admin-sidebar">
-            @include('admin.components.panel')
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <nav class="admin-sidebar__nav" aria-label="Разделы админ-панели">
+                <div class="admin-nav">
+                    @foreach ($adminNav as $item)
+                        @if (!empty($item['divider_before']))
+                            <span class="admin-nav__divider" role="separator"></span>
+                        @endif
+                        @php $isActive = request()->routeIs(...$item['active']); @endphp
+                        <a href="{{ route($item['route']) }}"
+                           @class(['admin-nav__link', 'is-active' => $isActive])
+                           @if ($isActive) aria-current="page" @endif>
+                            <span class="admin-nav__icon"><x-admin.icon :name="$item['icon']" :size="24" :stroke="1.9"/></span>
+                            <span class="admin-nav__label">{{ $item['label'] }}</span>
+                            @if (isset($item['count']))
+                                <span @class(['admin-nav__count', 'admin-nav__count--alert' => !empty($item['alert'])])>{{ $item['count'] }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+                <div class="admin-sidebar__art" aria-hidden="true">
+                    <img src="{{ asset('images/admin/sidebar-art.png') }}" width="284" height="320" alt="">
+                </div>
+            </nav>
         </aside>
-        <main class="admin-content" id="admin-content" tabindex="-1">
-            <h1 class="admin-page-title">@yield('admin-title')</h1>
-            @yield('content')
+
+        <main class="admin-main" id="admin-content" tabindex="-1">
+            <div class="admin-main__inner">
+                <div class="admin-page-head">
+                    <h1 class="admin-page-title">@yield('admin-title', 'Панель управления')</h1>
+                    @hasSection('admin-actions')
+                        <div class="admin-page-actions">@yield('admin-actions')</div>
+                    @endif
+                </div>
+                @yield('content')
+            </div>
         </main>
     </div>
 

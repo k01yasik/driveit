@@ -1,6 +1,6 @@
 @use 'rd-exact' as *;
 
-// Статические страницы («О сайте», «Правила ресурса») и публичные новости.
+// Статические страницы («О сайте», «Правила ресурса»).
 .rd-static-page {
     display: grid;
     gap: 12px;
@@ -70,68 +70,8 @@
     }
 }
 
-.rd-news-page {
-    display: grid;
-    gap: 12px;
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 8px 0 32px;
-
-    .rd-section-head { margin: 4px 0 0; }
-
-    .rd-section-head h1 {
-        @include rd-text(27px);
-        font-weight: 900;
-        letter-spacing: -.4px;
-    }
-
-    .rd-pagination { margin-top: 8px; }
-}
-
-.rd-news-card {
-    padding: 20px 24px;
-    border: 1px solid $rd-line;
-    border-radius: 20px;
-    background: $rd-card;
-    box-shadow: $rd-shadow;
-
-    h2 {
-        @include rd-text(21px);
-        font-weight: 900;
-        letter-spacing: -.3px;
-        overflow-wrap: anywhere;
-    }
-
-    &__lead {
-        margin-top: 8px;
-        color: #514764;
-        @include rd-text(14px);
-        font-weight: 600;
-    }
-
-    &__body {
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid $rd-line;
-        color: #211a34;
-        @include rd-text(14px);
-        overflow-wrap: anywhere;
-    }
-}
-
-.rd-news-empty {
-    padding: 28px 24px;
-    border: 1px dashed $rd-line;
-    border-radius: 20px;
-    background: $rd-card;
-    color: #6d627c;
-    @include rd-text(14px);
-    text-align: center;
-}
-
 @media (max-width: 600px) {
-    .rd-static-page,
-    .rd-news-page {
+    .rd-static-page {
         .rd-static-page__head h1,
         .rd-section-head h1 { @include rd-text(25px); }
     }
@@ -140,21 +80,14 @@
 
     .rd-static-page__prose { @include rd-text(14px); }
 
-    .rd-news-card { padding: 16px; }
-
-    .rd-news-card h2 { @include rd-text(19px); }
 }
 
 @media (max-width: 390px) {
-    .rd-static-page,
-    .rd-news-page {
+    .rd-static-page {
         .rd-static-page__head h1,
         .rd-section-head h1 { @include rd-text(23px); }
     }
 
     .rd-static-page__card { padding: 16px; }
 
-    .rd-news-card { padding: 16px; }
-
-    .rd-news-empty { padding: 20px 16px; }
 }

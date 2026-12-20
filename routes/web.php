@@ -16,11 +16,18 @@ use App\Http\Controllers\{
     CommentController,
     DraftController,
     AuthorPostController,
-    AdminController,
+    Admin\OverviewController,
+    Admin\PostsController,
+    Admin\CommentsController,
+    Admin\UsersController,
+    Admin\JournalsController,
+    Admin\RoutesController,
+    Admin\ReportsController,
+    Admin\StatisticsController,
+    Admin\SettingsController,
     RipController,
     AdminCommentController,
     PostController,
-    NewsController,
     SeoController,
     CategoryController,
     RatingController,
@@ -194,16 +201,16 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
 
 // Админ панель
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () use ($pageNumberPattern) {
-    Route::get('/', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('/', [OverviewController::class, 'index'])->name('admin.index');
 
     // Управление пользователями
     Route::prefix('users')->group(function () {
-        Route::get('/', [AdminController::class, 'users'])->name('admin.users');
-        Route::get('/verified', [AdminController::class, 'verified'])->name('admin.verified');
-        Route::get('/unverified', [AdminController::class, 'unverified'])->name('admin.unverified');
-        Route::get('/banned', [AdminController::class, 'banned'])->name('admin.banned');
-        Route::get('/{username}', [AdminController::class, 'show'])->name('admin.user.show');
-        Route::get('/{username}/delete', [AdminController::class, 'delete'])->name('admin.user.delete');
+        Route::get('/', [UsersController::class, 'index'])->name('admin.users');
+        Route::get('/verified', [UsersController::class, 'verified'])->name('admin.verified');
+        Route::get('/unverified', [UsersController::class, 'unverified'])->name('admin.unverified');
+        Route::get('/banned', [UsersController::class, 'banned'])->name('admin.banned');
+        Route::get('/{username}', [UsersController::class, 'show'])->name('admin.user.show');
+        Route::get('/{username}/delete', [UsersController::class, 'delete'])->name('admin.user.delete');
     });
 
     // Баны
@@ -214,8 +221,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
 
     // Управление постами
     Route::prefix('posts')->group(function () use ($pageNumberPattern) {
-        Route::get('/', [AdminController::class, 'posts'])->name('admin.posts');
-        Route::get('/page/{id}', [AdminController::class, 'posts'])->where('id', $pageNumberPattern)->name('admin.posts.paginate');
+        Route::get('/', [PostsController::class, 'index'])->name('admin.posts');
+        Route::get('/page/{id}', [PostsController::class, 'index'])->where('id', $pageNumberPattern)->name('admin.posts.paginate');
         Route::get('/create', [PostController::class, 'create'])->name('admin.posts.create');
         Route::post('/', [PostController::class, 'store'])->name('admin.posts.store');
         Route::get('/{id}/edit', [PostController::class, 'edit'])->name('admin.posts.edit');
@@ -234,13 +241,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
 
     // Управление комментариями
     Route::prefix('comments')->group(function () use ($pageNumberPattern) {
-        Route::get('/', [AdminController::class, 'comments'])->name('admin.comments');
-        Route::get('/page/{id}', [AdminController::class, 'comments'])->where('id', $pageNumberPattern)->name('admin.comments.paginate');
+        Route::get('/', [CommentsController::class, 'index'])->name('admin.comments');
+        Route::get('/page/{id}', [CommentsController::class, 'index'])->where('id', $pageNumberPattern)->name('admin.comments.paginate');
         Route::put('/publish', [AdminCommentController::class, 'publish'])->name('admin.comments.publish');
-        Route::get('/unpublished', [AdminController::class, 'unpublished'])->name('admin.comments.unpublished');
+        Route::get('/unpublished', [CommentsController::class, 'unpublished'])->name('admin.comments.unpublished');
         Route::get('/{comment}/edit', [AdminCommentController::class, 'edit'])->whereNumber('comment')->name('admin.comment.edit');
         Route::patch('/{comment}', [AdminCommentController::class, 'update'])->whereNumber('comment')->name('admin.comment.update');
     });
+
+    // Бортжурналы, маршруты, жалобы, статистика
+    Route::get('/journals', [JournalsController::class, 'index'])->name('admin.journals');
+    Route::get('/routes', [RoutesController::class, 'index'])->name('admin.routes');
+    Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
+    Route::get('/statistics', [StatisticsController::class, 'index'])->name('admin.statistics');
 
     // SEO
     Route::prefix('seo')->group(function () {
@@ -253,15 +266,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::delete('/{id}', [SeoController::class, 'destroy'])->whereNumber('id')->name('seo.destroy');
     });
 
-    // Новости
-    Route::prefix('news')->group(function () {
-        Route::get('/', [NewsController::class, 'adminIndex'])->name('admin.news.index');
-        Route::view('/create', 'news.create')->name('news.create');
-        Route::get('/{news}/edit', [NewsController::class, 'edit'])->whereNumber('news')->name('news.edit');
-        Route::post('/', [NewsController::class, 'store'])->name('news.store');
-        Route::put('/{id}', [NewsController::class, 'update'])->whereNumber('id')->name('news.update');
-        Route::delete('/{id}', [NewsController::class, 'delete'])->whereNumber('id')->name('news.delete');
-        Route::patch('/{id}/toggle', [NewsController::class, 'publishToggle'])->whereNumber('id')->name('news.toggle');
+    // Настройки (6 вкладок)
+    Route::prefix('settings')->group(function () {
+        Route::get('/', [SettingsController::class, 'general'])->name('admin.settings');
+        Route::get('/publications', [SettingsController::class, 'publications'])->name('admin.settings.publications');
+        Route::get('/moderation', [SettingsController::class, 'moderation'])->name('admin.settings.moderation');
+        Route::get('/notifications', [SettingsController::class, 'notifications'])->name('admin.settings.notifications');
+        Route::get('/security', [SettingsController::class, 'security'])->name('admin.settings.security');
+        Route::get('/integrations', [SettingsController::class, 'integrations'])->name('admin.settings.integrations');
     });
 });
 
@@ -272,7 +284,6 @@ Route::middleware('auth')->group(function () {
 });
 
 // Разное
-Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/amp/{slug}', [AmpController::class, 'show'])->name('amp.show');
 Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');

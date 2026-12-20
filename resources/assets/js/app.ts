@@ -28,3 +28,4 @@ import './post-chart';
 import './fullpage-image';
 import './flash-messages';
 import './click-menu';
+import './admin';

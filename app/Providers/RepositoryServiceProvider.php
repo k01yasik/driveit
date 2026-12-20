@@ -16,7 +16,6 @@ use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\FavoriteRepositoryInterface;
 use App\Repositories\Interfaces\FriendRepositoryInterface;
 use App\Repositories\Interfaces\ImageRepositoryInterface;
-use App\Repositories\Interfaces\NewsRepositoryInterface;
 use App\Repositories\Interfaces\PostDashboardRepositoryInterface;
 use App\Repositories\Interfaces\PostRepositoryInterface;
 use App\Repositories\Interfaces\ProfileRepositoryInterface;
@@ -28,7 +27,6 @@ use App\Repositories\Interfaces\AlbumRepositoryInterface;
 use App\Repositories\Interfaces\MessageRepositoryInterface;
 use App\Repositories\Interfaces\DraftRepositoryInterface;
 use App\Repositories\MessageRepository;
-use App\Repositories\NewsRepository;
 use App\Repositories\PostDashboardRepository;
 use App\Repositories\PostRepository;
 use App\Repositories\ProfileRepository;
@@ -55,11 +53,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, CachedUserRepository::class);
         $this->app->bind(SeoRepositoryInterface::class, CachedSeoRepository::class);
         $this->app->bind(PostDashboardRepositoryInterface::class, CachedPostDashboardRepository::class);
-        $this->app->bind(
-            NewsRepositoryInterface::class,
-            NewsRepository::class
-        );
-
         $this->app->when(CachedPostRepository::class)
             ->needs(PostRepositoryInterface::class)
             ->give(PostRepository::class);

@@ -21,3 +21,10 @@
 @use 'rd-best';
 @use 'rd-author';
 @use 'rd-maintenance';
+
+// Админ-панель (макеты Dadmin, 15 экранов).
+@use 'admin';
+@use 'admin-overview';
+@use 'admin-content';
+@use 'admin-moderation';
+@use 'admin-settings';
