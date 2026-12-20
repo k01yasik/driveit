@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use App\Comment;
+use Throwable;
+
+/**
+ * Пункты бокового меню админ-панели DriveIt (порядок и подписи — по макетам Dadmin).
+ */
+final class AdminNav
+{
+    /**
+     * @return list<array{key:string,label:string,icon:string,route:string,active:list<string>,count?:int,alert?:bool,divider_before?:bool}>
+     */
+    public static function items(): array
+    {
+        return [
+            ['key' => 'overview', 'label' => 'Обзор', 'icon' => 'grid', 'route' => 'admin.index', 'active' => ['admin.index']],
+            ['key' => 'posts', 'label' => 'Публикации', 'icon' => 'file-text', 'route' => 'admin.posts', 'active' => ['admin.posts', 'admin.posts.*']],
+            ['key' => 'journals', 'label' => 'Бортжурналы', 'icon' => 'car', 'route' => 'admin.journals', 'active' => ['admin.journals*']],
+            ['key' => 'routes', 'label' => 'Маршруты', 'icon' => 'map-pin', 'route' => 'admin.routes', 'active' => ['admin.routes*']],
+            [
+                'key' => 'comments',
+                'label' => 'Комментарии',
+                'icon' => 'message-circle',
+                'route' => 'admin.comments',
+                'active' => ['admin.comments', 'admin.comments.*', 'admin.comment.*'],
+                'count' => self::pendingComments(),
+            ],
+            [
+                'key' => 'users',
+                'label' => 'Пользователи',
+                'icon' => 'users',
+                'route' => 'admin.users',
+                'active' => ['admin.users', 'admin.users.*', 'admin.verified', 'admin.unverified', 'admin.banned', 'admin.user.*'],
+            ],
+            [
+                'key' => 'reports',
+                'label' => 'Жалобы',
+                'icon' => 'flag',
+                'route' => 'admin.reports',
+                'active' => ['admin.reports*'],
+                'count' => self::newReports(),
+                'alert' => true,
+                'divider_before' => true,
+            ],
+            ['key' => 'statistics', 'label' => 'Статистика', 'icon' => 'bar-chart', 'route' => 'admin.statistics', 'active' => ['admin.statistics*']],
+            ['key' => 'seo', 'label' => 'SEO', 'icon' => 'globe', 'route' => 'admin.seo', 'active' => ['admin.seo', 'seo.*']],
+            ['key' => 'settings', 'label' => 'Настройки', 'icon' => 'settings', 'route' => 'admin.settings', 'active' => ['admin.settings*']],
+        ];
+    }
+
+    public static function pendingComments(): int
+    {
+        try {
+            return Comment::where('is_verified', false)->count();
+        } catch (Throwable) {
+            return 0;
+        }
+    }
+
+    /**
+     * Раздел жалоб пока без бэкенда — счётчик новых обращений из тестовых данных.
+     */
+    public static function newReports(): int
+    {
+        return 3;
+    }
+}

@@ -1,0 +1,126 @@
+// Публикации, Бортжурналы, Маршруты (группа B).
+// Общие элементы (карточка, вкладки, фильтры, таблица, бейджи, пагинация) — в _admin.scss.
+
+.admin-content-card {
+    .admin-tabs {
+        align-items: stretch;
+    }
+}
+
+.admin-content-table {
+    min-width: 1080px;
+
+    .admin-cell-main {
+        min-width: 0;
+    }
+
+    .admin-cell-text {
+        min-width: 0;
+    }
+
+    .admin-cell-title {
+        display: block;
+    }
+
+    .admin-cell-meta {
+        display: block;
+    }
+
+    .admin-table__check,
+    .admin-content-check {
+        width: 44px;
+        padding-right: 0 !important;
+    }
+
+    .admin-table__actions {
+        width: 108px;
+    }
+}
+
+.admin-content-thumb {
+    width: 134px;
+    height: 55px;
+}
+
+.admin-posts-table {
+    min-width: 1120px;
+
+    .admin-thumb {
+        width: 127px;
+        height: 53px;
+    }
+
+    .admin-table__actions {
+        width: 96px;
+    }
+}
+
+.admin-content-count {
+    width: 64px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+th.admin-content-count {
+    vertical-align: middle;
+}
+
+.admin-content-owner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    white-space: nowrap;
+
+    .admin-avatar {
+        width: 44px;
+        height: 44px;
+        font-size: 14px;
+    }
+}
+
+.admin-content-view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.admin-content-view-toggle__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-ink);
+
+    &:hover {
+        color: var(--admin-accent);
+        border-color: var(--admin-control-border);
+    }
+
+    &.is-active {
+        background: var(--admin-tint);
+        border-color: transparent;
+        color: var(--admin-accent);
+    }
+}
+
+.admin-journals-table,
+.admin-routes-table {
+    min-width: 1120px;
+}
+
+@media (max-width: 767px) {
+    .admin-content-view-toggle {
+        margin-bottom: 10px;
+    }
+
+    .admin-content-owner {
+        white-space: normal;
+    }
+}

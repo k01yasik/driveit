@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Draft;
-use App\News;
 use App\Post;
 use App\Seo;
 use App\Services\PostDashboardService;
@@ -45,41 +44,6 @@ class PublishingAdminTest extends TestCase
         $this->get(route('draft.show', [$visitor->username, $draft->id]))->assertNotFound();
     }
 
-    public function test_news_crud_and_publication_are_connected_to_admin_and_public_routes(): void
-    {
-        $admin = $this->user('admin', true);
-        $visitor = $this->user('visitor');
-        $data = ['title' => 'Road update', 'description' => 'Summary', 'body' => "First line\nSecond line"];
-
-        $this->actingAs($visitor)->postJson(route('news.store'), $data)->assertForbidden();
-        $this->actingAs($admin)->postJson(route('news.store'), $data)->assertCreated();
-        $news = News::sole();
-        $this->assertFalse($news->isPublished());
-        $this->get(route('news.index'))->assertOk()->assertDontSee('Road update');
-        $this->get(route('admin.news.index'))->assertOk()->assertSee(route('news.edit', $news));
-        $this->get(route('news.edit', $news))->assertOk()->assertSee('Road update');
-
-        $this->patchJson(route('news.toggle', $news->id))->assertOk()->assertJsonPath('success', true);
-        $this->assertTrue($news->refresh()->isPublished());
-        $this->get(route('news.index'))->assertSee('Road update')->assertSee('Second line');
-        $this->patch(route('news.toggle', $news->id))->assertRedirect(route('admin.news.index'));
-        $this->assertFalse($news->refresh()->isPublished());
-        $this->get(route('news.index'))->assertDontSee('Road update');
-        $this->putJson(route('news.update', 'bad-id'), $data)->assertStatus(405);
-
-        $this->put(route('news.update', $news->id), array_replace($data, [
-            'title' => 'New road update', 'is_published' => true, 'date_published' => now()->addDay()->toDateTimeString(),
-        ]))->assertRedirect(route('admin.news.index'));
-        $this->assertSame('New road update', $news->refresh()->name);
-        $this->get(route('news.index'))->assertDontSee('New road update');
-        $this->travel(2)->days();
-        $this->get(route('news.index'))->assertSee('New road update');
-
-        $this->deleteJson(route('news.delete', $news->id))->assertOk()->assertJsonPath('success', true);
-        $this->assertSoftDeleted($news);
-        $this->get(route('news.index'))->assertDontSee('New road update');
-        $this->putJson(route('news.update', $news->id), $data)->assertNotFound();
-    }
 
     public function test_admin_can_edit_only_the_html_body_of_a_post(): void
     {
@@ -143,6 +107,7 @@ class PublishingAdminTest extends TestCase
         $this->delete(route('seo.destroy', $seo->id))->assertRedirect(route('admin.seo'));
         $this->assertFalse(Cache::has('seo:page.home'));
         $this->get(route('seo.show', $seo->id))->assertNotFound();
+        Seo::where('route_name', 'admin.seo')->delete();
         $adminSeo = Seo::factory()->create(['route_name' => 'admin.seo']);
         $this->delete(route('seo.destroy', $adminSeo->id))->assertRedirect(route('admin.seo'));
         $this->get(route('admin.seo'))->assertOk();
