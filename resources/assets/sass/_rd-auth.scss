@@ -14,8 +14,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 28px 26px 24px;
+    gap: 20px;
+    padding: 28px 28px 24px;
     border: 1px solid $rd-line;
     border-radius: 20px;
     background: $rd-card;
@@ -31,7 +31,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
     }
 
     &__icon {
@@ -44,23 +44,21 @@
 
     &__title {
         color: #111024;
-        font-size: 22px;
+        @include rd-text(22px);
         font-weight: 900;
-        line-height: 1.2;
     }
 
     &__sub {
         flex-basis: 100%;
         color: #6d627c;
-        font-size: 13px;
-        line-height: 1.4;
+        @include rd-text(13px);
     }
 }
 
 .rd-auth-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
 }
 
 .rd-auth-row {
@@ -68,7 +66,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
+    gap: 12px 16px;
 }
 
 .rd-auth-check {
@@ -76,7 +74,7 @@
     align-items: center;
     gap: 8px;
     color: #514764;
-    font-size: 13px;
+    @include rd-text(13px);
     cursor: pointer;
 
     input[type="checkbox"] {
@@ -106,7 +104,7 @@
     align-items: center;
     gap: 12px;
     color: #8a7f99;
-    font-size: 12px;
+    @include rd-text(12px);
     letter-spacing: .04em;
     text-transform: uppercase;
 
@@ -122,7 +120,7 @@
 .rd-auth-socials {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 }
 
 .rd-auth-social {
@@ -145,21 +143,19 @@
 
 .rd-auth-links {
     color: #514764;
-    font-size: 13px;
+    @include rd-text(13px);
     text-align: center;
 }
 
 .rd-auth-policy {
     color: #6d627c;
-    font-size: 12px;
-    line-height: 1.45;
+    @include rd-text(12px);
 }
 
 .rd-auth-alert {
-    padding: 10px 12px;
+    padding: 12px 12px;
     border-radius: 12px;
-    font-size: 13px;
-    line-height: 1.4;
+    @include rd-text(13px);
 
     &--error {
         border: 1px solid #f0c9c4;
@@ -185,19 +181,18 @@
         img { width: 94px; height: 78px; }
     }
 
-    &__text { font-size: 14px; line-height: 1.35; }
+    &__text { @include rd-text(14px); }
 
     &__account {
         color: #514764;
-        font-size: 13px;
+        @include rd-text(13px);
 
         strong { color: $rd-ink; }
     }
 
     &__hint {
         color: #6d627c;
-        font-size: 12px;
-        line-height: 1.4;
+        @include rd-text(12px);
     }
 }
 
@@ -206,12 +201,12 @@
 
     .rd-auth-card {
         gap: 16px;
-        padding: 22px 18px 20px;
+        padding: 24px 20px 20px;
 
         &--verify {
-            padding-right: 18px;
+            padding-right: 20px;
 
-            .rd-auth-card__head { padding-right: 78px; }
+            .rd-auth-card__head { padding-right: 80px; }
 
             .rd-auth-verify__art {
                 top: 16px;

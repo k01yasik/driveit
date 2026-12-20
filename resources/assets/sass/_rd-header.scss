@@ -1,3 +1,6 @@
+// Шапка rd-слоя. Сетка отступов и типографика — из _rhythm.scss.
+@use 'rhythm' as *;
+
 $header-orange: #ff6b00;
 $header-purple: #4511a2;
 $header-ink: #171329;
@@ -12,7 +15,7 @@ $header-mobile: 980px;
     width: 100%;
     color: #fff;
     background: linear-gradient(90deg, #40316f, #241b49);
-    font: 14px/1.15 'Roboto', 'Segoe UI', sans-serif;
+    font: 14px/20px 'Roboto', 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -32,7 +35,7 @@ $header-mobile: 980px;
         position: relative;
         display: flex;
         align-items: center;
-        gap: 33px;
+        gap: 32px;
         width: 100%;
         max-width: 1200px;
         min-height: 59px;
@@ -41,14 +44,14 @@ $header-mobile: 980px;
 
         &:has(.rd-guest) {
             --header-right: 18px;
-            gap: 5px;
+            gap: 4px;
         }
     }
 
     .rd-header__side {
         display: flex;
         align-items: center;
-        gap: 11px;
+        gap: 12px;
         min-width: 0;
         margin-left: auto;
     }
@@ -62,10 +65,10 @@ $header-mobile: 980px;
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         min-width: 116px;
         min-height: 48px;
-        padding: 0 10px;
+        padding: 0 12px;
         border-radius: 12px;
         background: #2e235e;
         font-weight: 700;
@@ -87,7 +90,7 @@ $header-mobile: 980px;
     .rd-search__field {
         display: flex;
         align-items: center;
-        gap: 9px;
+        gap: 8px;
         height: 38px;
         padding: 0 12px;
         border: 1.5px solid #453969;
@@ -172,17 +175,17 @@ $header-mobile: 980px;
         pointer-events: none;
     }
 
-    .rd-user { width: 64px; gap: 13px; }
+    .rd-user { width: 64px; gap: 12px; }
     .rd-header__avatar { width: 32px; height: 32px; border: 0; background: #552699; }
     .rd-header__avatar img { width: 100%; height: 100%; object-fit: cover; }
     .rd-account[open] .rd-header__avatar { outline: 1.5px solid #fff; outline-offset: 2px; }
 
-    .rd-guest { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .rd-guest { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
     .rd-header__login, .rd-header__register {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 8px;
         min-height: 38px;
         border-radius: 4px;
         color: #fff;
@@ -213,13 +216,13 @@ $header-mobile: 980px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
+        gap: 8px;
         min-height: 49px;
         padding: 0 16px;
         border-bottom: 1px solid $header-line;
 
-        h2 { margin: 0; color: inherit; font: 900 20px/1.2 'Roboto', 'Segoe UI', sans-serif; }
-        small { margin-left: 4px; color: #514764; font-size: 11px; font-weight: 400; vertical-align: middle; }
+        h2 { margin: 0; color: inherit; font: 900 20px/28px 'Roboto', 'Segoe UI', sans-serif; }
+        small { margin-left: 4px; color: #514764; @include rd-text(11px); font-weight: 400; vertical-align: middle; }
     }
 
     .rd-header__panel-action, .rd-header__panel-footer {
@@ -274,18 +277,18 @@ $header-mobile: 980px;
     .rd-notifications__row {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         min-height: 41px;
-        padding: 8px 33px 8px 16px;
+        padding: 8px 32px 8px 16px;
         color: inherit;
         font-weight: 500;
 
         &:hover { background: $header-lilac; }
     }
 
-    .rd-notifications__empty { padding: 14px 16px; color: #514764; font-weight: 500; }
+    .rd-notifications__empty { padding: 16px 16px; color: #514764; font-weight: 500; }
 
-    .rd-notifications__time { margin-left: auto; color: #514764; font-size: 12px; font-weight: 400; white-space: nowrap; }
+    .rd-notifications__time { margin-left: auto; color: #514764; @include rd-text(12px); font-weight: 400; white-space: nowrap; }
 
     .rd-search > .rd-search__results { top: 65px; }
 
@@ -300,13 +303,13 @@ $header-mobile: 980px;
 
     .rd-search__result-photo { flex: 0 0 auto; width: 85px; height: 47px; border-radius: 4px; object-fit: cover; }
     .rd-search__result-link { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
-    .rd-search__noresults { padding: 14px 16px; color: #514764; font-size: 13px; font-weight: 500; }
+    .rd-search__noresults { padding: 16px 16px; color: #514764; @include rd-text(13px); font-weight: 500; }
     .rd-search__result-text {
         display: grid;
         gap: 4px;
         justify-items: start;
-        strong { font-size: 15px; }
-        > span { padding: 3px 8px; border-radius: 4px; background: #efe8f8; color: $header-purple; font-size: 11px; font-weight: 500; }
+        strong { @include rd-text(15px); }
+        > span { padding: 3px 8px; border-radius: 4px; background: #efe8f8; color: $header-purple; @include rd-text(11px); font-weight: 500; }
     }
 
     .rd-account__panel { width: 288px; }
@@ -315,12 +318,12 @@ $header-mobile: 980px;
         align-items: center;
         gap: 12px;
         min-height: 59px;
-        padding: 8px 13px;
+        padding: 8px 12px;
         border-bottom: 1px solid $header-line;
-        font-size: 16px;
+        @include rd-text(16px);
         overflow-wrap: anywhere;
 
-        .rd-header__avatar { width: 36px; height: 36px; font-size: 16px; }
+        .rd-header__avatar { width: 36px; height: 36px; @include rd-text(16px); }
     }
 
     .rd-header__link {
@@ -344,7 +347,7 @@ $header-mobile: 980px;
 }
 
 @media (min-width: 1200px) {
-    .rd-header .rd-nav__item { width: 116px; padding: 0 9px; gap: 5px; }
+    .rd-header .rd-nav__item { width: 116px; padding: 0 8px; gap: 4px; }
     .rd-header .rd-nav__item:nth-child(2) { margin-right: 36px; }
     .rd-header .rd-nav__item:nth-child(3) { margin-right: 16px; }
 }
@@ -352,7 +355,7 @@ $header-mobile: 980px;
 @media (min-width: 981px) and (max-width: 1199px) {
     .rd-header {
         .rd-header__inner, .rd-header__inner:has(.rd-guest) { --header-right: 20px; gap: 12px; padding-left: 20px; }
-        .rd-nav__item { min-width: 94px; padding: 0 7px; font-size: 13px; }
+        .rd-nav__item { min-width: 94px; padding: 0 8px; @include rd-text(13px); }
         .rd-search { width: 175px; }
         .rd-header__inner:has(.rd-guest) .rd-search { width: clamp(138px, 15vw, 178px); }
     }
@@ -360,7 +363,7 @@ $header-mobile: 980px;
 
 @media (max-width: $header-mobile) {
     .rd-header {
-        .rd-header__inner, .rd-header__inner:has(.rd-guest) { --header-right: 12px; gap: 8px; padding: 0 6px 0 12px; }
+        .rd-header__inner, .rd-header__inner:has(.rd-guest) { --header-right: 12px; gap: 8px; padding: 0 8px 0 12px; }
         .rd-header__side { gap: 0; }
         .rd-header__logo img { width: 120px; }
         .rd-nav, .rd-search, .rd-user__chevron, .rd-guest { display: none; }
@@ -393,13 +396,13 @@ $header-mobile: 980px;
             .rd-header__close { color: $header-purple; }
             .rd-search__field {
                 height: 43px;
-                margin: 11px;
-                padding: 0 11px;
+                margin: 12px;
+                padding: 0 12px;
                 border-color: $header-purple;
                 border-radius: 4px;
                 background: #fff;
                 color: $header-ink;
-                font-size: 16px;
+                @include rd-text(16px);
                 font-weight: 500;
             }
             .rd-search__field input::placeholder { color: #514764; }
@@ -409,7 +412,7 @@ $header-mobile: 980px;
 
         .rd-search__result { min-height: 56px; padding: 8px 16px; }
         .rd-search__result:first-child { border-top: 1px solid $header-line; }
-        .rd-search__result-text > span { padding: 0; background: none; color: #514764; font-size: 12px; font-weight: 400; }
+        .rd-search__result-text > span { padding: 0; background: none; color: #514764; @include rd-text(12px); font-weight: 400; }
         .rd-search-panel .rd-header__panel-footer { min-height: 47px; }
 
         .rd-burger__panel .rd-nav__item {
@@ -429,7 +432,7 @@ $header-mobile: 980px;
             justify-content: center;
             gap: 8px;
             min-height: 42px;
-            margin: 5px 11px 11px;
+            margin: 4px 12px 12px;
             border-radius: 4px;
             background: $header-orange;
             color: #fff;

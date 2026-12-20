@@ -15,7 +15,7 @@
     align-items: center;
     gap: 8px;
     color: #6d627c;
-    font-size: 13px;
+    @include rd-text(13px);
 
     a {
         color: $rd-purple;
@@ -43,7 +43,7 @@
     border-radius: 12px;
     background: $rd-card;
     color: #514764;
-    font-size: 14px;
+    @include rd-text(14px);
     font-weight: 700;
 
     &:hover { color: $rd-purple; border-color: #d9c9ef; }
@@ -61,11 +61,11 @@
     justify-content: center;
     min-width: 22px;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 8px;
     border-radius: 10px;
     background: #efe8f8;
     color: $rd-purple;
-    font-size: 12px;
+    @include rd-text(12px);
     font-weight: 700;
 }
 
@@ -79,7 +79,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding: 8px 10px 8px 14px;
+    padding: 8px 12px 8px 16px;
     border: 1px solid $rd-line;
     border-radius: 16px;
     background: $rd-card;
@@ -103,13 +103,13 @@
         flex: 1 1 200px;
         min-width: 0;
         min-height: 36px;
-        padding: 6px 4px;
+        padding: 8px 4px;
         border: 0;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
         color: $rd-ink;
-        font-size: 14px;
+        @include rd-text(14px);
 
         &::placeholder { color: #8f859d; }
 
@@ -127,7 +127,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 16px;
-    padding: 14px 16px;
+    padding: 16px 16px;
     border: 1px solid $rd-line;
     border-radius: 20px;
     background: $rd-card;
@@ -153,15 +153,14 @@
 }
 
 .rd-friend-card__name {
-    font-size: 16px;
+    @include rd-text(16px);
     font-weight: 700;
-    line-height: 1.25;
     overflow-wrap: anywhere;
 }
 
 .rd-friend-card__login {
     color: #6d627c;
-    font-size: 13px;
+    @include rd-text(13px);
 }
 
 .rd-friend-card__city {
@@ -169,7 +168,7 @@
     align-items: center;
     gap: 4px;
     color: #6d627c;
-    font-size: 12px;
+    @include rd-text(12px);
 
     .rd-icon { width: 14px; height: 14px; }
 }
@@ -179,8 +178,7 @@
     margin-top: 2px;
     overflow: hidden;
     color: #514764;
-    font-size: 13px;
-    line-height: 1.35;
+    @include rd-text(13px);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -189,7 +187,7 @@
 .rd-friend-card__date {
     flex: 0 0 auto;
     color: #6d627c;
-    font-size: 12px;
+    @include rd-text(12px);
     white-space: nowrap;
 }
 
@@ -202,7 +200,7 @@
     margin-left: auto;
 
     form { display: inline-flex; }
-    .rd-btn--sm { min-height: 34px; padding: 8px 12px; font-size: 13px; }
+    .rd-btn--sm { min-height: 34px; padding: 8px 12px; @include rd-text(13px); }
     .rd-btn .rd-icon { width: 16px; height: 16px; }
 }
 
@@ -210,7 +208,7 @@
     flex-basis: 100%;
     margin: 0;
     color: #a92c20;
-    font-size: 13px;
+    @include rd-text(13px);
 }
 
 .rd-friends-empty {
@@ -238,7 +236,7 @@
 
     h2 {
         color: $rd-ink;
-        font-size: 18px;
+        @include rd-text(18px);
         font-weight: 900;
     }
 
