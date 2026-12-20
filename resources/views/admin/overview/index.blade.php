@@ -2,10 +2,164 @@
 
 @section('admin-title', 'Обзор')
 
+@section('admin-actions')
+    <button type="button" class="admin-btn admin-btn--secondary admin-period-btn" aria-label="Период: за 7 дней">
+        <x-admin.icon name="calendar" :size="20"/>
+        <span>За 7 дней</span>
+        <x-admin.icon name="chevron-down" :size="16" class="admin-btn__chevron"/>
+    </button>
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
+        <x-admin.icon name="plus" :size="20"/>
+        <span>Создать пост</span>
+    </a>
+@endsection
+
 @section('content')
-    <section class="admin-card">
-        <div class="admin-empty">
-            <p class="admin-empty__title">Раздел в работе</p>
+    <div class="admin-overview">
+        <section class="admin-kpi-grid" aria-label="Показатели за неделю">
+            @foreach ($kpi as $item)
+                <article class="admin-kpi">
+                    <div class="admin-kpi__main">
+                        <div class="admin-kpi__label">{{ $item['label'] }}</div>
+                        <div class="admin-kpi__value-row">
+                            <span class="admin-kpi__value">{{ $item['value'] }}</span>
+                            <span class="admin-kpi__delta">{{ $item['delta'] }}</span>
+                        </div>
+                    </div>
+                    <span class="admin-kpi__icon admin-kpi__icon--{{ $item['tone'] }}" aria-hidden="true">
+                        <x-admin.icon :name="$item['icon']" :size="24"/>
+                    </span>
+                </article>
+            @endforeach
+        </section>
+
+        <div class="admin-grid admin-grid--wide-narrow">
+            <section class="admin-panel admin-attendance" aria-labelledby="attendance-heading">
+                <div class="admin-panel__head">
+                    <h2 class="admin-panel__title" id="attendance-heading">Посещаемость</h2>
+                    <div class="admin-chart-legend">
+                        <span class="admin-chart-legend__item">
+                            <span class="admin-chart-legend__dot admin-chart-legend__dot--current" aria-hidden="true"></span>
+                            Эта неделя
+                        </span>
+                        <span class="admin-chart-legend__item">
+                            <span class="admin-chart-legend__dot" aria-hidden="true"></span>
+                            Прошлая
+                        </span>
+                    </div>
+                </div>
+                @include('admin.overview.partials.attendance-chart', ['attendance' => $attendance])
+            </section>
+
+            <section class="admin-panel admin-moderation" aria-labelledby="moderation-heading">
+                <div class="admin-panel__head">
+                    <div class="admin-moderation__title">
+                        <h2 class="admin-panel__title" id="moderation-heading">На модерации</h2>
+                        <span class="admin-moderation__count" aria-label="Всего на модерации: {{ $moderation['total'] }}">{{ $moderation['total'] }}</span>
+                    </div>
+                </div>
+
+                <ul class="admin-moderation__list">
+                    <li>
+                        <a class="admin-moderation__row" href="{{ route('admin.comments.unpublished') }}">
+                            <span class="admin-moderation__icon admin-moderation__icon--purple" aria-hidden="true">
+                                <x-admin.icon name="message-circle" :size="22"/>
+                            </span>
+                            <span class="admin-moderation__label">Комментарии</span>
+                            <span class="admin-moderation__value">{{ $moderation['comments'] }}</span>
+                            <x-admin.icon name="chevron-right" :size="18" class="admin-moderation__chevron"/>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="admin-moderation__row" href="{{ route('admin.posts') }}">
+                            <span class="admin-moderation__icon admin-moderation__icon--orange" aria-hidden="true">
+                                <x-admin.icon name="file-text" :size="22"/>
+                            </span>
+                            <span class="admin-moderation__label">Публикации</span>
+                            <span class="admin-moderation__value">{{ $moderation['posts'] }}</span>
+                            <x-admin.icon name="chevron-right" :size="18" class="admin-moderation__chevron"/>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="admin-moderation__row" href="{{ route('admin.reports') }}">
+                            <span class="admin-moderation__icon admin-moderation__icon--red" aria-hidden="true">
+                                <x-admin.icon name="flag" :size="22"/>
+                            </span>
+                            <span class="admin-moderation__label">Жалобы</span>
+                            <span class="admin-moderation__value">{{ $moderation['reports'] }}</span>
+                            <x-admin.icon name="chevron-right" :size="18" class="admin-moderation__chevron"/>
+                        </a>
+                    </li>
+                </ul>
+
+                <a class="admin-btn admin-btn--tinted admin-moderation__all" href="{{ route('admin.comments.unpublished') }}">
+                    Перейти к модерации
+                </a>
+            </section>
         </div>
-    </section>
+
+        <div class="admin-grid admin-grid--wide-narrow">
+            <section class="admin-panel" aria-labelledby="recent-posts-heading">
+                <div class="admin-panel__head">
+                    <h2 class="admin-panel__title" id="recent-posts-heading">Последние публикации</h2>
+                    <a class="admin-panel__link" href="{{ route('admin.posts') }}">
+                        Все публикации
+                        <x-admin.icon name="chevron-right" :size="16"/>
+                    </a>
+                </div>
+
+                <ul class="admin-post-list">
+                    @foreach ($recentPosts as $post)
+                        <li class="admin-post-row">
+                            <img class="admin-post-row__thumb" src="{{ asset('images/admin/' . $post['image']) }}"
+                                 width="127" height="53" alt="" loading="lazy">
+                            <div class="admin-post-row__main">
+                                <span class="admin-post-row__title">{{ $post['title'] }}</span>
+                                <span class="admin-post-row__author">{{ $post['author'] }}</span>
+                            </div>
+                            <div class="admin-post-row__meta">
+                                <x-admin.badge :tone="$post['tone']">{{ $post['status'] }}</x-admin.badge>
+                                <time class="admin-post-row__time" datetime="{{ $post['datetime'] }}">{{ $post['time'] }}</time>
+                                <details class="admin-menu">
+                                    <summary aria-label="Действия с публикацией «{{ $post['title'] }}»">
+                                        <x-admin.icon name="more-horizontal" :size="20"/>
+                                    </summary>
+                                    <div class="admin-menu__panel">
+                                        <a class="admin-menu__item" href="{{ route('admin.posts') }}">Открыть в публикациях</a>
+                                        <a class="admin-menu__item" href="{{ route('admin.posts.create') }}">Создать похожий пост</a>
+                                    </div>
+                                </details>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="admin-panel" aria-labelledby="new-comments-heading">
+                <div class="admin-panel__head">
+                    <h2 class="admin-panel__title" id="new-comments-heading">Новые комментарии</h2>
+                    <a class="admin-panel__link" href="{{ route('admin.comments') }}">
+                        Все
+                        <x-admin.icon name="chevron-right" :size="16"/>
+                    </a>
+                </div>
+
+                <ul class="admin-comment-list">
+                    @foreach ($recentComments as $comment)
+                        <li class="admin-comment-row">
+                            <x-admin.avatar :src="asset('images/admin/' . $comment['avatar'])" :name="$comment['name']"
+                                            size="lg" class="admin-comment-row__avatar"/>
+                            <div class="admin-comment-row__main">
+                                <div class="admin-comment-row__head">
+                                    <span class="admin-comment-row__name">{{ $comment['name'] }}</span>
+                                    <time class="admin-comment-row__time" datetime="{{ $comment['datetime'] }}">{{ $comment['time'] }}</time>
+                                </div>
+                                <p class="admin-comment-row__text">{{ $comment['text'] }}</p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        </div>
+    </div>
 @endsection

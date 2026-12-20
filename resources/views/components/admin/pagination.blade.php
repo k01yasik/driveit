@@ -19,18 +19,18 @@
             $items = range(1, $last);
         } else {
             $items[] = 1;
-            if ($current > 4) {
+            if ($current <= 2) {
+                $items = [1, 2, 3, '...', $last];
+            } elseif ($current >= $last - 2) {
+                $items = [1, '...', $last - 2, $last - 1, $last];
+            } else {
                 $items[] = '...';
-            }
-            $start = max(2, $current - 1);
-            $end = min($last - 1, $current + 1);
-            foreach (range($start, $end) as $number) {
-                $items[] = $number;
-            }
-            if ($current < $last - 3) {
+                $items[] = $current - 1;
+                $items[] = $current;
+                $items[] = $current + 1;
                 $items[] = '...';
+                $items[] = $last;
             }
-            $items[] = $last;
             $items = array_values(array_unique($items, SORT_REGULAR));
         }
     @endphp
@@ -41,11 +41,11 @@
         @if ($last > 1)
             <div class="admin-pagination__list">
                 @if ($current > 1)
-                    <a class="admin-pagination__link" href="{{ $pageUrl($current - 1) }}" rel="prev" aria-label="Предыдущая страница">
+                    <a class="admin-pagination__link admin-pagination__link--nav" href="{{ $pageUrl($current - 1) }}" rel="prev" aria-label="Предыдущая страница">
                         <x-admin.icon name="chevron-left" :size="18"/>
                     </a>
                 @else
-                    <span class="admin-pagination__link is-disabled" aria-hidden="true"><x-admin.icon name="chevron-left" :size="18"/></span>
+                    <span class="admin-pagination__link admin-pagination__link--nav is-disabled" aria-hidden="true"><x-admin.icon name="chevron-left" :size="18"/></span>
                 @endif
 
                 @foreach ($items as $item)
@@ -59,11 +59,11 @@
                 @endforeach
 
                 @if ($current < $last)
-                    <a class="admin-pagination__link" href="{{ $pageUrl($current + 1) }}" rel="next" aria-label="Следующая страница">
+                    <a class="admin-pagination__link admin-pagination__link--nav" href="{{ $pageUrl($current + 1) }}" rel="next" aria-label="Следующая страница">
                         <x-admin.icon name="chevron-right" :size="18"/>
                     </a>
                 @else
-                    <span class="admin-pagination__link is-disabled" aria-hidden="true"><x-admin.icon name="chevron-right" :size="18"/></span>
+                    <span class="admin-pagination__link admin-pagination__link--nav is-disabled" aria-hidden="true"><x-admin.icon name="chevron-right" :size="18"/></span>
                 @endif
             </div>
         @endif

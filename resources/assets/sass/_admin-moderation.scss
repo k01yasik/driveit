@@ -1,1 +1,252 @@
 // Комментарии, Пользователи, Жалобы (группа C).
+// Общие элементы (карточка, вкладки, фильтры, таблица, бейджи, пагинация) — в _admin.scss.
+
+.admin-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.admin-moderation-table {
+    .admin-cell-main {
+        min-width: 0;
+    }
+
+    .admin-cell-text {
+        min-width: 0;
+    }
+
+    .admin-cell-title {
+        display: block;
+    }
+
+    .admin-cell-meta {
+        display: block;
+    }
+
+    .admin-table__sort {
+        white-space: nowrap;
+    }
+}
+
+.admin-table__check {
+    width: 44px;
+    padding-right: 0 !important;
+}
+
+.admin-comments-table {
+    min-width: 1080px;
+
+    .admin-table__actions {
+        width: 132px;
+    }
+}
+
+.admin-users-table {
+    min-width: 1140px;
+
+    .admin-table__actions {
+        width: 108px;
+    }
+
+    td {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .admin-user-cell {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+}
+
+.admin-reports-table {
+    min-width: 1120px;
+
+    .admin-table__actions {
+        width: 108px;
+    }
+}
+
+.admin-comment-text {
+    margin-top: 2px;
+    color: var(--admin-ink);
+    font-size: 16px;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+}
+
+.admin-publication {
+    gap: 14px;
+
+    .admin-thumb {
+        width: 104px;
+        height: 65px;
+    }
+}
+
+.admin-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.admin-role__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--admin-muted);
+}
+
+.admin-role__icon--accent {
+    color: var(--admin-accent);
+}
+
+.admin-activity {
+    color: var(--admin-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.admin-empty-cell {
+    padding: 36px 24px !important;
+    color: var(--admin-muted);
+    text-align: center;
+}
+
+.admin-report-reason {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.admin-report-reason__title {
+    font-weight: 700;
+    color: var(--admin-ink);
+    overflow-wrap: anywhere;
+}
+
+.admin-report-object {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+
+    .admin-thumb {
+        width: 104px;
+        height: 65px;
+    }
+}
+
+.admin-sender {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.admin-sender__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.admin-activity {
+    white-space: nowrap;
+}
+
+.admin-activity__online {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #0B7A5C;
+    font-weight: 500;
+}
+
+.admin-activity__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #17A673;
+}
+
+.admin-reports-table {
+    th:nth-child(1),
+    td:nth-child(1) {
+        width: 56px;
+    }
+
+    th:nth-child(2),
+    td:nth-child(2) {
+        width: 250px;
+    }
+
+    th:nth-child(3),
+    td:nth-child(3) {
+        width: 340px;
+    }
+
+    th:nth-child(4),
+    td:nth-child(4) {
+        width: 200px;
+    }
+
+    th:nth-child(5),
+    td:nth-child(5) {
+        width: 132px;
+    }
+
+    th:nth-child(6),
+    td:nth-child(6) {
+        width: 150px;
+    }
+
+    th:nth-child(7),
+    td:nth-child(7) {
+        width: 100px;
+    }
+}
+
+.admin-sender__name {
+    white-space: nowrap;
+}
+
+.admin-comments-table {
+    th:nth-child(1),
+    td:nth-child(1) {
+        width: 56px;
+    }
+
+    th:nth-child(2),
+    td:nth-child(2) {
+        width: 370px;
+    }
+
+    th:nth-child(3),
+    td:nth-child(3) {
+        width: 400px;
+    }
+
+    th:nth-child(4),
+    td:nth-child(4) {
+        width: 130px;
+    }
+
+    th:nth-child(5),
+    td:nth-child(5) {
+        width: 160px;
+    }
+
+    th:nth-child(6),
+    td:nth-child(6) {
+        width: 144px;
+    }
+}

@@ -31,7 +31,21 @@ class SeoController extends Controller
 
         $activeItem = $this->seoService->getRouteName($request);
 
-        return view('admin.seo.index', compact('user', 'seo', 'allSeo', 'activeItem'));
+        $allRows = $this->buildSeoRows($allSeo);
+        $seoErrors = count(array_filter($allRows, static fn (array $row): bool => $row['meta_status'] !== 'filled'));
+
+        $perPage = 6;
+        $seoTotal = count($allRows);
+        $seoLastPage = max(1, (int) ceil($seoTotal / $perPage));
+        $seoPage = max(1, (int) $request->query('page', 1));
+        if ($seoTotal > 0 && $seoPage > $seoLastPage) {
+            abort(404);
+        }
+        $seoRows = array_slice($allRows, ($seoPage - 1) * $perPage, $perPage);
+
+        return view('admin.seo.index', compact(
+            'user', 'seo', 'allSeo', 'activeItem', 'seoRows', 'seoErrors', 'seoTotal', 'seoPage', 'seoLastPage'
+        ));
     }
 
     public function create(Request $request)
@@ -89,6 +103,109 @@ class SeoController extends Controller
         $this->seoService->delete($id);
 
         return redirect()->route('admin.seo');
+    }
+
+    /**
+     * Подготавливает строки SEO-справочника для таблицы админки.
+     *
+     * @param array<int, array<string, mixed>> $allSeo
+     * @return list<array<string, mixed>>
+     */
+    private function buildSeoRows(array $allSeo): array
+    {
+        $knownRoutes = [
+            'page.home' => ['Главная', '/'],
+            'page.paginate' => ['Главная', '/'],
+            'posts.index' => ['Публикации', '/posts'],
+            'posts.paginate' => ['Публикации', '/posts'],
+            'posts.rated' => ['Лучшее', '/best/rated'],
+            'best.rated.paginate' => ['Лучшее', '/best/rated'],
+            'category.show' => ['Категории', '/category/{category}'],
+            'category.paginate' => ['Категории', '/category'],
+            'page.about' => ['О сайте', '/about'],
+            'page.rules' => ['Правила', '/rules'],
+            'search.index' => ['Поиск', '/search'],
+            'users' => ['Пользователи', '/users'],
+            'admin.seo' => ['SEO', '/admin/seo'],
+            'admin.settings' => ['Настройки', '/admin/settings'],
+            'admin.settings.publications' => ['Настройки: публикации', '/admin/settings/publications'],
+            'admin.settings.moderation' => ['Настройки: модерация', '/admin/settings/moderation'],
+            'admin.settings.notifications' => ['Настройки: уведомления', '/admin/settings/notifications'],
+            'admin.settings.security' => ['Настройки: безопасность', '/admin/settings/security'],
+            'admin.settings.integrations' => ['Настройки: интеграции', '/admin/settings/integrations'],
+            'logs.index' => ['Бортжурналы', '/logs'],
+            'journals.index' => ['Бортжурналы', '/logs'],
+            'routes.index' => ['Маршруты', '/routes'],
+            'articles.index' => ['Статьи', '/articles'],
+        ];
+
+        $thumbRoutes = [
+            'page.home' => 'images/admin/seo-1.jpg',
+            'logs.index' => 'images/admin/seo-2.jpg',
+            'journals.index' => 'images/admin/seo-2.jpg',
+            'routes.index' => 'images/admin/seo-3.jpg',
+            'posts.index' => 'images/admin/seo-4.jpg',
+            'articles.index' => 'images/admin/seo-5.jpg',
+        ];
+
+        $titleCounts = [];
+        foreach ($allSeo as $item) {
+            $title = trim((string) ($item['title'] ?? ''));
+            if ($title === '') {
+                continue;
+            }
+            $titleCounts[$title] = ($titleCounts[$title] ?? 0) + 1;
+        }
+
+        $rows = [];
+        foreach (array_values($allSeo) as $index => $item) {
+            $routeName = (string) ($item['route_name'] ?? '');
+            $title = trim((string) ($item['title'] ?? ''));
+            $description = trim((string) ($item['description'] ?? ''));
+            $hasDescription = $description !== '';
+            $isDuplicateTitle = $title !== '' && ($titleCounts[$title] ?? 0) > 1;
+
+            if (!$hasDescription) {
+                $metaStatus = 'no_description';
+            } elseif ($isDuplicateTitle) {
+                $metaStatus = 'duplicate';
+            } else {
+                $metaStatus = 'filled';
+            }
+
+            [$name, $path] = $knownRoutes[$routeName] ?? [$routeName !== '' ? $routeName : 'Без названия', null];
+            if ($path === null && $routeName !== '') {
+                try {
+                    $path = parse_url(route($routeName), PHP_URL_PATH) ?: '/';
+                } catch (\Throwable) {
+                    $path = null;
+                }
+            }
+
+            $isNoIndex = $routeName !== ''
+                && (str_contains($routeName, 'search') || str_starts_with($routeName, 'admin.'));
+
+            $thumb = null;
+            if (!$isNoIndex) {
+                $thumb = $thumbRoutes[$routeName] ?? ($index < 6 ? 'images/admin/seo-'.($index + 1).'.jpg' : null);
+            }
+
+            $rows[] = [
+                'id' => (int) ($item['id'] ?? 0),
+                'route_name' => $routeName,
+                'name' => $name,
+                'path' => $path,
+                'title' => $title,
+                'description' => $description,
+                'has_description' => $hasDescription,
+                'is_duplicate_title' => $isDuplicateTitle,
+                'indexation_allowed' => !$isNoIndex,
+                'meta_status' => $metaStatus,
+                'thumb' => $thumb,
+            ];
+        }
+
+        return $rows;
     }
 
     /**

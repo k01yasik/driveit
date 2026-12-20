@@ -1,0 +1,187 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Post;
+use App\Rip;
+use App\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class UsersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+    private User $moderator;
+    private User $participant;
+    private User $unverified;
+    private User $banned;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow('2026-12-20 14:30:00');
+
+        (new \SeoTableSeeder())->run();
+
+        $this->admin = $this->makeUser('m.orlov', 'Михаил', 'Орлов', 'orlov@example.com', true, '2024-03-12 10:00:00');
+        $this->admin->assignRole(Role::findOrCreate('admin', 'web'));
+
+        $this->moderator = $this->makeUser('a.vetrova', 'Алина', 'Ветрова', 'alina@example.com', true, '2024-04-08 10:00:00');
+        $this->moderator->assignRole(Role::findOrCreate('moderator', 'web'));
+
+        $this->participant = $this->makeUser('p.morozov', 'Павел', 'Морозов', 'pavel@example.com', true, '2025-06-15 10:00:00');
+        $this->unverified = $this->makeUser('a.sokolova', 'Анна', 'Соколова', 'anna@example.com', false, '2026-12-20 08:00:00');
+        $this->banned = $this->makeUser('o.volkov', 'Олег', 'Волков', 'volkov@example.com', true, '2025-11-17 10:00:00');
+        Rip::create(['user_id' => $this->banned->id, 'rip_date' => '2026-12-18 12:00:00']);
+
+        DB::table('users')->where('id', $this->participant->id)->update(['updated_at' => '2026-12-19 18:20:00']);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_users_index_renders_real_users_roles_statuses_and_actions(): void
+    {
+        $postId = DB::table('posts')->insertGetId([
+            'slug' => 'user-post', 'title' => 'Пост', 'name' => 'Пост', 'description' => '',
+            'caption' => '', 'body' => '', 'image_path' => '', 'is_published' => true,
+            'views' => 0, 'date_published' => now(), 'user_id' => $this->participant->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('comments')->insert([
+            'post_id' => $postId, 'user_id' => $this->participant->id, 'message' => 'Комментарий',
+            'is_verified' => true, 'level' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.users'));
+
+        $response->assertOk()
+            ->assertSee('admin-nav__link is-active', false)
+            ->assertSee('Пользователи')
+            ->assertSee('Добавить пользователя')
+            ->assertSee('admin-table--detailed', false)
+            ->assertSee('<table', false)
+            ->assertSee('<thead', false)
+            ->assertSee('Михаил Орлов')
+            ->assertSee('orlov@example.com')
+            ->assertSee('Алина Ветрова')
+            ->assertSee('Павел Морозов')
+            ->assertSee('Анна Соколова')
+            ->assertSee('Олег Волков')
+            ->assertSee('Администратор')
+            ->assertSee('Модератор')
+            ->assertSee('Участник')
+            ->assertSee('Активен')
+            ->assertSee('Не подтверждён')
+            ->assertSee('Заблокирован')
+            ->assertSee('/avatar.png', false)
+            ->assertSee('admin-tabs__count', false)
+            ->assertSee('Все')
+            ->assertSee('Не подтвердили почту')
+            ->assertSee('Заблокированные')
+            ->assertSee(route('admin.users'))
+            ->assertSee(route('admin.verified'))
+            ->assertSee(route('admin.unverified'))
+            ->assertSee(route('admin.banned'))
+            ->assertSee(route('admin.user.show', $this->participant->username))
+            ->assertSee('aria-label="Редактировать пользователя"', false)
+            ->assertSee('Посты')
+            ->assertSee('Регистрация')
+            ->assertSee('Активность')
+            ->assertSee('Статус')
+            ->assertSee('Вчера, 18:20')
+            ->assertSee('12 мар 2024');
+    }
+
+    public function test_users_tabs_filter_lists_and_highlight_own_tab(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.verified'))
+            ->assertOk()
+            ->assertSee('Михаил Орлов')
+            ->assertSee('Павел Морозов')
+            ->assertDontSee('Анна Соколова')
+            ->assertSeeInOrder(['href="' . route('admin.verified') . '"', 'admin-tabs__item is-active'], false);
+
+        $this->get(route('admin.unverified'))
+            ->assertOk()
+            ->assertSee('Анна Соколова')
+            ->assertDontSee('Павел Морозов')
+            ->assertSeeInOrder(['href="' . route('admin.unverified') . '"', 'admin-tabs__item is-active'], false);
+
+        $this->get(route('admin.banned'))
+            ->assertOk()
+            ->assertSee('Олег Волков')
+            ->assertDontSee('Павел Морозов')
+            ->assertSeeInOrder(['href="' . route('admin.banned') . '"', 'admin-tabs__item is-active'], false);
+    }
+
+    public function test_active_tab_count_excludes_banned_users_and_online_status_is_shown(): void
+    {
+        DB::table('users')->where('id', $this->participant->id)->update(['updated_at' => '2026-12-20 14:29:30']);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.users'))->assertOk();
+        $response->assertSee('admin-activity__online', false)->assertSee('В сети');
+
+        $dom = new \DOMDocument();
+        @$dom->loadHTML('<?xml encoding="utf-8" ?>' . $response->getContent());
+        $xpath = new \DOMXPath($dom);
+        $nodes = $xpath->query(
+            "//a[contains(@class,'admin-tabs__item')][contains(@href,'" . route('admin.verified') . "')]//span[contains(@class,'admin-tabs__count')]"
+        );
+        $this->assertSame('3', trim((string) $nodes->item(0)?->textContent));
+    }
+
+    private function makeUser(string $username, string $first, string $last, string $email, bool $verified, string $createdAt): User
+    {
+        $id = DB::table('users')->insertGetId([
+            'username' => $username,
+            'email' => $email,
+            'email_verified_at' => $verified ? $createdAt : null,
+            'password' => bcrypt('secret'),
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ]);
+        DB::table('profiles')->insert([
+            'user_id' => $id,
+            'avatar' => '/avatar.png',
+            'public' => true,
+            'first_name' => $first,
+            'last_name' => $last,
+        ]);
+
+        return User::findOrFail($id);
+    }
+
+    public function test_users_page_falls_back_to_username_and_shows_zero_counts(): void
+    {
+        $id = DB::table('users')->insertGetId([
+            'username' => 'fallback-user',
+            'email' => 'fallback@example.com',
+            'email_verified_at' => now(),
+            'password' => bcrypt('secret'),
+            'created_at' => '2025-01-10 09:00:00',
+            'updated_at' => '2025-01-11 09:30:00',
+        ]);
+        DB::table('profiles')->insert([
+            'user_id' => $id, 'avatar' => '', 'public' => true,
+            'first_name' => null, 'last_name' => null,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('admin.users'))
+            ->assertOk()
+            ->assertSee('fallback-user')
+            ->assertSee('fallback@example.com')
+            ->assertSee('10 янв 2025')
+            ->assertSee('11 янв 2025')
+            ->assertSee('1–6 из 6');
+    }
+}

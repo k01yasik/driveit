@@ -13,14 +13,14 @@
                @if ($isActive) aria-current="page" @endif>
                 {{ $tab['label'] }}
                 @if (isset($tab['count']))
-                    <span class="admin-tabs__count{{ $countTone }}">{{ $tab['count'] }}</span>
+                    <span class="admin-tabs__count{{ $countTone }}">{{ is_numeric($tab['count']) ? number_format((int) $tab['count'], 0, ',', ' ') : $tab['count'] }}</span>
                 @endif
             </a>
         @else
             <span @class(['admin-tabs__item', 'is-disabled' => true]) aria-disabled="true">
                 {{ $tab['label'] }}
                 @if (isset($tab['count']))
-                    <span class="admin-tabs__count{{ $countTone }}">{{ $tab['count'] }}</span>
+                    <span class="admin-tabs__count{{ $countTone }}">{{ is_numeric($tab['count']) ? number_format((int) $tab['count'], 0, ',', ' ') : $tab['count'] }}</span>
                 @endif
             </span>
         @endif

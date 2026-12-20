@@ -242,6 +242,14 @@
         @case('menu')
             <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
             @break
+        @case('arrow-down')
+            <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+            @break
+        @case('archive')
+            <rect width="20" height="5" x="2" y="3" rx="1"/>
+            <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+            <path d="M10 12h4"/>
+            @break
         @default
             <circle cx="12" cy="12" r="10"/>
     @endswitch

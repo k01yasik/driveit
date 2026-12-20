@@ -107,6 +107,7 @@ class PublishingAdminTest extends TestCase
         $this->delete(route('seo.destroy', $seo->id))->assertRedirect(route('admin.seo'));
         $this->assertFalse(Cache::has('seo:page.home'));
         $this->get(route('seo.show', $seo->id))->assertNotFound();
+        Seo::where('route_name', 'admin.seo')->delete();
         $adminSeo = Seo::factory()->create(['route_name' => 'admin.seo']);
         $this->delete(route('seo.destroy', $adminSeo->id))->assertRedirect(route('admin.seo'));
         $this->get(route('admin.seo'))->assertOk();

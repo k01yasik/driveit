@@ -1,11 +1,5 @@
-@extends('layouts.admin')
+@extends('admin.settings._layout')
 
-@section('admin-title', 'Настройки')
-
-@section('content')
-    <section class="admin-card">
-        <div class="admin-empty">
-            <p class="admin-empty__title">Раздел в работе</p>
-        </div>
-    </section>
+@section('settings-content')
+    @include('admin.settings._integrations')
 @endsection

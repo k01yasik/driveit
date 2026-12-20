@@ -25,7 +25,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function getVerifiedUsers(): array
     {
-        return User::with('profile', 'rip')->whereNotNull('email_verified_at')->get()->toArray();
+        return User::with('profile', 'rip')->whereNotNull('email_verified_at')->whereDoesntHave('rip')->get()->toArray();
     }
 
     public function getUnverifiedUsers(): array
