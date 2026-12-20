@@ -179,4 +179,11 @@ class BestPagesTest extends TestCase
                 ->assertSee('rd-card', false);
         }
     }
+
+    public function test_legacy_main_layout_hero_and_ads_are_removed(): void
+    {
+        $this->assertFalse(view()->exists('layouts.main'));
+        $this->assertFalse(view()->exists('components.hero'));
+        $this->assertFalse(view()->exists('components.ads'));
+    }
 }
