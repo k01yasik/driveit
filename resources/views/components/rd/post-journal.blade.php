@@ -1,4 +1,4 @@
-@props(['post' => [], 'type' => null, 'readTime' => null, 'highlight' => null])
+@props(['post' => [], 'type' => null, 'readTime' => null, 'highlight' => null, 'vote' => false, 'periodVotes' => null])
 @inject('searchHighlighter', 'App\Services\SearchHighlighter')
 @php
     $url = route('posts.show', ['slug' => $post['slug']]);
@@ -44,8 +44,15 @@
             <p class="rd-card__excerpt">@if ($highlight){!! $searchHighlighter->highlight($excerpt, $highlight) !!}@else{{ $excerpt }}@endif</p>
             <div class="rd-metrics">
                 <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span><span data-stat="views">{{ $post['views'] ?? 0 }}</span></span>
-                <span class="rd-metrics__item"><x-rd.icon name="thumb" /><span class="rd-sr">Нравится: </span><span data-stat="likes">{{ $post['rd_likes'] ?? 0 }}</span></span>
+                @if ($vote)
+                    <x-rd.post-vote :post="$post" />
+                @else
+                    <span class="rd-metrics__item"><x-rd.icon name="thumb" /><span class="rd-sr">Нравится: </span><span data-stat="likes">{{ $post['rd_likes'] ?? 0 }}</span></span>
+                @endif
                 <span class="rd-metrics__item"><x-rd.icon name="comment" /><span class="rd-sr">Комментарии: </span><span data-stat="comments">{{ $post['rd_comments'] ?? 0 }}</span></span>
+                @if ($periodVotes !== null)
+                    <span class="rd-metrics__item rd-best-period-votes">{{ __('Votes in this period: :count', ['count' => $periodVotes]) }}</span>
+                @endif
             </div>
             {{-- кнопка живёт в правой колонке карточки, как в макете --}}
             <footer class="rd-card__foot">

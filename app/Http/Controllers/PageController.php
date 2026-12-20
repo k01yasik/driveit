@@ -19,6 +19,7 @@ use App\Services\SortService\PostOrder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -197,6 +198,7 @@ class PageController extends Controller
         $posts = $ratingService->topPosts($week ? 7 : 30, config('pagination.postsPerPage'));
         $this->paginatorService->ensurePageExists($posts);
         $this->postService->withPaginatedPostStats($posts);
+        $this->presentPaginatedPosts($posts);
 
         return view('posts.list', [
             'seo' => ['title' => $title, 'description' => $title],
@@ -220,9 +222,16 @@ class PageController extends Controller
             $seo = ['title' => $title, 'description' => $title];
         }
 
+        $posts = $this->postService->calculatePostStats($this->postService->getPostsByMonth());
+        $categoryMap = $this->cardPresenter->categoryMap();
+        $posts = array_map(
+            fn (array $post) => $this->cardPresenter->present($post, $categoryMap),
+            $posts
+        );
+
         return view('posts.best-comments', [
             'seo' => $seo,
-            'posts' => $this->postService->calculatePostStats($this->postService->getPostsByMonth()),
+            'posts' => $posts,
             'breadcrumb' => $title,
         ]);
     }
@@ -301,6 +310,7 @@ class PageController extends Controller
 
         $posts = $this->postService->paginateRankedPosts($order, $page);
         $this->paginatorService->ensurePageExists($posts);
+        $this->presentPaginatedPosts($posts);
 
         return view('posts.list', [
             'seo' => $this->seoService->getSeoData($request),
@@ -309,5 +319,16 @@ class PageController extends Controller
             'rankingPageRoute' => $pageRoute,
             'posts' => $posts,
         ]);
+    }
+
+    /**
+     * Добавляет карточкам рейтингов rd-данные (вариант карточки, тип, автор, дата).
+     */
+    private function presentPaginatedPosts(LengthAwarePaginator $posts): void
+    {
+        $categoryMap = $this->cardPresenter->categoryMap();
+        $posts->setCollection(
+            $posts->getCollection()->map(fn (array $post) => $this->cardPresenter->present($post, $categoryMap))
+        );
     }
 }

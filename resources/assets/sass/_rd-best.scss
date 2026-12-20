@@ -1,0 +1,90 @@
+@use 'rd-exact' as *;
+
+// Страницы рейтингов /best/*: шапка, пилюли периода, список карточек,
+// пустое состояние и адаптив под узкие экраны (390 px).
+.rd-best-page {
+    gap: 12px;
+}
+
+.rd-best-page .rd-section-head__sub {
+    max-width: 520px;
+}
+
+.rd-best-list {
+    display: grid;
+    gap: 12px;
+
+    .rd-card + .rd-card { margin-top: 0; }
+}
+
+.rd-best-periods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rd-best-periods__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 1px solid $rd-line;
+    border-radius: 12px;
+    background: $rd-card;
+    color: #514764;
+    font-size: 14px;
+    font-weight: 700;
+
+    &:hover {
+        border-color: #d9c9ef;
+        color: $rd-purple;
+    }
+
+    &.is-active,
+    &[aria-current='page'] {
+        border-color: #d9c9ef;
+        background: #f7f2fc;
+        color: $rd-purple;
+    }
+}
+
+.rd-best-empty {
+    gap: 12px;
+}
+
+.rd-best-period-votes {
+    color: $rd-purple;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.rd-pagination__item--prev {
+    margin-right: 12px;
+    border-color: transparent;
+
+    .rd-icon { transform: rotate(180deg); }
+}
+
+@media (max-width: 600px) {
+    .rd-best-periods__item {
+        flex: 1 1 auto;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .rd-best-list { gap: 10px; }
+}
+
+@media (max-width: 390px) {
+    .rd-best-periods { gap: 6px; }
+
+    .rd-best-periods__item {
+        min-height: 34px;
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    .rd-best-period-votes { flex-basis: 100%; }
+}
