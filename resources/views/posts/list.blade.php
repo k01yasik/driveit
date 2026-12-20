@@ -1,38 +1,56 @@
-@extends('layouts.main')
+@extends('layouts.rd', ['hideHero' => true])
 
 @section('content')
-    <div class="breadcrumbs flex-v-center">
-        <ul class="flex flex-v-center">
-            <li class="flex flex-v-center">
-                <a href="{{ route('page.home') }}" class="breadcrumbs-home-link">
-                    <svg version="1.1" class="home-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 27.02 27.02" xml:space="preserve">
-                            <g>
-                                <path d="M3.674,24.876c0,0-0.024,0.604,0.566,0.604c0.734,0,6.811-0.008,6.811-0.008l0.01-5.581
-                                c0,0-0.096-0.92,0.797-0.92h2.826c1.056,0,0.991,0.92,0.991,0.92l-0.012,5.563c0,0,5.762,0,6.667,0
-                                c0.749,0,0.715-0.752,0.715-0.752V14.413l-9.396-8.358l-9.975,8.358C3.674,14.413,3.674,24.876,3.674,24.876z"></path>
-                                <path d="M0,13.635c0,0,0.847,1.561,2.694,0l11.038-9.338l10.349,9.28c2.138,1.542,2.939,0,2.939,0
-                                L13.732,1.54L0,13.635z"></path>
-                                <polygon points="23.83,4.275 21.168,4.275 21.179,7.503 23.83,9.752 	"></polygon>
-                            </g>
-                        </svg>
-                </a>
-            </li>
-            <li class="flex flex-v-center"><span>/</span></li>
-            <li class="flex flex-v-center">{{ $breadcrumb }}</li>
-        </ul>
+    <div class="rd-container">
+        <div class="rd-listing-page rd-best-page">
+            <nav class="rd-friends-crumbs" aria-label="Навигация">
+                <a href="{{ route('page.home') }}">Главная</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ $breadcrumb }}</span>
+            </nav>
+
+            <div class="rd-section-head">
+                <div>
+                    <h1>{{ $breadcrumb }}</h1>
+                    <p class="rd-section-head__sub">
+                        @if ($posts->total() > 0)
+                            Записей: {{ $posts->total() }} · рейтинг сообщества DriveIt.
+                        @else
+                            Рейтинг сообщества DriveIt.
+                        @endif
+                    </p>
+                </div>
+            </div>
+
+            @if (isset($ratingPeriod) || request()->routeIs('posts.rated', 'best.rated.paginate'))
+                @include('posts.partials.rating-periods')
+            @endif
+
+            @if ($posts->isEmpty())
+                <article class="rd-card rd-listing-empty rd-best-empty">
+                    <p>{{ isset($ratingPeriod) ? __('No votes in this period') : 'Пока нет записей в рейтинге.' }}</p>
+                    <a class="rd-btn rd-btn--primary" href="{{ route('posts.index') }}">Все посты</a>
+                </article>
+            @else
+                <div class="rd-best-list">
+                    @foreach ($posts as $post)
+                        @if (($post['rd_variant'] ?? 'journal') === 'article')
+                            <x-rd.post-article :post="$post" :vote="true" :period-votes="$post['period_rating_count'] ?? null" />
+                        @else
+                            <x-rd.post-journal :post="$post" :type="$post['rd_type'] ?? null" :vote="true" :period-votes="$post['period_rating_count'] ?? null" />
+                        @endif
+                    @endforeach
+                </div>
+            @endif
+
+            @if (isset($ratingPeriod))
+                <x-rd.pagination :paginator="$posts" :paginator-urls="true" />
+            @else
+                <x-rd.pagination
+                    :paginator="$posts"
+                    :first-route="$rankingRoute ?? 'posts.rated'"
+                    :page-route="$rankingPageRoute ?? 'best.rated.paginate'" />
+            @endif
+        </div>
     </div>
-
-    @if (isset($ratingPeriod) || request()->routeIs('posts.rated', 'best.rated.paginate'))
-        @include('posts.partials.rating-periods')
-    @endif
-
-    @if ($posts->isEmpty() && isset($ratingPeriod))
-        <p>{{ __('No votes in this period') }}</p>
-    @endif
-
-    @each('components.post', $posts, 'post')
-
-    @include('components.pagination', [
-        'paginator' => $posts, 'firstRoute' => $rankingRoute ?? null, 'pageRoute' => $rankingPageRoute ?? null,
-    ])
 @endsection

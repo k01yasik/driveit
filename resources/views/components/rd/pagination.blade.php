@@ -15,6 +15,11 @@
 @endphp
 @if ($paginator && $paginator->hasPages())
     <nav class="rd-pagination" aria-label="Постраничная навигация">
+        @if ($current > 1)
+            <a class="rd-pagination__item rd-pagination__item--prev" href="{{ $url($current - 1) }}" rel="prev">
+                <x-rd.icon name="arrow-right" /> Назад
+            </a>
+        @endif
         @php $previous = null; @endphp
         @foreach (range(1, $last) as $number)
             @continue($number !== 1 && $number !== $last && abs($number - $current) > 1)

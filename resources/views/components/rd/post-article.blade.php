@@ -1,4 +1,4 @@
-@props(['post' => [], 'readTime' => null, 'highlight' => null])
+@props(['post' => [], 'readTime' => null, 'highlight' => null, 'vote' => false, 'periodVotes' => null])
 @inject('searchHighlighter', 'App\Services\SearchHighlighter')
 @php
     $url = route('posts.show', ['slug' => $post['slug']]);
@@ -18,6 +18,16 @@
         @endif
         <h3 class="rd-card__title"><a href="{{ $url }}">@if ($highlight){!! $searchHighlighter->highlight($post['name'], $highlight) !!}@else{{ $post['name'] }}@endif</a></h3>
         <p class="rd-card__excerpt">@if ($highlight){!! $searchHighlighter->highlight($excerpt, $highlight) !!}@else{{ $excerpt }}@endif</p>
+        @if ($vote)
+            <div class="rd-metrics">
+                <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span><span data-stat="views">{{ $post['views'] ?? 0 }}</span></span>
+                <x-rd.post-vote :post="$post" />
+                <span class="rd-metrics__item"><x-rd.icon name="comment" /><span class="rd-sr">Комментарии: </span><span data-stat="comments">{{ $post['rd_comments'] ?? 0 }}</span></span>
+                @if ($periodVotes !== null)
+                    <span class="rd-metrics__item rd-best-period-votes">{{ __('Votes in this period: :count', ['count' => $periodVotes]) }}</span>
+                @endif
+            </div>
+        @endif
         <div class="rd-metrics rd-metrics--meta">
             <span class="rd-metrics__item"><x-rd.icon name="clock" />{{ $readTime }} мин чтения</span>
             <time class="rd-metrics__item" datetime="{{ $post['published_raw'] ?? '' }}"><x-rd.icon name="calendar" />{{ $date }}</time>
