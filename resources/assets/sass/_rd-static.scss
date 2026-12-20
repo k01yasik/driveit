@@ -1,0 +1,166 @@
+@use 'rd-exact' as *;
+
+// Статические страницы («О сайте», «Правила ресурса») и публичные новости.
+.rd-static-page {
+    display: grid;
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8px 0 30px;
+
+    &__head h1 {
+        font-size: 27px;
+        font-weight: 900;
+        line-height: 1.12;
+        letter-spacing: -.4px;
+    }
+
+    &__card {
+        padding: 24px;
+        border: 1px solid $rd-line;
+        border-radius: 20px;
+        background: $rd-card;
+        box-shadow: $rd-shadow;
+    }
+
+    &__prose {
+        color: #211a34;
+        font-size: 15px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+
+        > * + * { margin-top: 14px; }
+
+        a {
+            color: $rd-purple;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+
+            &:hover { color: #350e6b; }
+        }
+
+        ul {
+            display: grid;
+            gap: 12px;
+            counter-reset: rd-rule;
+        }
+
+        li {
+            position: relative;
+            padding-left: 30px;
+            counter-increment: rd-rule;
+
+            &::before {
+                content: counter(rd-rule);
+                position: absolute;
+                top: 1px;
+                left: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: #f0e6fb;
+                color: $rd-purple;
+                font-size: 11px;
+                font-weight: 700;
+                line-height: 1;
+            }
+        }
+    }
+}
+
+.rd-news-page {
+    display: grid;
+    gap: 12px;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 8px 0 30px;
+
+    .rd-section-head { margin: 4px 0 0; }
+
+    .rd-section-head h1 {
+        font-size: 27px;
+        font-weight: 900;
+        line-height: 1.12;
+        letter-spacing: -.4px;
+    }
+
+    .rd-pagination { margin-top: 8px; }
+}
+
+.rd-news-card {
+    padding: 20px 24px;
+    border: 1px solid $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    box-shadow: $rd-shadow;
+
+    h2 {
+        font-size: 21px;
+        font-weight: 900;
+        line-height: 1.2;
+        letter-spacing: -.3px;
+        overflow-wrap: anywhere;
+    }
+
+    &__lead {
+        margin-top: 8px;
+        color: #514764;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+    }
+
+    &__body {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid $rd-line;
+        color: #211a34;
+        font-size: 14px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+}
+
+.rd-news-empty {
+    padding: 28px 24px;
+    border: 1px dashed $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    color: #6d627c;
+    font-size: 14px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .rd-static-page,
+    .rd-news-page {
+        .rd-static-page__head h1,
+        .rd-section-head h1 { font-size: 25px; }
+    }
+
+    .rd-static-page__card { padding: 18px; }
+
+    .rd-static-page__prose { font-size: 14px; }
+
+    .rd-news-card { padding: 16px; }
+
+    .rd-news-card h2 { font-size: 19px; }
+}
+
+@media (max-width: 390px) {
+    .rd-static-page,
+    .rd-news-page {
+        .rd-static-page__head h1,
+        .rd-section-head h1 { font-size: 23px; }
+    }
+
+    .rd-static-page__card { padding: 14px; }
+
+    .rd-news-card { padding: 14px; }
+
+    .rd-news-empty { padding: 20px 14px; }
+}
