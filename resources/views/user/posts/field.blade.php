@@ -1,4 +1,4 @@
-<div class="author-post-field">
+<div class="rd-field">
     <label for="{{ $field }}">{{ $label }}</label>
     @if (($type ?? null) === 'textarea')
         <textarea id="{{ $field }}" name="{{ $field }}" rows="{{ $rows ?? 3 }}" maxlength="{{ $max }}" required
@@ -8,6 +8,6 @@
             @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror>
     @endif
     @error($field)
-        <p class="author-post-error" id="{{ $field }}-error">{{ $message }}</p>
+        <p class="rd-field__error" id="{{ $field }}-error" role="alert">{{ $message }}</p>
     @enderror
 </div>

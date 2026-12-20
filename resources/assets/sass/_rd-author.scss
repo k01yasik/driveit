@@ -1,0 +1,199 @@
+@use 'rd-exact' as *;
+
+// Кабинет автора в rd-дизайне: мои посты, редактор поста, черновики.
+.rd-author-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto;
+
+    &--narrow { max-width: 720px; }
+
+    // .rd-field и .rd-btn задают display — атрибут hidden нужно поддержать явно.
+    & [hidden] { display: none !important; }
+}
+
+.rd-author-list {
+    display: grid;
+    gap: 12px;
+}
+
+.rd-author-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    padding: 16px 18px;
+    border: 1px solid $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    box-shadow: $rd-shadow;
+
+    &__main {
+        display: flex;
+        flex: 1 1 260px;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__title {
+        color: $rd-ink;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    &__actions {
+        display: flex;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+
+        form { display: inline-flex; }
+    }
+}
+
+.rd-author-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: #efeaf4;
+    color: #6d627c;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+
+    &--published { background: #e6f6ec; color: #1c7a43; }
+    &--scheduled { background: #f0e6fb; color: $rd-purple; }
+    &--archived { background: #efeaf4; color: #6d627c; }
+    &--draft { background: #f3ede8; color: #8a5a2b; }
+
+    time { font-weight: 700; }
+}
+
+.rd-author-form {
+    display: grid;
+    gap: 16px;
+}
+
+.rd-author-body {
+    textarea#author-post-body { min-height: 180px; }
+
+    .rd-author-rich-body {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 180px;
+        padding: 10px 12px;
+        border: 1px solid $rd-line;
+        border-radius: 12px;
+        background: #fbf8fb;
+        color: $rd-ink;
+        font-size: 14px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        overflow-y: auto;
+
+        &:focus {
+            border-color: #b79be0;
+            outline: none;
+            box-shadow: 0 0 0 3px #49109622;
+        }
+
+        &[aria-invalid="true"] {
+            border-color: #dba79f;
+            background: #fef8f7;
+        }
+
+        img { max-width: 100%; height: auto; }
+        p { margin: 0 0 8px; }
+    }
+}
+
+.rd-author-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rd-author-unpublish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+.rd-draft-list {
+    display: grid;
+    gap: 8px;
+
+    &__item a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid $rd-line;
+        border-radius: 12px;
+        background: #fdfcfe;
+        color: $rd-ink;
+        font-size: 14px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        transition: border-color .15s, background .15s, color .15s;
+
+        .rd-icon { width: 18px; height: 18px; color: $rd-purple; }
+
+        &:hover {
+            border-color: #d9c9ef;
+            background: #f7f2fc;
+            color: $rd-purple;
+        }
+    }
+
+    &__empty {
+        padding: 6px 2px;
+        color: #6d627c;
+        font-size: 13px;
+    }
+}
+
+.rd-draft-show {
+    &__body {
+        color: $rd-ink;
+        font-size: 14px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+}
+
+.rd-settings-alert--error {
+    margin: 0;
+    padding-left: 26px;
+    border: 1px solid #ecc5c0;
+    background: #fdf3f1;
+    color: #a92c20;
+    list-style: disc;
+
+    li + li { margin-top: 2px; }
+}
+
+@media (max-width: 720px) {
+    .rd-author-page { gap: 12px; }
+
+    .rd-author-card { padding: 14px; }
+
+    .rd-author-card__actions {
+        width: 100%;
+        margin-left: 0;
+    }
+}

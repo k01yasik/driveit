@@ -7,7 +7,6 @@
 @use 'rating';
 @use 'interactions';
 @use 'profile';
-@use 'author-post';
 @use 'rd-exact';
 
 @use 'rd-header';
@@ -24,3 +23,5 @@
 @use 'rd-errors';
 @use 'rd-static';
 @use 'rd-best';
+@use 'rd-author';
+@use 'rd-maintenance';

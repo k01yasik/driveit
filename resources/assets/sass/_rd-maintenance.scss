@@ -1,0 +1,125 @@
+@use 'rd-exact' as *;
+
+// Напоминания о ТО в rd-дизайне: карточки машин, одометр, напоминания и их формы.
+.rd-maint-car {
+    gap: 14px;
+}
+
+.rd-maint-odometer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+
+    .rd-field { flex: 1 1 220px; }
+}
+
+.rd-maint-add {
+    &[open] > summary { margin-bottom: 4px; }
+
+    > .rd-field__hint { margin: 4px 0 0; }
+}
+
+.rd-maint-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 2px;
+
+    &__empty {
+        padding: 10px 12px;
+        border: 1px dashed $rd-line;
+        border-radius: 12px;
+        color: #6d627c;
+        font-size: 13px;
+    }
+}
+
+.rd-maint-reminder {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid $rd-line;
+    border-radius: 16px;
+    background: #fdfcfe;
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+
+        h3 {
+            color: $rd-ink;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__meta {
+        color: #6d627c;
+        font-size: 13px;
+        line-height: 1.4;
+
+        time { color: $rd-ink; font-weight: 700; }
+    }
+}
+
+.rd-maint-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+
+    &--due { background: #fde8e5; color: #a92c20; }
+    &--planned { background: #f0e6fb; color: $rd-purple; }
+    &--completed { background: #e6f6ec; color: #1c7a43; }
+}
+
+.rd-maint-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    form { display: inline-flex; }
+}
+
+.rd-maint-edit {
+    > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: $rd-purple;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &[open] > summary { margin-bottom: 6px; }
+
+    .rd-settings-form {
+        padding: 12px 14px;
+        border: 1px solid $rd-line;
+        border-radius: 14px;
+        background: #fbf8fb;
+    }
+}
+
+@media (max-width: 720px) {
+    .rd-maint-odometer {
+        align-items: stretch;
+
+        .rd-btn { width: 100%; }
+    }
+
+    .rd-maint-reminder { padding: 12px; }
+}
