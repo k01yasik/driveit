@@ -104,9 +104,9 @@ th.admin-content-count {
     }
 
     &.is-active {
-        background: var(--admin-tint);
+        background: var(--admin-active-bg);
         border-color: transparent;
-        color: var(--admin-accent);
+        color: var(--admin-active-ink);
     }
 }
 
