@@ -380,6 +380,20 @@
     color: #3B3654;
 }
 
+// Поднимаем только иконки рядом с текстом. Сдвиг контейнера сохраняет
+// индивидуальные поправки SVG и не влияет на размеры строки.
+.admin-nav__icon,
+.admin-moderation__icon,
+.admin-device-row__icon,
+.admin-header__site > .admin-icon,
+.admin-header__search > .admin-icon,
+.admin-btn > .admin-icon,
+.admin-tabs__item > .admin-icon,
+.admin-panel__link > .admin-icon {
+    position: relative;
+    top: -1px;
+}
+
 // Оптическая правка иконок рядом с подписью: у контурных глифов масса штриха
 // смещена от центра (флажок с древком, пин, столбики диаграммы). Сдвиг в px
 // выставлен по замеру на скриншоте DPR 2: ink-центр иконки минус ink-центр подписи.
