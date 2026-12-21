@@ -378,6 +378,10 @@
 }
 
 .admin-nav__label {
+    // Оптическая центровка: при 18px/24px чернила строки лежат на ~1px выше
+    // центра бокса и подпись кажется выше иконки (в макете — на 0.4px ниже).
+    position: relative;
+    top: 1px;
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
