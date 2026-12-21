@@ -173,6 +173,15 @@
     white-space: nowrap;
 }
 
+// Оптическая центровка текста шапки: ink-центр строки лежит примерно на 1px выше
+// центра бокса (замер по скриншоту DPR 2: 35.0 при центре шапки 36.0).
+.admin-header__caption,
+.admin-header__search input,
+.admin-header__site span {
+    position: relative;
+    top: 1px;
+}
+
 .admin-header__right {
     display: flex;
     align-items: center;
@@ -371,6 +380,33 @@
     width: 24px;
     height: 24px;
     color: #3B3654;
+}
+
+// Оптическая правка иконок рядом с подписью: у контурных глифов масса штриха
+// смещена от центра (флажок с древком, пин, столбики диаграммы). Сдвиг в px
+// выставлен по замеру на скриншоте DPR 2: ink-центр иконки минус ink-центр подписи.
+.admin-nav__icon svg[data-icon="car"] {
+    transform: translateY(-1px);
+}
+
+.admin-nav__icon svg[data-icon="map-pin"] {
+    transform: translateY(1px);
+}
+
+.admin-nav__icon svg[data-icon="message-circle"] {
+    transform: translateY(-1px);
+}
+
+.admin-nav__icon svg[data-icon="flag"] {
+    transform: translateY(2px);
+}
+
+.admin-nav__icon svg[data-icon="bar-chart"] {
+    transform: translateY(-2px);
+}
+
+.admin-nav__icon svg[data-icon="globe"] {
+    transform: translateY(-1px);
 }
 
 .admin-nav__link.is-active .admin-nav__icon {

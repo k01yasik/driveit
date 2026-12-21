@@ -211,6 +211,16 @@
     }
 }
 
+// Оптическая правка иконок строк «На модерации»: ink-центр облачка и флажка
+// смещён относительно центра подписи (замер по скриншоту DPR 2).
+.admin-moderation__icon svg[data-icon="message-circle"] {
+    transform: translateY(-1px);
+}
+
+.admin-moderation__icon svg[data-icon="flag"] {
+    transform: translateY(1px);
+}
+
 .admin-moderation {
     display: flex;
     flex-direction: column;
