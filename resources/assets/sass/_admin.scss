@@ -16,6 +16,9 @@
     --admin-accent-hover: #4109A5;
     --admin-tint: #EEE6FF;
     --admin-orange: #FF801F;
+    --admin-primary: linear-gradient(110deg, #ff860c, #ff7000);
+    --admin-active-ink: #a33e00;
+    --admin-active-bg: #fff0e3;
     --admin-radius: 4px;
     --admin-radius-control: 10px;
     --admin-radius-card: 12px;
@@ -354,8 +357,8 @@
     }
 
     &.is-active {
-        background: var(--admin-tint);
-        color: #4A16B0;
+        background: var(--admin-active-bg);
+        color: var(--admin-active-ink);
         font-weight: 700;
     }
 
@@ -367,7 +370,7 @@
         bottom: 4px;
         width: 4px;
         border-radius: 2px;
-        background: var(--admin-accent);
+        background: var(--admin-orange);
     }
 }
 
@@ -418,7 +421,7 @@
 }
 
 .admin-nav__link.is-active .admin-nav__icon {
-    color: var(--admin-accent);
+    color: var(--admin-active-ink);
 }
 
 .admin-nav__label {
@@ -594,11 +597,11 @@
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 
     &--primary {
-        background: var(--admin-accent);
+        background: var(--admin-primary);
         color: #fff;
 
         &:hover {
-            background: var(--admin-accent-hover);
+            background: linear-gradient(110deg, #ef7400, #e65d00);
         }
     }
 
@@ -706,7 +709,7 @@
     }
 
     &.is-active {
-        color: var(--admin-accent);
+        color: var(--admin-active-ink);
         font-weight: 700;
     }
 
@@ -718,7 +721,7 @@
         bottom: -1px;
         height: 3px;
         border-radius: 2px 2px 0 0;
-        background: var(--admin-accent);
+        background: var(--admin-orange);
     }
 
     &.is-disabled {
@@ -749,8 +752,8 @@
 }
 
 .admin-tabs__item.is-active .admin-tabs__count {
-    background: var(--admin-tint);
-    color: var(--admin-accent);
+    background: var(--admin-active-bg);
+    color: var(--admin-active-ink);
 }
 
 .admin-tabs__item.is-active .admin-tabs__count--alert {
@@ -1401,7 +1404,7 @@
         }
 
         &.is-active {
-            background: var(--admin-accent);
+            background: var(--admin-primary);
             color: #fff;
             font-weight: 700;
         }
