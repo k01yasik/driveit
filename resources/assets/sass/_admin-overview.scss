@@ -184,9 +184,12 @@
     }
 
     &__label {
+        // При 18px/24px ink-центр строки лежит на ~1px ниже центра бокса.
+        position: relative;
+        top: -1px;
         flex: 1 1 auto;
         min-width: 0;
-        font-size: 16px;
+        font-size: 18px;
         line-height: 24px;
         font-weight: 500;
         overflow-wrap: anywhere;
@@ -218,7 +221,7 @@
 }
 
 .admin-moderation__icon svg[data-icon="flag"] {
-    transform: translateY(1px);
+    transform: translateY(2px);
 }
 
 .admin-moderation {
@@ -476,9 +479,12 @@
     }
 
     &__label {
+        // При 18px/24px ink-центр строки лежит на ~1px ниже центра бокса.
+        position: relative;
+        top: -1px;
         flex: 1 1 auto;
         min-width: 0;
-        font-size: 16px;
+        font-size: 18px;
         line-height: 24px;
         font-weight: 500;
         overflow-wrap: anywhere;

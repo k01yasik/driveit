@@ -167,7 +167,7 @@
 }
 
 .admin-header__caption {
-    font-size: 22px;
+    font-size: 24px;
     line-height: 28px;
     font-weight: 700;
     white-space: nowrap;
@@ -175,11 +175,9 @@
 
 // Оптическая центровка текста шапки: ink-центр строки лежит примерно на 1px выше
 // центра бокса (замер по скриншоту DPR 2: 35.0 при центре шапки 36.0).
-.admin-header__caption,
-.admin-header__search input,
 .admin-header__site span {
     position: relative;
-    top: 1px;
+    top: -1px;
 }
 
 .admin-header__right {
@@ -208,7 +206,7 @@
         outline: 0;
         background: transparent;
         color: #fff;
-        font-size: 16px;
+        font-size: 18px;
         line-height: 24px;
     }
 
@@ -225,7 +223,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 16px;
+    font-size: 18px;
     line-height: 24px;
     font-weight: 500;
     white-space: nowrap;
@@ -342,12 +340,12 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 18px;
     height: 48px;
-    padding: 0 12px 0 20px;
+    padding: 0 4px 0 14px;
     border-radius: 10px;
     color: var(--admin-ink);
-    font-size: 18px;
+    font-size: 20px;
     line-height: 24px;
     font-weight: 500;
 
@@ -405,19 +403,11 @@
     transform: translateY(-2px);
 }
 
-.admin-nav__icon svg[data-icon="globe"] {
-    transform: translateY(-1px);
-}
-
 .admin-nav__link.is-active .admin-nav__icon {
     color: var(--admin-accent);
 }
 
 .admin-nav__label {
-    // Оптическая центровка: при 18px/24px чернила строки лежат на ~1px выше
-    // центра бокса и подпись кажется выше иконки (в макете — на 0.4px ниже).
-    position: relative;
-    top: 1px;
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
