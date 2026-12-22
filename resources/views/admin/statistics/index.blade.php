@@ -3,6 +3,13 @@
 @section('admin-title', 'Статистика')
 
 @section('admin-actions')
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.statistics.export', array_filter(['period' => $period['days'], 'from' => $period['is_custom'] ?? false ? $period['from'] : null, 'to' => $period['is_custom'] ?? false ? $period['to'] : null])) }}">
+        <x-admin.icon name="download" :size="20"/>
+        <span>Скачать отчёт</span>
+    </a>
+@endsection
+
+@section('admin-toolbar')
     <form method="GET" action="{{ route('admin.statistics') }}" class="admin-period-form">
         <div class="admin-select admin-select--lead admin-period-select">
             <span class="admin-select__lead" aria-hidden="true">
@@ -21,10 +28,6 @@
         <input class="admin-input" type="date" name="to" value="{{ $period['to'] ?? '' }}" aria-label="По дату">
         <button type="submit" class="admin-btn admin-btn--secondary">Применить</button>
     </form>
-    <a class="admin-btn admin-btn--primary" href="{{ route('admin.statistics.export', array_filter(['period' => $period['days'], 'from' => $period['is_custom'] ?? false ? $period['from'] : null, 'to' => $period['is_custom'] ?? false ? $period['to'] : null])) }}">
-        <x-admin.icon name="download" :size="20"/>
-        <span>Скачать отчёт</span>
-    </a>
 @endsection
 
 @section('content')

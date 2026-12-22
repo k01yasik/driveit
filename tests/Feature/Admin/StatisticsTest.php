@@ -193,6 +193,45 @@ class StatisticsTest extends TestCase
             ->assertDontSee('Первый сезон на MX-5');
     }
 
+    public function test_statistics_header_splits_export_action_from_period_filters(): void
+    {
+        $this->mock(GoogleAnalyticsService::class, function ($mock): void {
+            $mock->shouldReceive('getDashboardData')->andReturn([]);
+        });
+
+        $html = $this->actingAs($this->admin)->get(route('admin.statistics'))->assertOk()->getContent();
+        $xpath = $this->xpath($html);
+
+        // Первая строка: заголовок «Статистика» и кнопка «Скачать отчёт» в шапке страницы.
+        $head = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " admin-page-head ")]');
+        $this->assertSame(1, $head->length, 'Не найден блок заголовка страницы');
+        $headTitle = $xpath->query('.//h1[contains(@class,"admin-page-title")]', $head->item(0));
+        $this->assertSame('Статистика', trim($headTitle->item(0)->textContent));
+        $exportLink = $xpath->query('.//a[contains(@class,"admin-btn--primary")]', $head->item(0));
+        $this->assertSame(1, $exportLink->length, 'Кнопка «Скачать отчёт» должна быть в строке заголовка');
+        $this->assertStringContainsString('Скачать отчёт', $exportLink->item(0)->textContent);
+        $this->assertSame(
+            0,
+            $xpath->query('.//form[contains(@class,"admin-period-form")]', $head->item(0))->length,
+            'Форма периода не должна оставаться в строке заголовка'
+        );
+
+        // Вторая строка: период, даты и «Применить» одной строкой под заголовком.
+        $toolbar = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " admin-page-toolbar ")]');
+        $this->assertSame(1, $toolbar->length, 'Не найдена отдельная строка фильтров под заголовком');
+        $form = $xpath->query('.//form[contains(@class,"admin-period-form")]', $toolbar->item(0));
+        $this->assertSame(1, $form->length, 'Форма периода должна быть внутри строки фильтров');
+        $this->assertSame(1, $xpath->query('.//select[@name="period"]', $form->item(0))->length);
+        $this->assertSame(1, $xpath->query('.//input[@type="date" and @name="from"]', $form->item(0))->length);
+        $this->assertSame(1, $xpath->query('.//input[@type="date" and @name="to"]', $form->item(0))->length);
+        $this->assertStringContainsString('Применить', $form->item(0)->textContent);
+        $this->assertLessThan(
+            strpos($html, 'class="admin-stats"'),
+            strpos($html, 'class="admin-page-toolbar"'),
+            'Строка фильтров должна идти до карточек статистики'
+        );
+    }
+
     public function test_statistics_shows_empty_state_without_google_analytics(): void
     {
         config(['analytics.property_id' => null]);
@@ -212,5 +251,15 @@ class StatisticsTest extends TestCase
                     && $byLabel['Просмотры']['value'] === '—'
                     && $byLabel['Среднее время']['value'] === '—';
             });
+    }
+
+    private function xpath(string $html): \DOMXPath
+    {
+        $document = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+        libxml_clear_errors();
+
+        return new \DOMXPath($document);
     }
 }
