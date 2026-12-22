@@ -46,7 +46,22 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_seen_at' => 'datetime',
+        'notification_preferences' => 'array',
     ];
+
+    /**
+     * Индивидуальная настройка канала уведомления: null — как в глобальных настройках.
+     */
+    public function notificationPreference(string $event, string $channel): ?bool
+    {
+        $prefs = $this->notification_preferences;
+        if (! is_array($prefs)) {
+            return null;
+        }
+        $value = $prefs[$event][$channel] ?? null;
+
+        return $value === null ? null : (bool) $value;
+    }
 
     public function posts()
     {

@@ -30,6 +30,7 @@
                 <a class="rd-settings-nav__item" href="#profile">Профиль</a>
                 <a class="rd-settings-nav__item" href="#garage">Гараж</a>
                 <a class="rd-settings-nav__item" href="#visibility">Видимость</a>
+                <a class="rd-settings-nav__item" href="#notifications">Уведомления</a>
             </nav>
 
             {{-- Профиль --}}
@@ -257,6 +258,52 @@
                 @error('public')
                     <p class="rd-field__error" role="alert">{{ $message }}</p>
                 @enderror
+            </section>
+
+            {{-- Индивидуальные предпочтения уведомлений --}}
+            @php
+                $prefs = auth()->user()?->notification_preferences ?? [];
+                $prefEvents = [
+                    'member_comment' => 'Комментарий к записи',
+                    'member_reply' => 'Ответ на комментарий',
+                    'member_mention' => 'Упоминание через @username',
+                    'member_subscriber' => 'Заявка в друзья (новый подписчик)',
+                ];
+            @endphp
+            <section class="rd-settings-card" id="notifications" aria-labelledby="settings-notifications-title">
+                <header class="rd-settings-card__head">
+                    <div>
+                        <h2 id="settings-notifications-title">Уведомления</h2>
+                        <p>Какие уведомления вы хотите получать на сайте и по почте.</p>
+                    </div>
+                </header>
+                @if (session('notificationsSaved'))
+                    <p class="rd-settings-alert rd-settings-alert--success" role="status">Настройки уведомлений сохранены</p>
+                @endif
+                <form method="POST" action="{{ route('user.settings.notifications', ['username' => $username]) }}">
+                    @csrf
+                    <table class="rd-table">
+                        <thead><tr><th>Событие</th><th>На сайте</th><th>По почте</th></tr></thead>
+                        <tbody>
+                        @foreach ($prefEvents as $eventKey => $eventLabel)
+                            <tr>
+                                <td>{{ $eventLabel }}</td>
+                                <td>
+                                    <input type="hidden" name="prefs[{{ $eventKey }}][site]" value="0">
+                                    <input type="checkbox" name="prefs[{{ $eventKey }}][site]" value="1"
+                                           @checked((bool) ($prefs[$eventKey]['site'] ?? true))>
+                                </td>
+                                <td>
+                                    <input type="hidden" name="prefs[{{ $eventKey }}][mail]" value="0">
+                                    <input type="checkbox" name="prefs[{{ $eventKey }}][mail]" value="1"
+                                           @checked((bool) ($prefs[$eventKey]['mail'] ?? false))>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                    <button class="rd-btn rd-btn--primary" type="submit">Сохранить уведомления</button>
+                </form>
             </section>
         </div>
     </div>

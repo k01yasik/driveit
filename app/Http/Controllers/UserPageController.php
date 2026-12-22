@@ -115,6 +115,22 @@ class UserPageController extends Controller
         return view('user.settings', compact('seo', 'albums', 'cars'));
     }
 
+    public function updateNotifications(Request $request, string $username)
+    {
+        $user = $request->user();
+        $events = ['member_comment', 'member_reply', 'member_mention', 'member_subscriber'];
+        $prefs = [];
+        foreach ($events as $event) {
+            $prefs[$event] = [
+                'site' => $request->boolean("prefs.$event.site"),
+                'mail' => $request->boolean("prefs.$event.mail"),
+            ];
+        }
+        $user->forceFill(['notification_preferences' => $prefs])->save();
+
+        return redirect()->route('user.settings', $username)->with('notificationsSaved', true);
+    }
+
     public function updateSettings(Request $request, string $username)
     {
         $validated = $request->validate(['public' => 'required|boolean']);

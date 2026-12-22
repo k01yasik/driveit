@@ -30,6 +30,8 @@ class Kernel extends ConsoleKernel
             ->dailyAt('03:10')->withoutOverlapping();
         $schedule->command('logs:prune')
             ->dailyAt('03:20')->withoutOverlapping();
+        $schedule->command('notifications:digest')
+            ->everyMinute()->withoutOverlapping();
     }
 
     /**
