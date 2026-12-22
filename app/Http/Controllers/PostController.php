@@ -38,7 +38,24 @@ class PostController extends Controller
 
         $create = true;
 
-        return view('admin.posts.create', compact('seo', 'categories', 'user', 'create'));
+        $copy = null;
+        $selectedCategoryId = null;
+        if ($request->filled('copy_from')) {
+            $source = \App\Post::query()->with('categories')->find((int) $request->query('copy_from'));
+            if ($source !== null) {
+                $copy = [
+                    'title' => $source->title,
+                    'name' => $source->name,
+                    'description' => $source->description,
+                    'caption' => $source->caption,
+                    'body' => $source->body,
+                    'image' => $source->image_path,
+                ];
+                $selectedCategoryId = $source->categories->first()?->id;
+            }
+        }
+
+        return view('admin.posts.create', compact('seo', 'categories', 'user', 'create', 'copy', 'selectedCategoryId'));
     }
 
     public function store(PostStore $request)

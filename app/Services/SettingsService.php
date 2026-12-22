@@ -133,7 +133,7 @@ class SettingsService
             'seo.sitemap_posts' => true,
             'seo.sitemap_categories' => true,
             'seo.sitemap_static' => true,
-            'seo.robots_txt' => "User-agent: *\nDisallow: /\nsitemap: https://driveit.site/sitemap.xml",
+            'seo.robots_txt' => "User-agent: *\nAllow: /\nDisallow: /admin\n\nsitemap: https://driveit.site/sitemap.xml",
         ];
     }
 

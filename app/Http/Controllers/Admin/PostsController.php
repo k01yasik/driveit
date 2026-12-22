@@ -161,7 +161,7 @@ class PostsController extends Controller
         foreach ($posts as $post) {
             $action = $data['action'];
             $changed = match ($action) {
-                'publish' => $post->archived_at === null && ! $post->is_published,
+                'publish' => $post->archived_at === null && (! $post->is_published || $post->moderation_status !== Post::MODERATION_APPROVED),
                 'unpublish' => (bool) $post->is_published,
                 'archive' => $post->archived_at === null,
                 'restore' => $post->archived_at !== null,
@@ -172,7 +172,7 @@ class PostsController extends Controller
             }
 
             match ($action) {
-                'publish' => $this->postService->publish($post->id),
+                'publish' => $this->publishApproved($post),
                 'unpublish' => $this->postService->unpublish($post->id),
                 'archive' => $this->postService->archive($post->id),
                 'restore' => $this->postService->restore($post->id),
@@ -181,6 +181,21 @@ class PostsController extends Controller
         }
 
         return back()->with('admin_status', 'Обновлено публикаций: ' . $updated);
+    }
+
+    /**
+     * Массовая публикация: снимает расхождение между is_published и модерацией —
+     * опубликованная администратором запись должна быть видна на сайте.
+     */
+    private function publishApproved(Post $post): void
+    {
+        if ($post->moderation_status !== Post::MODERATION_APPROVED) {
+            $post->moderation_status = Post::MODERATION_APPROVED;
+            $post->moderated_by = Auth::id();
+            $post->moderated_at = now();
+            $post->save();
+        }
+        $this->postService->publish($post->id);
     }
 
     /**
@@ -320,6 +335,8 @@ class PostsController extends Controller
             ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.posts'), 'active' => $activeStatus === '' && $moderationFilter === ''],
             ['label' => 'Опубликовано', 'count' => $counts['published'], 'href' => route('admin.posts', ['status' => 'published']), 'active' => $activeStatus === 'published'],
             ['label' => 'На проверке', 'count' => $pendingModeration, 'href' => route('admin.posts', ['moderation' => 'pending']), 'active' => $moderationFilter === 'pending'],
+            ['label' => 'Отклонённые', 'count' => $counts['rejected'] ?? 0, 'href' => route('admin.posts', ['moderation' => 'rejected']), 'active' => $moderationFilter === 'rejected'],
+            ['label' => 'На доработке', 'count' => $counts['revision'] ?? 0, 'href' => route('admin.posts', ['moderation' => 'revision']), 'active' => $moderationFilter === 'revision'],
             ['label' => 'Черновики', 'count' => $counts['draft'], 'href' => route('admin.posts', ['status' => 'draft']), 'active' => $activeStatus === 'draft'],
             ['label' => 'Запланировано', 'count' => $counts['scheduled'], 'href' => route('admin.posts', ['status' => 'scheduled']), 'active' => $activeStatus === 'scheduled'],
             ['label' => 'Архив', 'count' => $counts['archive'], 'href' => route('admin.posts', ['status' => 'archive']), 'active' => $activeStatus === 'archive'],

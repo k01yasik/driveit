@@ -299,7 +299,7 @@ class SeoController extends Controller
         $path = public_path('robots.txt');
         $content = File::exists($path)
             ? (string) File::get($path)
-            : (string) $this->settings->get('seo.robots_txt', "User-agent: *\nDisallow: /");
+            : (string) $this->settings->get('seo.robots_txt', "User-agent: *\nAllow: /\nDisallow: /admin");
         $history = RobotsHistory::query()->with('user.profile')->orderByDesc('id')->limit(10)->get();
 
         return view('admin.seo.robots', compact('seo', 'user', 'content', 'history'));
@@ -572,20 +572,13 @@ class SeoController extends Controller
             'admin.settings.notifications' => ['Настройки: уведомления', '/admin/settings/notifications'],
             'admin.settings.security' => ['Настройки: безопасность', '/admin/settings/security'],
             'admin.settings.integrations' => ['Настройки: интеграции', '/admin/settings/integrations'],
-            'logs.index' => ['Бортжурналы', '/logs'],
-            'journals.index' => ['Бортжурналы', '/logs'],
-            'routes.index' => ['Маршруты', '/routes'],
-            'articles.index' => ['Статьи', '/articles'],
+            'logs.index' => ['Бортжурналы', '/category/journal'],
+            'journals.index' => ['Бортжурналы', '/category/journal'],
+            'routes.index' => ['Маршруты', '/category/routes'],
+            'articles.index' => ['Статьи', '/category/articles'],
         ];
 
-        $thumbRoutes = [
-            'page.home' => 'images/admin/seo-1.jpg',
-            'logs.index' => 'images/admin/seo-2.jpg',
-            'journals.index' => 'images/admin/seo-2.jpg',
-            'routes.index' => 'images/admin/seo-3.jpg',
-            'posts.index' => 'images/admin/seo-4.jpg',
-            'articles.index' => 'images/admin/seo-5.jpg',
-        ];
+        $thumbRoutes = [];
 
         $titleCounts = [];
         foreach ($allSeo as $item) {
@@ -628,7 +621,7 @@ class SeoController extends Controller
 
             $thumb = null;
             if (!$isNoIndex) {
-                $thumb = $thumbRoutes[$routeName] ?? ($index < 6 ? 'images/admin/seo-'.($index + 1).'.jpg' : null);
+                $thumb = $thumbRoutes[$routeName] ?? null;
             }
 
             $rows[] = [

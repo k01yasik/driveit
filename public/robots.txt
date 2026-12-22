@@ -1,3 +1,8 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /admin
+Disallow: /search
+Disallow: /login
+Disallow: /register
+
 sitemap: https://driveit.site/sitemap.xml

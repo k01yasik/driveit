@@ -93,7 +93,6 @@ class SeoIndexTest extends TestCase
         $this->assertSame(6, $xpath->query("//table[contains(@class,'admin-seo-table')]//tbody/tr")->length);
 
         $response->assertSee('1–6 из 6')
-            ->assertSee('images/admin/seo-1.jpg', false)
             ->assertSee('admin-seo-thumb--empty', false);
     }
 
@@ -107,25 +106,25 @@ class SeoIndexTest extends TestCase
 
         $rows = $this->rowsByPath($xpath);
         $this->assertArrayHasKey('/', $rows);
-        $this->assertArrayHasKey('/logs', $rows);
-        $this->assertArrayHasKey('/routes', $rows);
+        $this->assertArrayHasKey('/category/journal', $rows);
+        $this->assertArrayHasKey('/category/routes', $rows);
         $this->assertArrayHasKey('/posts', $rows);
-        $this->assertArrayHasKey('/articles', $rows);
+        $this->assertArrayHasKey('/category/articles', $rows);
         $this->assertArrayHasKey('/search', $rows);
 
         $this->assertStringContainsString('Главная', $rows['/']['text']);
-        $this->assertStringContainsString('Бортжурналы', $rows['/logs']['text']);
-        $this->assertStringContainsString('Маршруты', $rows['/routes']['text']);
-        $this->assertStringContainsString('Статьи', $rows['/articles']['text']);
+        $this->assertStringContainsString('Бортжурналы', $rows['/category/journal']['text']);
+        $this->assertStringContainsString('Маршруты', $rows['/category/routes']['text']);
+        $this->assertStringContainsString('Статьи', $rows['/category/articles']['text']);
         $this->assertStringContainsString('Поиск', $rows['/search']['text']);
 
         $this->assertStringContainsString('DriveIt — сообщество автомобилистов', $rows['/']['text']);
         $this->assertStringContainsString('Бортжурналы, маршруты и советы водителей.', $rows['/']['text']);
 
-        $this->assertStringContainsString('Описание не задано', $rows['/routes']['text']);
-        $this->assertStringContainsString('Нет описания', $rows['/routes']['text']);
+        $this->assertStringContainsString('Описание не задано', $rows['/category/routes']['text']);
+        $this->assertStringContainsString('Нет описания', $rows['/category/routes']['text']);
         $this->assertStringContainsString('Дубль Title', $rows['/posts']['text']);
-        $this->assertStringContainsString('Дубль Title', $rows['/articles']['text']);
+        $this->assertStringContainsString('Дубль Title', $rows['/category/articles']['text']);
 
         $this->assertStringContainsString('Заполнены', $rows['/']['text']);
         $this->assertStringContainsString('Разрешена', $rows['/']['text']);
