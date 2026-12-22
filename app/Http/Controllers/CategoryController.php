@@ -6,6 +6,7 @@ use App\Http\Resources\PostCardResource;
 use App\Services\CategoryService;
 use App\Services\PaginatorService;
 use App\Services\PostService;
+use App\Services\SeoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +16,8 @@ class CategoryController extends Controller
     public function __construct(
         private readonly CategoryService $categoryService,
         private readonly PostService $postService,
-        private readonly PaginatorService $paginatorService
+        private readonly PaginatorService $paginatorService,
+        private readonly SeoService $seoService,
     ) {
     }
 
@@ -29,18 +31,11 @@ class CategoryController extends Controller
             return response()->json(['posts' => PostCardResource::collection($posts->items())->resolve($request), 'pagination' => $this->paginatorService->calculatePages($posts)]);
         }
 
-        $title = $category->displayName;
-        $description = 'Все записи раздела «' . $category->displayName . '» на DriveIt';
-        $suffix = $id > 1 ? ' — страница ' . $id : '';
-
         return view('category.show', [
             'categoryName' => $category->name,
             'posts' => $posts,
             'categories' => $this->categoryService->getCategoryNameWithParentName($category),
-            'seo' => [
-                'title' => $title . $suffix,
-                'description' => $description . ($id > 1 ? '. Страница ' . $id : '') . '.',
-            ],
+            'seo' => $this->seoService->forCategory($category->displayName, $category->name, $id),
         ]);
     }
 }

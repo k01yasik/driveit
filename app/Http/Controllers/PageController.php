@@ -181,7 +181,7 @@ class PageController extends Controller
         );
 
         return view('posts.index', [
-            'seo' => $this->seoService->getSeoData($request),
+            'seo' => $this->seoService->forPagination($this->seoService->getSeoData($request), $id),
             'posts' => $posts,
         ]);
     }
@@ -277,7 +277,7 @@ class PageController extends Controller
         $post = $this->cardPresenter->present($post, $this->cardPresenter->categoryMap());
 
         return view('posts.show', [
-            'seo' => $this->getPostSeoData($post),
+            'seo' => array_merge($this->getPostSeoData($post), $this->seoService->forPost($post)),
             'post' => $post,
             'sortedComments' => $this->commentService->getNestedComments($post['id']),
             'authenticated' => Auth::check(),

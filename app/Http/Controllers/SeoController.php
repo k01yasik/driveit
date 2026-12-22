@@ -3,6 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SeoStore;
+use App\Post;
+use App\Redirect;
+use App\RobotsHistory;
+use App\SeoTemplate;
+use App\Services\SettingsService;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use App\Http\Requests\SeoUpdate;
 use App\Services\SeoService;
 use App\Services\UserService;
@@ -15,11 +24,13 @@ class SeoController extends Controller
 {
     protected SeoService $seoService;
     protected UserService $userService;
+    protected SettingsService $settings;
 
-    public function __construct(SeoService $seoService, UserService $userService)
+    public function __construct(SeoService $seoService, UserService $userService, SettingsService $settings)
     {
         $this->seoService = $seoService;
         $this->userService = $userService;
+        $this->settings = $settings;
     }
 
     public function index(Request $request)
@@ -120,6 +131,360 @@ class SeoController extends Controller
         }
 
         return 'service';
+    }
+
+    public function templates(Request $request)
+    {
+        $rows = SeoTemplate::query()->get()->keyBy('type');
+        $types = SeoTemplate::types();
+        $templates = [];
+
+        foreach ($types as $type => $meta) {
+            $defaults = SeoTemplate::defaultTemplates($type);
+            $row = $rows->get($type);
+            $title = $row?->title_template ?? $defaults['title'];
+            $description = $row?->description_template ?? $defaults['description'];
+            $templates[$type] = [
+                'label' => $meta['label'],
+                'placeholders' => $meta['placeholders'],
+                'title_template' => $title,
+                'description_template' => $description,
+                'preview' => $this->seoService->renderTemplate($type, $meta['sample']),
+            ];
+        }
+
+        $seo = $this->pageSeo($request);
+        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
+
+        return view('admin.seo.templates', compact('seo', 'user', 'templates'));
+    }
+
+    public function updateTemplates(Request $request)
+    {
+        $data = $request->validate([
+            'title_template' => ['required', 'array'],
+            'title_template.*' => ['required', 'string', 'max:255'],
+            'description_template' => ['nullable', 'array'],
+            'description_template.*' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $types = SeoTemplate::types();
+        $errors = [];
+
+        foreach ($types as $type => $meta) {
+            foreach (['title_template', 'description_template'] as $field) {
+                $text = (string) ($data[$field][$type] ?? '');
+                preg_match_all('/\{([a-z_]+)\}/u', $text, $matches);
+                foreach ($matches[1] as $placeholder) {
+                    if (! in_array($placeholder, $meta['placeholders'], true)) {
+                        $errors[$field . '.' . $type] = 'Неизвестная переменная {' . $placeholder . '} в шаблоне «' . $meta['label'] . '».';
+                    }
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        foreach ($types as $type => $meta) {
+            SeoTemplate::query()->updateOrCreate(['type' => $type], [
+                'title_template' => $data['title_template'][$type],
+                'description_template' => $data['description_template'][$type] ?? '',
+            ]);
+        }
+
+        return redirect()->route('admin.seo.templates')->with('admin_status', 'SEO-шаблоны сохранены.');
+    }
+
+    public function redirects(Request $request)
+    {
+        $redirects = Redirect::query()->orderByDesc('id')->paginate(10);
+        $seo = $this->pageSeo($request);
+        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
+        $total = Redirect::query()->count();
+
+        return view('admin.seo.redirects', compact('seo', 'user', 'redirects', 'total'));
+    }
+
+    public function storeRedirect(Request $request)
+    {
+        $from = $this->normalizePath((string) $request->input('from_path', ''));
+        $to = $this->normalizeTarget((string) $request->input('to_path', ''));
+
+        $validator = Validator::make([
+            'from_path' => $from,
+            'to_path' => $to,
+            'status_code' => $request->input('status_code', 301),
+            'is_active' => $request->boolean('is_active', true),
+        ], [
+            'from_path' => ['required', 'string', 'max:255', 'unique:redirects,from_path'],
+            'to_path' => ['required', 'string', 'max:255'],
+            'status_code' => ['required', 'integer', 'in:301,302'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $validator->after(function ($check) use ($from, $to): void {
+            if ($from !== '' && $from === $to) {
+                $check->errors()->add('to_path', 'Целевой адрес совпадает с исходным.');
+            } elseif ($from !== '' && $to !== '' && $this->redirectCreatesLoop($from, $to)) {
+                $check->errors()->add('to_path', 'Обнаружен цикл перенаправлений.');
+            }
+        });
+
+        $data = $validator->validate();
+
+        Redirect::create([
+            'from_path' => $data['from_path'],
+            'to_path' => $data['to_path'],
+            'status_code' => (int) $data['status_code'],
+            'is_active' => (bool) $data['is_active'],
+        ]);
+
+        return redirect()->route('admin.seo.redirects')->with('admin_status', 'Редирект добавлен.');
+    }
+
+    public function toggleRedirect(int $id)
+    {
+        $redirect = Redirect::query()->findOrFail($id);
+        $redirect->is_active = ! $redirect->is_active;
+        $redirect->save();
+
+        return back()->with('admin_status', $redirect->is_active ? 'Редирект включён.' : 'Редирект выключен.');
+    }
+
+    public function destroyRedirect(int $id)
+    {
+        Redirect::query()->findOrFail($id)->delete();
+
+        return back()->with('admin_status', 'Редирект удалён.');
+    }
+
+    public function sitemap(Request $request)
+    {
+        $seo = $this->pageSeo($request);
+        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
+        $counts = $this->sitemapCounts();
+        $sitemapUrl = route('sitemap');
+        $lastModified = Post::query()->published()->max('updated_at');
+
+        return view('admin.seo.sitemap', [
+            'seo' => $seo, 'user' => $user, 'counts' => $counts, 'sitemapUrl' => $sitemapUrl,
+            'lastModified' => $lastModified, 'values' => $this->settings->all(),
+        ]);
+    }
+
+    public function updateSitemap(Request $request)
+    {
+        $this->settings->setMany([
+            'seo.sitemap_posts' => $request->boolean('seo_sitemap_posts'),
+            'seo.sitemap_categories' => $request->boolean('seo_sitemap_categories'),
+            'seo.sitemap_static' => $request->boolean('seo_sitemap_static'),
+        ]);
+
+        return back()->with('admin_status', 'Настройки карты сайта сохранены.');
+    }
+
+    public function checkSitemap()
+    {
+        $counts = $this->sitemapCounts();
+
+        return back()->with('admin_status', 'Sitemap доступен: ' . $counts['total'] . ' URL.');
+    }
+
+    public function robots(Request $request)
+    {
+        $seo = $this->pageSeo($request);
+        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
+        $path = public_path('robots.txt');
+        $content = File::exists($path)
+            ? (string) File::get($path)
+            : (string) $this->settings->get('seo.robots_txt', "User-agent: *\nDisallow: /");
+        $history = RobotsHistory::query()->with('user.profile')->orderByDesc('id')->limit(10)->get();
+
+        return view('admin.seo.robots', compact('seo', 'user', 'content', 'history'));
+    }
+
+    public function updateRobots(Request $request)
+    {
+        $data = $request->validate([
+            'content' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $this->validateRobots($data['content']);
+
+        if (@file_put_contents(public_path('robots.txt'), $data['content']) === false) {
+            throw ValidationException::withMessages(['content' => 'Не удалось записать файл public/robots.txt.']);
+        }
+
+        $this->settings->setMany(['seo.robots_txt' => $data['content']]);
+        RobotsHistory::create(['user_id' => Auth::id(), 'content' => $data['content']]);
+
+        return back()->with('admin_status', 'robots.txt сохранён.');
+    }
+
+    public function restoreRobots(int $id)
+    {
+        $entry = RobotsHistory::query()->findOrFail($id);
+
+        if (@file_put_contents(public_path('robots.txt'), $entry->content) === false) {
+            throw ValidationException::withMessages(['content' => 'Не удалось записать файл public/robots.txt.']);
+        }
+
+        $this->settings->setMany(['seo.robots_txt' => $entry->content]);
+        RobotsHistory::create(['user_id' => Auth::id(), 'content' => $entry->content]);
+
+        return back()->with('admin_status', 'robots.txt восстановлен из истории.');
+    }
+
+    public function check(Request $request)
+    {
+        $rows = $this->seoService->getAllData();
+        $issues = [];
+        $checked = count($rows);
+        $titles = [];
+
+        foreach ($rows as $row) {
+            $routeName = (string) ($row['route_name'] ?? '');
+            $title = trim((string) ($row['title'] ?? ''));
+            $description = trim((string) ($row['description'] ?? ''));
+
+            if ($title === '') {
+                $issues[] = 'Нет Title: ' . $routeName;
+            } else {
+                $titles[$title][] = $routeName;
+            }
+            if ($description === '') {
+                $issues[] = 'Нет описания: ' . $routeName;
+            }
+            if ($routeName !== '' && ! Route::has($routeName)) {
+                $issues[] = 'Нет маршрута: ' . $routeName;
+            }
+        }
+
+        foreach ($titles as $title => $routes) {
+            if (count($routes) > 1) {
+                $issues[] = 'Дублируется Title «' . $title . '»: ' . implode(', ', $routes);
+            }
+        }
+
+        $posts = Post::query()->published()->get(['id', 'name', 'title', 'description']);
+        $checked += $posts->count();
+        foreach ($posts as $post) {
+            if (trim((string) $post->title) === '' || trim((string) $post->description) === '') {
+                $issues[] = 'Публикация без метаданных: ' . ($post->name ?: $post->title ?: ('#' . $post->id));
+            }
+        }
+
+        $result = [
+            'checked' => $checked,
+            'errors' => count($issues),
+            'items' => array_slice($issues, 0, 50),
+            'checked_at' => now()->format('d.m.Y H:i'),
+        ];
+
+        return redirect()->route('admin.seo')
+            ->with('seo_check', $result)
+            ->with('admin_status', 'Проверка завершена: проверено ' . $checked . ', ошибок — ' . count($issues) . '.');
+    }
+
+    /**
+     * @return array{posts:int,post_pages:int,categories:int,static:int,total:int}
+     */
+    private function sitemapCounts(): array
+    {
+        $posts = Post::query()->published()->count();
+        $perPage = max(1, (int) config('pagination.postsPerPage', 10));
+        $postPages = max(0, (int) ceil($posts / $perPage) - 1);
+
+        $includePosts = (bool) $this->settings->get('seo.sitemap_posts', true);
+        $includeCategories = (bool) $this->settings->get('seo.sitemap_categories', true);
+        $includeStatic = (bool) $this->settings->get('seo.sitemap_static', true);
+
+        $categories = 12;
+        $static = 9;
+
+        return [
+            'posts' => $includePosts ? $posts : 0,
+            'post_pages' => $includePosts ? $postPages : 0,
+            'categories' => $includeCategories ? $categories : 0,
+            'static' => $includeStatic ? $static : 0,
+            'total' => ($includePosts ? $posts + $postPages : 0)
+                + ($includeCategories ? $categories : 0)
+                + ($includeStatic ? $static : 0),
+        ];
+    }
+
+    private function validateRobots(string $content): void
+    {
+        $lines = preg_split('/\r\n|\r|\n/', $content) ?: [];
+
+        foreach ($lines as $index => $line) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#')) {
+                continue;
+            }
+            if (! preg_match('/^(User-agent|Disallow|Allow|Sitemap|Crawl-delay|Host|Clean-param)\s*:/i', $line)) {
+                throw ValidationException::withMessages([
+                    'content' => 'Некорректная строка ' . ($index + 1) . ': ' . mb_substr($line, 0, 60),
+                ]);
+            }
+        }
+    }
+
+    private function normalizePath(string $path): string
+    {
+        $path = trim($path);
+        if ($path === '') {
+            return '';
+        }
+        $path = '/' . ltrim($path, '/');
+        if ($path !== '/') {
+            $path = rtrim($path, '/');
+        }
+
+        return $path;
+    }
+
+    private function normalizeTarget(string $target): string
+    {
+        $target = trim($target);
+        if ($target === '') {
+            return '';
+        }
+        if (preg_match('~^https?://~i', $target) === 1) {
+            return $target;
+        }
+
+        return $this->normalizePath($target);
+    }
+
+    private function redirectCreatesLoop(string $from, string $to): bool
+    {
+        $current = $to;
+        $visited = [];
+
+        for ($i = 0; $i < 10; $i++) {
+            if ($current === $from) {
+                return true;
+            }
+            if (isset($visited[$current])) {
+                return true;
+            }
+            $visited[$current] = true;
+
+            if (preg_match('~^https?://~i', $current) === 1) {
+                return false;
+            }
+
+            $next = Redirect::query()->where('from_path', $current)->where('is_active', true)->value('to_path');
+            if ($next === null) {
+                return false;
+            }
+            $current = (string) $next;
+        }
+
+        return true;
     }
 
     public function create(Request $request)

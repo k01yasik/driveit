@@ -3,10 +3,13 @@
 @section('admin-title', 'SEO')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--secondary">
-        <x-admin.icon name="scan" :size="20"/>
-        Проверить сайт
-    </button>
+    <form method="POST" action="{{ route('admin.seo.check') }}">
+        @csrf
+        <button type="submit" class="admin-btn admin-btn--secondary">
+            <x-admin.icon name="scan" :size="20"/>
+            Проверить сайт
+        </button>
+    </form>
     <a class="admin-btn admin-btn--primary" href="{{ route('seo.create') }}">
         <x-admin.icon name="plus" :size="20"/>
         Создать SEO-запись
@@ -14,18 +17,23 @@
 @endsection
 
 @section('content')
-    @php
-        $seoTabs = [
-            ['label' => 'Страницы', 'href' => route('admin.seo'), 'active' => true, 'count' => $seoTotal ?? count($allSeo)],
-            ['label' => 'Шаблоны', 'disabled' => true],
-            ['label' => 'Редиректы', 'disabled' => true],
-            ['label' => 'Карта сайта', 'disabled' => true],
-            ['label' => 'robots.txt', 'disabled' => true],
-        ];
-    @endphp
-
     <section class="admin-card admin-seo-card">
-        <x-admin.tabs :tabs="$seoTabs" label="Разделы SEO"/>
+        @include('admin.seo._tabs', ['pagesCount' => $seoTotal ?? count($allSeo)])
+
+        @if (session('seo_check'))
+            @php $check = session('seo_check'); @endphp
+            <div class="admin-empty-cell admin-seo-check" role="status">
+                <strong>Результаты проверки:</strong> проверено {{ $check['checked'] }}, ошибок — {{ $check['errors'] }}.
+                @if (! empty($check['items']))
+                    <ul class="admin-history">
+                        @foreach ($check['items'] as $issue)
+                            <li class="admin-history__item">{{ $issue }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @endif
+
 
         <form class="admin-filters admin-seo-filters" method="GET" action="{{ route('admin.seo') }}" role="search" aria-label="Фильтры SEO">
             <label class="admin-search admin-seo-search">

@@ -19,10 +19,10 @@
         </div>
         <noscript><button type="submit" class="admin-btn admin-btn--secondary">Показать</button></noscript>
     </form>
-    <button type="button" class="admin-btn admin-btn--primary">
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.statistics.export', ['period' => $period['days']]) }}">
         <x-admin.icon name="download" :size="20"/>
         <span>Скачать отчёт</span>
-    </button>
+    </a>
 @endsection
 
 @section('content')
