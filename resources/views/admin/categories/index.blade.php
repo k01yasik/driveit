@@ -3,34 +3,30 @@
 @section('admin-title', 'Категории')
 
 @section('content')
-    <section class="admin-card admin-content-card">
-        <form method="POST" action="{{ route('admin.categories.store') }}" class="admin-form admin-form--inline">
+    <section class="admin-card admin-category-form">
+        <form method="POST" action="{{ route('admin.categories.store') }}" class="admin-form">
             @csrf
             <h2 class="admin-panel__title">Новая категория</h2>
-            <div class="admin-row-2">
-                <div class="admin-field">
-                    <label class="admin-field__label" for="cat-name">Slug (name)</label>
-                    <input class="admin-input" id="cat-name" name="name" type="text" value="{{ old('name') }}" required>
-                </div>
-                <div class="admin-field">
-                    <label class="admin-field__label" for="cat-displayname">Название</label>
-                    <input class="admin-input" id="cat-displayname" name="displayname" type="text" value="{{ old('displayname') }}" required>
-                </div>
+            <div class="admin-field">
+                <label class="admin-field__label" for="cat-name">Slug (name)</label>
+                <input class="admin-input" id="cat-name" name="name" type="text" value="{{ old('name') }}" required>
             </div>
-            <div class="admin-row-2">
-                <div class="admin-field">
-                    <label class="admin-field__label" for="cat-parent">Родитель</label>
-                    <select class="admin-input" id="cat-parent" name="parent_id">
-                        <option value="">—</option>
-                        @foreach ($parents as $parent)
-                            <option value="{{ $parent->id }}" @selected((string) old('parent_id') === (string) $parent->id)>{{ $parent->displayname }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="admin-field">
-                    <label class="admin-field__label" for="cat-sort">Порядок</label>
-                    <input class="admin-input" id="cat-sort" name="sort_order" type="number" min="0" value="{{ old('sort_order', 0) }}">
-                </div>
+            <div class="admin-field">
+                <label class="admin-field__label" for="cat-displayname">Название</label>
+                <input class="admin-input" id="cat-displayname" name="displayname" type="text" value="{{ old('displayname') }}" required>
+            </div>
+            <div class="admin-field">
+                <label class="admin-field__label" for="cat-parent">Родитель</label>
+                <select class="admin-input" id="cat-parent" name="parent_id">
+                    <option value="">—</option>
+                    @foreach ($parents as $parent)
+                        <option value="{{ $parent->id }}" @selected((string) old('parent_id') === (string) $parent->id)>{{ $parent->displayname }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="admin-field">
+                <label class="admin-field__label" for="cat-sort">Порядок</label>
+                <input class="admin-input" id="cat-sort" name="sort_order" type="number" min="0" value="{{ old('sort_order', 0) }}">
             </div>
             <div class="admin-field">
                 <label class="admin-field__label" for="cat-description">Описание</label>
@@ -38,7 +34,9 @@
             </div>
             <button type="submit" class="admin-btn admin-btn--primary">Добавить категорию</button>
         </form>
+    </section>
 
+    <section class="admin-card admin-content-card">
         <table class="admin-table admin-content-table">
             <thead>
                 <tr>

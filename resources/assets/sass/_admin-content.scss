@@ -115,6 +115,21 @@ th.admin-content-count {
     min-width: 1120px;
 }
 
+// Карточка добавления категории: половина ширины, поля в одну колонку.
+.admin-category-form {
+    width: 50%;
+    padding: 16px;
+    margin-bottom: 32px;
+
+    .admin-panel__title {
+        margin-bottom: 16px;
+    }
+
+    .admin-btn {
+        margin-top: 16px;
+    }
+}
+
 @media (max-width: 767px) {
     .admin-content-view-toggle {
         margin-bottom: 10px;
@@ -122,5 +137,9 @@ th.admin-content-count {
 
     .admin-content-owner {
         white-space: normal;
+    }
+
+    .admin-category-form {
+        width: 100%;
     }
 }

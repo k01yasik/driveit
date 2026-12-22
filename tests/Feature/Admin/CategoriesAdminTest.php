@@ -173,6 +173,57 @@ class CategoriesAdminTest extends TestCase
         $this->assertDatabaseMissing('categories', ['id' => $empty->id]);
     }
 
+    public function test_categories_create_form_is_a_narrow_single_column_card(): void
+    {
+        $html = $this->actingAs($this->admin)->get(route('admin.categories'))->assertOk()->getContent();
+        $xpath = $this->xpath($html);
+
+        // Форма создания — отдельная карточка .admin-category-form.
+        $formCard = $xpath->query('//section[contains(concat(" ", normalize-space(@class), " "), " admin-category-form ")]');
+        $this->assertSame(1, $formCard->length, 'Не найдена карточка формы создания категории');
+        $form = $xpath->query('.//form[@method="POST"]', $formCard->item(0));
+        $this->assertSame(1, $form->length, 'В карточке формы не найдена POST-форма');
+
+        // Все поля — в одну колонку: без .admin-row-2, каждое .admin-field — прямой потомок формы.
+        $this->assertSame(
+            0,
+            $xpath->query('.//div[contains(@class,"admin-row-2")]', $form->item(0))->length,
+            'Поля формы должны идти в одну колонку, без двухколоночных рядов'
+        );
+        $fields = $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " admin-field ")]', $form->item(0));
+        $this->assertSame(5, $fields->length, 'Ожидаются 5 полей прямыми потомками формы');
+        $labels = [];
+        foreach ($fields as $field) {
+            $labels[] = trim($xpath->query('.//label', $field)->item(0)->textContent);
+        }
+        $this->assertSame(['Slug (name)', 'Название', 'Родитель', 'Порядок', 'Описание'], $labels);
+
+        // Кнопка отправки — внутри формы.
+        $submit = $xpath->query('.//button[@type="submit"]', $form->item(0));
+        $this->assertSame(1, $submit->length);
+        $this->assertStringContainsString('Добавить категорию', $submit->item(0)->textContent);
+
+        // Таблица категорий — в отдельной карточке после формы.
+        $this->assertSame(1, $xpath->query('//table[contains(@class,"admin-content-table")]')->length);
+        $this->assertSame(
+            0,
+            $xpath->query('.//table', $formCard->item(0))->length,
+            'Таблица не должна лежать внутри карточки формы'
+        );
+        $this->assertLessThan(
+            strpos($html, '<table'),
+            strpos($html, 'admin-category-form'),
+            'Карточка формы должна идти до таблицы категорий'
+        );
+
+        // Стили карточки: padding 16px, половина ширины, отступ снизу 32px, кнопка с margin-top 16px.
+        $sass = (string) file_get_contents(resource_path('assets/sass/_admin-content.scss'));
+        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*padding:\s*16px;[^}]*\}/s', $sass);
+        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*width:\s*50%;[^}]*\}/s', $sass);
+        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*margin-bottom:\s*32px;[^}]*\}/s', $sass);
+        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{.*?\.admin-btn\s*\{[^}]*margin-top:\s*16px;[^}]*\}/s', $sass);
+    }
+
     public function test_public_category_page_still_works_after_admin_edits(): void
     {
         $category = Category::factory()->create([
@@ -189,5 +240,15 @@ class CategoriesAdminTest extends TestCase
         $this->get(route('category.show', ['category' => 'editable-cat']))
             ->assertOk()
             ->assertSee('Редактируемая обновлённая');
+    }
+
+    private function xpath(string $html): \DOMXPath
+    {
+        $document = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+        libxml_clear_errors();
+
+        return new \DOMXPath($document);
     }
 }
