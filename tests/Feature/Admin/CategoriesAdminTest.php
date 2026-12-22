@@ -226,11 +226,17 @@ class CategoriesAdminTest extends TestCase
         $this->assertSame(1, $submit->length, 'В подвале нет кнопки отправки формы');
         $this->assertStringContainsString('Добавить категорию', $submit->item(0)->textContent);
 
-        // Таблица категорий — в отдельной карточке после формы, с классом для линии под шапкой.
+        // Таблица категорий — в отдельной карточке после формы; отдельной линии под её шапкой нет
+        // (шапка отделена фоном), лишний класс таблице не добавляем.
         $this->assertSame(
             1,
-            $xpath->query('//table[contains(@class,"admin-content-table") and contains(@class,"admin-categories-table")]')->length,
-            'Таблица категорий должна иметь класс admin-categories-table'
+            $xpath->query('//table[contains(@class,"admin-content-table")]')->length,
+            'Не найдена таблица категорий'
+        );
+        $this->assertSame(
+            0,
+            $xpath->query('//*[contains(@class,"admin-categories-table")]')->length,
+            'У таблицы категорий не должно быть отдельного класса admin-categories-table'
         );
         $this->assertSame(
             0,
@@ -244,15 +250,16 @@ class CategoriesAdminTest extends TestCase
         );
 
         // Стили: карточка на всю ширину, сетка в две колонки, подвал с разделителем из палитры,
-        // серая линия под шапкой таблицы категорий (цвет — токен палитры --admin-border).
+        // серая линия под шапкой самой карточки (между заголовком «Новая категория» и полями).
         $sass = (string) file_get_contents(resource_path('assets/sass/_admin-content.scss'));
         $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*width:\s*100%;/s', $sass);
         $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*margin-bottom:\s*32px;/s', $sass);
+        $this->assertMatchesRegularExpression('/&__head\s*\{[^}]*border-bottom:\s*1px solid var\(--admin-border\);/s', $sass);
         $this->assertMatchesRegularExpression('/&__grid\s*\{[^}]*\.admin-row-2\s*\{[^}]*gap:\s*24px;[^}]*\}/s', $sass);
         $adminSass = (string) file_get_contents(resource_path('assets/sass/_admin.scss'));
         $this->assertMatchesRegularExpression('/\.admin-row-2\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/s', $adminSass);
         $this->assertMatchesRegularExpression('/&__footer\s*\{[^}]*border-top:\s*1px solid var\(--admin-border\);/s', $sass);
-        $this->assertMatchesRegularExpression('/\.admin-categories-table\s*\{\s*th\s*\{[^}]*border-bottom:\s*1px solid var\(--admin-control-border\);/s', $sass);
+        $this->assertStringNotContainsString('admin-categories-table', $sass, 'Линии под шапкой таблицы категорий быть не должно');
     }
 
     public function test_public_category_page_still_works_after_admin_edits(): void

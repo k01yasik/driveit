@@ -51,7 +51,7 @@
     </section>
 
     <section class="admin-card admin-content-card">
-        <table class="admin-table admin-content-table admin-categories-table">
+        <table class="admin-table admin-content-table">
             <thead>
                 <tr>
                     <th scope="col">Категория</th>
