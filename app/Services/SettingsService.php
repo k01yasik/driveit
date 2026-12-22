@@ -134,6 +134,20 @@ class SettingsService
             'seo.sitemap_categories' => true,
             'seo.sitemap_static' => true,
             'seo.robots_txt' => "User-agent: *\nAllow: /\nDisallow: /admin\n\nsitemap: https://driveit.site/sitemap.xml",
+
+            // Оформление сайта
+            'site.banner_enabled' => true,
+            'site.banner_title' => 'DriveIt — сообщество автомобилистов',
+            'site.banner_subtitle' => 'Бортжурналы, маршруты, статьи и опыт реальных водителей.',
+            'site.banner_button_text' => 'Создать пост',
+            'site.banner_button_url' => '',
+            'site.banner_image' => 'images/rd/photo/hero-mountains.webp',
+            'site.contact_email' => '',
+            'site.contact_phone' => '',
+            'site.contact_address' => '',
+            'site.footer_tagline' => 'Сообщество автомобилистов',
+            'site.footer_copyright' => '',
+            'site.footer_note' => '',
         ];
     }
 

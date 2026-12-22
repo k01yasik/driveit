@@ -32,6 +32,8 @@ class Kernel extends ConsoleKernel
             ->dailyAt('03:20')->withoutOverlapping();
         $schedule->command('notifications:digest')
             ->everyMinute()->withoutOverlapping();
+        $schedule->command('seo:write-robots')
+            ->dailyAt('03:30')->withoutOverlapping();
     }
 
     /**

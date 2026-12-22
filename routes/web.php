@@ -248,6 +248,17 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
         Route::delete('/', [\App\Http\Controllers\Admin\MediaController::class, 'destroy'])->name('admin.media.destroy');
     });
 
+    Route::middleware('admin.only')->prefix('content')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\ContentController::class, 'index'])->name('admin.content');
+        Route::post('/settings', [\App\Http\Controllers\Admin\ContentController::class, 'updateSettings'])->name('admin.content.settings');
+        Route::post('/navigation', [\App\Http\Controllers\Admin\ContentController::class, 'storeNavigation'])->name('admin.content.navigation.store');
+        Route::put('/navigation/{item}', [\App\Http\Controllers\Admin\ContentController::class, 'updateNavigation'])->name('admin.content.navigation.update');
+        Route::delete('/navigation/{item}', [\App\Http\Controllers\Admin\ContentController::class, 'destroyNavigation'])->name('admin.content.navigation.destroy');
+        Route::post('/social', [\App\Http\Controllers\Admin\ContentController::class, 'storeSocial'])->name('admin.content.social.store');
+        Route::put('/social/{social}', [\App\Http\Controllers\Admin\ContentController::class, 'updateSocial'])->name('admin.content.social.update');
+        Route::delete('/social/{social}', [\App\Http\Controllers\Admin\ContentController::class, 'destroySocial'])->name('admin.content.social.destroy');
+    });
+
     // Управление пользователями (только администратор)
     Route::middleware('admin.only')->prefix('users')->group(function () {
         Route::get('/', [UsersController::class, 'index'])->name('admin.users');
@@ -348,10 +359,12 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
         Route::get('/create', [SeoController::class, 'create'])->name('seo.create');
         Route::post('/', [SeoController::class, 'store'])->name('seo.store');
         Route::get('/templates', [SeoController::class, 'templates'])->name('admin.seo.templates');
+        Route::get('/templates/preview', [SeoController::class, 'templatesPreview'])->name('admin.seo.templates.preview');
         Route::post('/templates', [SeoController::class, 'updateTemplates'])->name('admin.seo.templates.update');
         Route::get('/redirects', [SeoController::class, 'redirects'])->name('admin.seo.redirects');
         Route::post('/redirects', [SeoController::class, 'storeRedirect'])->name('admin.seo.redirects.store');
         Route::post('/redirects/{id}/toggle', [SeoController::class, 'toggleRedirect'])->whereNumber('id')->name('admin.seo.redirects.toggle');
+        Route::put('/redirects/{id}', [SeoController::class, 'updateRedirect'])->whereNumber('id')->name('admin.seo.redirects.update');
         Route::delete('/redirects/{id}', [SeoController::class, 'destroyRedirect'])->whereNumber('id')->name('admin.seo.redirects.destroy');
         Route::get('/sitemap', [SeoController::class, 'sitemap'])->name('admin.seo.sitemap');
         Route::post('/sitemap', [SeoController::class, 'updateSitemap'])->name('admin.seo.sitemap.update');

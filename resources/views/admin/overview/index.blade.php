@@ -10,12 +10,14 @@
             </span>
             <select name="period" aria-label="Период отчёта" onchange="this.form.submit()">
                 @foreach ($periods as $days => $label)
-                    <option value="{{ $days }}" @selected($period['days'] === $days)>{{ $label }}</option>
+                    <option value="{{ $days }}" @selected(!($period['is_custom'] ?? false) && $period['days'] === $days)>{{ $label }}</option>
                 @endforeach
             </select>
             <x-admin.icon name="chevron-down" :size="18"/>
         </div>
-        <noscript><button type="submit" class="admin-btn admin-btn--secondary">Показать</button></noscript>
+        <input class="admin-input" type="date" name="from" value="{{ $period['from'] ?? '' }}" aria-label="С даты">
+        <input class="admin-input" type="date" name="to" value="{{ $period['to'] ?? '' }}" aria-label="По дату">
+        <button type="submit" class="admin-btn admin-btn--secondary">Применить</button>
     </form>
     <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
         <x-admin.icon name="plus" :size="20"/>

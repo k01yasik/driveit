@@ -104,7 +104,7 @@ class StatisticsController extends Controller
     private function buildReport(Request $request, GoogleAnalyticsService $googleAnalyticsService): array
     {
 
-        $period = AnalyticsPeriod::resolve($request->query('period'));
+        $period = AnalyticsPeriod::resolve($request->query('period'), null, $request->query('from'), $request->query('to'));
         $analytics = $googleAnalyticsService->getDashboardData($period['start'], $period['end']);
         $attendance = AttendanceChart::build($analytics);
 
@@ -155,7 +155,7 @@ class StatisticsController extends Controller
         $trafficSummary = collect($trafficSources)
             ->map(fn (array $source): string => $source['label'] . ' — ' . $source['percent'] . '%')
             ->implode(', ');
-        $popularPosts = $this->popularPosts();
+        $popularPosts = $this->popularPosts($period);
         $devices = $this->devices($analytics['devicesQuery'] ?? []);
 
         $periods = AnalyticsPeriod::options();
@@ -243,26 +243,41 @@ class StatisticsController extends Controller
     /**
      * @return list<array{title:string,type:string,image:string,views:string,likes:string,comments:string,url:string}>
      */
-    private function popularPosts(): array
+    private function popularPosts(array $period): array
     {
         $categoryMap = Collection::make(PostType::categoryMap());
 
+        try {
+            $viewsByPost = \Illuminate\Support\Facades\DB::table('post_views_daily')
+                ->whereBetween('view_date', [$period['start']->toDateString(), $period['end']->toDateString()])
+                ->groupBy('post_id')
+                ->selectRaw('post_id, SUM(views) as period_views')
+                ->pluck('period_views', 'post_id');
+        } catch (\Throwable) {
+            $viewsByPost = collect();
+        }
+
+        if ($viewsByPost->isEmpty()) {
+            return [];
+        }
+
         return Post::query()
             ->published()
+            ->whereIn('id', $viewsByPost->keys()->all())
             ->with(['categories'])
             ->withCount([
                 'rating as likes_count' => fn ($query) => $query->where('rating', 1),
                 'comments as comments_count' => fn ($query) => $query->verified(),
             ])
-            ->orderByDesc('views')
-            ->orderByDesc('id')
-            ->limit(4)
             ->get()
+            ->sortByDesc(fn (Post $post): int => (int) ($viewsByPost[$post->id] ?? 0))
+            ->take(4)
+            ->values()
             ->map(fn (Post $post): array => [
                 'title' => (string) ($post->name ?: $post->title),
                 'type' => PostType::label($post, $categoryMap),
                 'image' => $post->image_path ? asset($post->image_path) : asset(Post::PLACEHOLDER_IMAGE),
-                'views' => AnalyticsPeriod::number((int) ($post->views ?? 0)),
+                'views' => AnalyticsPeriod::number((int) ($viewsByPost[$post->id] ?? 0)),
                 'likes' => AnalyticsPeriod::number((int) ($post->likes_count ?? 0)),
                 'comments' => AnalyticsPeriod::number((int) ($post->comments_count ?? 0)),
                 'url' => route('admin.posts.show', ['id' => $post->id]),

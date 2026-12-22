@@ -41,7 +41,7 @@ class OverviewController extends Controller
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
         $activeItem = $this->seoService->getRouteName($request);
 
-        $period = AnalyticsPeriod::resolve($request->query('period'));
+        $period = AnalyticsPeriod::resolve($request->query('period'), null, $request->query('from'), $request->query('to'));
         $analytics = $googleAnalyticsService->getDashboardData($period['start'], $period['end']);
         $attendance = AttendanceChart::build($analytics);
 
