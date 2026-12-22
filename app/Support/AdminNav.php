@@ -37,6 +37,9 @@ final class AdminNav
             ['key' => 'posts', 'label' => 'Публикации', 'icon' => 'file-text', 'route' => 'admin.posts', 'active' => ['admin.posts', 'admin.posts.*']],
             ['key' => 'journals', 'label' => 'Бортжурналы', 'icon' => 'car', 'route' => 'admin.journals', 'active' => ['admin.journals*']],
             ['key' => 'routes', 'label' => 'Маршруты', 'icon' => 'map-pin', 'route' => 'admin.routes', 'active' => ['admin.routes*']],
+            ['key' => 'categories', 'label' => 'Категории', 'icon' => 'grid', 'route' => 'admin.categories', 'active' => ['admin.categories*']],
+            ['key' => 'pages', 'label' => 'Страницы', 'icon' => 'file-text', 'route' => 'admin.pages', 'active' => ['admin.pages*']],
+            ['key' => 'media', 'label' => 'Медиафайлы', 'icon' => 'image', 'route' => 'admin.media', 'active' => ['admin.media*']],
             [
                 'key' => 'comments',
                 'label' => 'Комментарии',
