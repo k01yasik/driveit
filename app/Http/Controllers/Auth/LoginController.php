@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 use App\User;
 use App\Services\ProfileService;
 use Illuminate\Support\Facades\DB;
+use App\ModerationLog;
+use App\Services\SettingsService;
+use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
@@ -51,6 +54,46 @@ class LoginController extends Controller
     public function username()
     {
         return 'username';
+    }
+
+    public function maxAttempts(): int
+    {
+        return max(1, (int) app(SettingsService::class)->get('security.failed_attempts', 5));
+    }
+
+    public function decayMinutes(): int
+    {
+        return max(1, (int) app(SettingsService::class)->get('security.lockout_time', 15));
+    }
+
+    protected function hasTooManyLoginAttempts(Request $request)
+    {
+        if (! app(SettingsService::class)->get('security.limit_logins', true)) {
+            return false;
+        }
+
+        return $this->limiter()->tooManyAttempts($this->throttleKey($request), $this->maxAttempts());
+    }
+
+    protected function sendFailedLoginResponse(Request $request)
+    {
+        if (app(SettingsService::class)->get('security.log_failed', true)) {
+            try {
+                ModerationLog::create([
+                    'action' => 'auth.failed',
+                    'details' => [
+                        'username' => (string) $request->input($this->username()),
+                        'ip' => $request->ip(),
+                    ],
+                ]);
+            } catch (\Throwable) {
+                // Таблицы журнала может ещё не быть до миграций.
+            }
+        }
+
+        throw ValidationException::withMessages([
+            $this->username() => [trans('auth.failed')],
+        ]);
     }
 
     public function redirectToProviderFacebook()

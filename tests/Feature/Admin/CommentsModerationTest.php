@@ -153,6 +153,8 @@ class CommentsModerationTest extends TestCase
 
     public function test_stop_words_flag_new_comment_as_spam_and_links_need_review(): void
     {
+        app(\App\Services\SettingsService::class)->setMany(['moderation.comment_interval' => 0]);
+
         $this->actingAs($this->author)
             ->postJson(route('comment.store'), [
                 'post' => $this->post->id,

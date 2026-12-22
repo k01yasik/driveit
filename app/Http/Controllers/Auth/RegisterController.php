@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Services\SeoService;
 use App\User;
 use App\Services\ProfileService;
+use App\Services\SettingsService;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Auth\Events\Registered;
@@ -47,7 +48,7 @@ class RegisterController extends Controller
      * RegisterController constructor.
      * @param SeoService $seoService
      */
-    public function __construct(SeoService $seoService, private ProfileService $profileService)
+    public function __construct(SeoService $seoService, private ProfileService $profileService, private SettingsService $settings)
     {
         $this->middleware('guest');
         $this->middleware('captcha')->only('register');
@@ -83,6 +84,9 @@ class RegisterController extends Controller
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
             ]);
+            if (! $this->settings->get('general.email_verification')) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
             $this->profileService->initialize($user);
 
             return $user;
@@ -91,6 +95,8 @@ class RegisterController extends Controller
 
     public function showRegistrationForm(Request $request)
     {
+        abort_unless($this->settings->get('general.registration'), 404);
+
         $seo = $this->seoService->getSeoData($request);
 
         return view('auth.register', compact('seo'));
@@ -104,6 +110,8 @@ class RegisterController extends Controller
      */
     public function register(Request $request)
     {
+        abort_unless($this->settings->get('general.registration'), 404);
+
         $this->validator($request->all())->validate();
 
         event(new Registered($user = $this->create($request->all())));

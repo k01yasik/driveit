@@ -5,6 +5,12 @@
         $username = auth()->user()->username;
         $selectedCategory = old('category', $selectedCategoryId);
         $scheduledAt = old('publish_at', $post?->is_published && !$post->isPublished() ? $post->publicationDate()?->format('Y-m-d\TH:i') : null);
+        $defaultPublication = $post === null ? ($defaultPublication ?? 'now') : 'keep';
+        if ($defaultPublication === 'draft') {
+            $defaultPublication = 'keep';
+        } elseif ($defaultPublication === 'scheduled') {
+            $defaultPublication = ($scheduledAllowed ?? true) ? 'schedule' : 'now';
+        }
     @endphp
     <div class="rd-container">
         <div class="rd-author-page rd-author-page--narrow">
@@ -80,9 +86,11 @@
                         <label for="publication">Публикация</label>
                         <select id="publication" name="publication" aria-describedby="publication-hint @error('publication') publication-error @enderror"
                             @error('publication') aria-invalid="true" @enderror>
-                            <option value="keep" @selected(old('publication', 'keep') === 'keep')>{{ $post ? 'Сохранить текущий статус' : 'Сохранить без публикации' }}</option>
-                            <option value="now" @selected(old('publication') === 'now')>Опубликовать сейчас</option>
-                            <option value="schedule" @selected(old('publication') === 'schedule')>Запланировать публикацию</option>
+                            <option value="keep" @selected(old('publication', $defaultPublication) === 'keep')>{{ $post ? 'Сохранить текущий статус' : 'Сохранить без публикации' }}</option>
+                            <option value="now" @selected(old('publication', $defaultPublication) === 'now')>Опубликовать сейчас</option>
+                            @if ($scheduledAllowed ?? true)
+                                <option value="schedule" @selected(old('publication', $defaultPublication) === 'schedule')>Запланировать публикацию</option>
+                            @endif
                         </select>
                         <p class="rd-field__hint" id="publication-hint">
                         @if ($post?->isPublished())

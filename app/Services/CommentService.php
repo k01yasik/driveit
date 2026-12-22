@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use App\DTO\CommentDTO;
 use App\DTO\CommentStoreResultDTO;
+use App\Services\SettingsService;
 
 class CommentService
 {
@@ -20,6 +21,7 @@ class CommentService
         CommentRepositoryInterface $commentRepository,
         private CommentModerationPolicy $moderationPolicy,
         private CommentModerationService $moderationService,
+        private SettingsService $settings,
     ) {
         $this->commentRepository = $commentRepository;
     }
@@ -86,7 +88,11 @@ class CommentService
             return false;
         }
 
-        $this->commentRepository->updateMessage($comment->id, $message);
+        $this->commentRepository->updateMessage(
+            $comment->id,
+            $message,
+            (bool) $this->settings->get('moderation.recheck_comments', true)
+        );
 
         return true;
     }
@@ -96,7 +102,30 @@ class CommentService
         $user = Auth::user();
         
         $message = clean($commentData->message);
-        $inspection = $this->moderationPolicy->inspect($message);
+        $userId = (int) $commentData->userId;
+
+        $interval = (int) $this->settings->get('moderation.comment_interval', 30);
+        if ($interval > 0) {
+            $lastAt = $this->commentRepository->lastCommentAt($userId);
+            if ($lastAt !== null) {
+                $elapsed = now()->timestamp - strtotime($lastAt);
+                if ($elapsed >= 0 && $elapsed < $interval) {
+                    $wait = max(1, $interval - $elapsed);
+                    throw ValidationException::withMessages([
+                        'message' => 'Слишком часто. Новый комментарий можно отправить через ' . $wait . ' сек.',
+                    ]);
+                }
+            }
+        }
+
+        if ((bool) $this->settings->get('moderation.block_repeats', true)
+            && $this->commentRepository->hasRecentDuplicate($userId, $message, 60)) {
+            throw ValidationException::withMessages([
+                'message' => 'Вы уже отправляли такой комментарий. Не повторяйте сообщения.',
+            ]);
+        }
+
+        $inspection = $this->moderationPolicy->inspect($message, $this->commentRepository->countByUser($userId));
 
         $savedComment = $this->commentRepository->create(new CommentDTO(
             userId: $commentData->userId,
@@ -110,6 +139,7 @@ class CommentService
             $created = Comment::query()->find($savedComment['id'] ?? 0);
             if ($created !== null) {
                 $this->moderationService->setStatus($created, $inspection['status'], null, $inspection['reason']);
+                $this->moderationService->notifyModeratorsIfNeeded($created, $inspection['status'], $inspection['reason']);
             }
         }
 

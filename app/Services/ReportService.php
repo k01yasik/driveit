@@ -23,7 +23,9 @@ class ReportService
         private readonly ModerationLogService $logs,
         private readonly PostService $posts,
         private readonly CommentModerationService $comments,
+        private readonly PostModerationService $postModeration,
         private readonly RipService $rips,
+        private readonly SettingsService $settings,
     ) {
     }
 
@@ -78,6 +80,7 @@ class ReportService
 
         $this->logs->log('report.created', $report, $reporter, ['reason' => $reason]);
         $this->notifyStaff($report);
+        $this->applyAutoModeration($report, $reporter);
 
         return $report;
     }
@@ -141,6 +144,47 @@ class ReportService
 
         $this->logs->log('report.rejected', $report, $moderator);
         $this->notifyReporter($report);
+    }
+
+    /**
+     * Автоматическое действие при достижении порога жалоб от разных участников.
+     */
+    private function applyAutoModeration(Report $report, User $reporter): void
+    {
+        $action = (string) $this->settings->get('moderation.report_action', 'review');
+        $threshold = max(1, (int) $this->settings->get('moderation.report_threshold', 3));
+
+        if ($action === 'notify') {
+            return;
+        }
+
+        $count = Report::query()
+            ->where('reportable_type', $report->reportable_type)
+            ->where('reportable_id', $report->reportable_id)
+            ->open()
+            ->distinct('user_id')
+            ->count('user_id');
+
+        if ($count < $threshold) {
+            return;
+        }
+
+        $target = $report->target();
+
+        if ($action === 'hide') {
+            $this->hideTarget($report, $reporter);
+            $this->logs->log('report.auto_hidden', $report, $reporter, ['count' => $count]);
+
+            return;
+        }
+
+        if ($target instanceof Post && $target->moderation_status !== Post::MODERATION_PENDING) {
+            $this->postModeration->submit($target, $reporter);
+            $this->logs->log('report.auto_review', $report, $reporter, ['count' => $count]);
+        } elseif ($target instanceof Comment && $target->status === Comment::STATUS_PUBLISHED) {
+            $this->comments->setStatus($target, Comment::STATUS_PENDING, null, 'Порог жалоб: ' . $count);
+            $this->logs->log('report.auto_review', $report, $reporter, ['count' => $count]);
+        }
     }
 
     private function hideTarget(Report $report, User $moderator): void

@@ -111,12 +111,11 @@ class SettingsTest extends TestCase
             ->assertSee('Русский')
             ->assertSee('Москва (UTC+3)')
             ->assertSee('Логотип сайта')
-            ->assertSee('images/admin/settings-logo-banner.png', false)
+            ->assertSee('images/rd/navigation/driveit-logo.webp', false)
             ->assertSee('Заменить логотип')
             ->assertSee('SVG, PNG до 2 МБ')
             ->assertSee('Иконка сайта')
-            ->assertSee('favicon.png')
-            ->assertSee('images/admin/settings-favicon.png', false)
+            ->assertSee('favicon-32x32.png', false)
             ->assertSee('Разрешить регистрацию')
             ->assertSee('Подтверждение почты')
             ->assertSee('Режим обслуживания')
@@ -206,11 +205,11 @@ class SettingsTest extends TestCase
             ->assertSee('aria-label="Удалить слово «быстрый заработок»"', false);
 
         $html = $response->getContent();
-        $this->assertSwitchState($html, 'moderation_recheck_posts', false);
+        $this->assertSwitchState($html, 'moderation_recheck_posts', true);
         $this->assertSwitchState($html, 'moderation_reject_reason', true);
         $this->assertSwitchState($html, 'moderation_block_repeats', true);
         $this->assertSwitchState($html, 'moderation_check_links', true);
-        $this->assertSwitchState($html, 'moderation_recheck_comments', false);
+        $this->assertSwitchState($html, 'moderation_recheck_comments', true);
         $this->assertSwitchState($html, 'moderation_accept_reports', true);
     }
 
@@ -328,28 +327,43 @@ class SettingsTest extends TestCase
             ->assertSee('Защита от спама')
             ->assertSee('Google Analytics 4')
             ->assertSee('Яндекс Метрика')
-            ->assertSee('VK ID')
-            ->assertSee('Яндекс ID')
+            ->assertSee('Google')
+            ->assertSee('Facebook')
             ->assertSee('SMTP')
             ->assertSee('Google reCAPTCHA')
-            ->assertSee('Подключено')
             ->assertSee('Не подключено')
-            ->assertSee('Настроить')
             ->assertSee('Подключить')
             ->assertSee('Адрес отправителя')
             ->assertSee('value="no-reply@driveit.site"', false)
             ->assertSee('Отправить тестовое письмо')
             ->assertSee('При регистрации')
-            ->assertSee('При подозрительном входе');
+            ->assertSee('При подозрительном входе')
+            ->assertSee('name="integrations_ga_property_id"', false)
+            ->assertSee('name="integrations_smtp_host"', false);
 
         $html = $response->getContent();
-        $this->assertSame(5, substr_count($html, 'Подключено'));
-        $this->assertSame(1, substr_count($html, 'Не подключено'));
-        $this->assertSame(5, substr_count($html, 'Настроить'));
-        $this->assertSame(1, substr_count($html, 'Подключить'));
+        $this->assertSame(0, substr_count($html, 'Подключено'));
+        $this->assertSame(6, substr_count($html, 'Не подключено'));
+        $this->assertSame(6, substr_count($html, 'Подключить'));
 
         $this->assertSwitchState($html, 'integrations_recaptcha_registration', true);
         $this->assertSwitchState($html, 'integrations_recaptcha_suspicious', true);
+    }
+
+    public function test_integrations_status_is_computed_from_real_configuration(): void
+    {
+        config([
+            'services.google.client_id' => 'google-id',
+            'services.google.client_secret' => 'google-secret',
+            'mail.mailers.smtp.username' => 'mailer',
+            'mail.mailers.smtp.password' => 'secret',
+        ]);
+
+        $html = $this->actingAs($this->admin)->get(route('admin.settings.integrations'))->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($html, 'Подключено'));
+        $this->assertSame(4, substr_count($html, 'Не подключено'));
+        $this->assertSame(2, substr_count($html, 'Настроить'));
     }
 
     private function xpath(string $html): DOMXPath

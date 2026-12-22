@@ -34,16 +34,40 @@ class CommentRepository implements CommentRepositoryInterface
             ]);
     }
 
-    public function updateMessage(int $id, string $message): void
+    public function updateMessage(int $id, string $message, bool $resetModeration = true): void
     {
-        Comment::whereKey($id)->update([
-            'message' => $message,
-            'is_verified' => false,
-            'status' => Comment::STATUS_PENDING,
-            'moderated_by' => null,
-            'moderated_at' => null,
-            'moderation_reason' => null,
-        ]);
+        $payload = ['message' => $message];
+        if ($resetModeration) {
+            $payload += [
+                'is_verified' => false,
+                'status' => Comment::STATUS_PENDING,
+                'moderated_by' => null,
+                'moderated_at' => null,
+                'moderation_reason' => null,
+            ];
+        }
+
+        Comment::whereKey($id)->update($payload);
+    }
+
+    public function countByUser(int $userId): int
+    {
+        return Comment::where('user_id', $userId)->count();
+    }
+
+    public function lastCommentAt(int $userId): ?string
+    {
+        $value = Comment::where('user_id', $userId)->max('created_at');
+
+        return $value !== null ? (string) $value : null;
+    }
+
+    public function hasRecentDuplicate(int $userId, string $message, int $minutes): bool
+    {
+        return Comment::where('user_id', $userId)
+            ->where('message', $message)
+            ->where('created_at', '>=', now()->subMinutes($minutes))
+            ->exists();
     }
 
     public function updateStatus(int $id, string $status, ?int $moderatorId = null, ?string $reason = null): void

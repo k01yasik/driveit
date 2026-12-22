@@ -22,7 +22,13 @@ interface CommentRepositoryInterface
      */
     public function update(CommentUpdateDTO $commentData): void;
 
-    public function updateMessage(int $id, string $message): void;
+    public function updateMessage(int $id, string $message, bool $resetModeration = true): void;
+
+    public function countByUser(int $userId): int;
+
+    public function lastCommentAt(int $userId): ?string;
+
+    public function hasRecentDuplicate(int $userId, string $message, int $minutes): bool;
 
     public function toggleVerification(int $id): void;
 

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Comment;
 use App\Contracts\ImageStorageInterface;
 use App\Services\ImageProcessor;
+use App\Services\SettingsService;
 use App\Services\Interfaces\ImageProcessorInterface;
 use App\Services\Storage\LocalImageStorage;
 use App\Observers\CommentObserver;
@@ -34,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        try {
+            $this->app->make(SettingsService::class)->apply();
+        } catch (\Throwable) {
+            // До миграций таблицы настроек ещё нет — работаем на значениях по умолчанию.
+        }
+
         Rating::observe(RatingObserver::class);
         Post::observe(PostObserver::class);
         Comment::observe(CommentObserver::class);
@@ -52,5 +59,6 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(ImageProcessorInterface::class, ImageProcessor::class);
         $this->app->bind(ImageStorageInterface::class, LocalImageStorage::class);
+        $this->app->singleton(SettingsService::class);
     }
 }

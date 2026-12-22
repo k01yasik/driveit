@@ -1,5 +1,6 @@
 @props(['active' => null])
 @inject('notificationService', 'App\Services\NotificationService')
+@inject('siteSettings', 'App\Services\SettingsService')
 @php
     $user = auth()->user();
     $active ??= match (true) {
@@ -25,8 +26,8 @@
 @endphp
 <header class="rd-header">
     <div class="rd-container rd-header__inner">
-        <a class="rd-header__logo" href="{{ route('page.home') }}" aria-label="DriveIt — главная">
-            <img src="{{ asset('images/rd/navigation/driveit-logo.webp') }}" width="131" height="47" alt="">
+        <a class="rd-header__logo" href="{{ route('page.home') }}" aria-label="{{ $siteSettings->get('general.site_name') }} — главная">
+            <img src="{{ asset($siteSettings->get('general.logo')) }}" width="131" height="47" alt="">
         </a>
 
         <nav class="rd-nav" aria-label="Основная навигация">

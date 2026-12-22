@@ -22,6 +22,10 @@ class SeoService
 
         $seo = $this->seoRepository->getSeoData($name);
 
+        if (trim((string) ($seo['description'] ?? '')) === '') {
+            $seo['description'] = (string) app(\App\Services\SettingsService::class)->get('general.site_description', '');
+        }
+
         if ($suffix !== null) {
             $seo['title'] .= ' ' . $suffix;
             $seo['description'] .= ' ' . $suffix;
