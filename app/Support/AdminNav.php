@@ -40,6 +40,7 @@ final class AdminNav
             ['key' => 'categories', 'label' => 'Категории', 'icon' => 'grid', 'route' => 'admin.categories', 'active' => ['admin.categories*']],
             ['key' => 'pages', 'label' => 'Страницы', 'icon' => 'file-text', 'route' => 'admin.pages', 'active' => ['admin.pages*']],
             ['key' => 'media', 'label' => 'Медиафайлы', 'icon' => 'image', 'route' => 'admin.media', 'active' => ['admin.media*']],
+            ['key' => 'content', 'label' => 'Оформление', 'icon' => 'globe', 'route' => 'admin.content', 'active' => ['admin.content*']],
             [
                 'key' => 'comments',
                 'label' => 'Комментарии',
@@ -65,7 +66,7 @@ final class AdminNav
 
         $authUser = auth()->user();
         if ($authUser === null || ! $authUser->hasRole('admin')) {
-            $adminOnly = ['categories', 'pages', 'media', 'users', 'statistics', 'seo', 'settings', 'sessions', 'logs'];
+            $adminOnly = ['categories', 'pages', 'media', 'content', 'users', 'statistics', 'seo', 'settings', 'sessions', 'logs'];
             $items = array_values(array_filter(
                 $items,
                 static fn (array $item): bool => ! in_array($item['key'], $adminOnly, true),
