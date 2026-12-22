@@ -65,6 +65,19 @@
                                         @method('DELETE')
                                         <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm admin-btn--danger">Удалить</button>
                                     </form>
+                                    <details>
+                                        <summary class="admin-btn admin-btn--secondary admin-btn--sm">Редактировать</summary>
+                                        <form method="POST" action="{{ route('admin.seo.redirects.update', ['id' => $redirect->id]) }}" class="admin-form" style="margin-top:8px;">
+                                            @csrf @method('PUT')
+                                            <input class="admin-input" name="from_path" value="{{ $redirect->from_path }}" required>
+                                            <input class="admin-input" name="to_path" value="{{ $redirect->to_path }}" required>
+                                            <select class="admin-input" name="status_code">
+                                                <option value="301" @selected((int) $redirect->status_code === 301)>301</option>
+                                                <option value="302" @selected((int) $redirect->status_code === 302)>302</option>
+                                            </select>
+                                            <button type="submit" class="admin-btn admin-btn--primary admin-btn--sm">Сохранить</button>
+                                        </form>
+                                    </details>
                                 </div>
                             </td>
                         </tr>

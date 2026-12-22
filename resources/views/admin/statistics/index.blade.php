@@ -10,16 +10,18 @@
             </span>
             <select name="period" aria-label="Период отчёта" onchange="this.form.submit()">
                 @foreach ($periods as $days => $label)
-                    <option value="{{ $days }}" @selected($period['days'] === $days)>
-                        {{ $days === $period['days'] ? $periodLabel : $label }}
+                    <option value="{{ $days }}" @selected(!($period['is_custom'] ?? false) && $period['days'] === $days)>
+                        {{ $period['days'] === $days && !($period['is_custom'] ?? false) ? $periodLabel : $label }}
                     </option>
                 @endforeach
             </select>
             <x-admin.icon name="chevron-down" :size="18"/>
         </div>
-        <noscript><button type="submit" class="admin-btn admin-btn--secondary">Показать</button></noscript>
+        <input class="admin-input" type="date" name="from" value="{{ $period['from'] ?? '' }}" aria-label="С даты">
+        <input class="admin-input" type="date" name="to" value="{{ $period['to'] ?? '' }}" aria-label="По дату">
+        <button type="submit" class="admin-btn admin-btn--secondary">Применить</button>
     </form>
-    <a class="admin-btn admin-btn--primary" href="{{ route('admin.statistics.export', ['period' => $period['days']]) }}">
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.statistics.export', array_filter(['period' => $period['days'], 'from' => $period['is_custom'] ?? false ? $period['from'] : null, 'to' => $period['is_custom'] ?? false ? $period['to'] : null])) }}">
         <x-admin.icon name="download" :size="20"/>
         <span>Скачать отчёт</span>
     </a>

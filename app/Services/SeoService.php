@@ -152,6 +152,12 @@ class SeoService
             $seo['description'] .= ' ' . $suffix;
         }
 
+        $indexable = (bool) ($seo['is_indexable'] ?? true);
+        $followable = (bool) ($seo['is_followable'] ?? true);
+        if (! $indexable || ! $followable) {
+            $seo['robots'] = ($indexable ? 'index' : 'noindex') . ',' . ($followable ? 'follow' : 'nofollow');
+        }
+
         return $seo;
     }
 

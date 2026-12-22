@@ -52,8 +52,32 @@ class PostViewCounter
         }
 
         $this->postService->incrementViews($postId);
+        $this->recordDaily($postId);
 
         return true;
+    }
+
+    private function recordDaily(int $postId): void
+    {
+        try {
+            $date = now()->toDateString();
+            $exists = \Illuminate\Support\Facades\DB::table('post_views_daily')
+                ->where('post_id', $postId)->where('view_date', $date)->exists();
+            if ($exists) {
+                \Illuminate\Support\Facades\DB::table('post_views_daily')
+                    ->where('post_id', $postId)->where('view_date', $date)->increment('views');
+            } else {
+                \Illuminate\Support\Facades\DB::table('post_views_daily')->insert([
+                    'post_id' => $postId,
+                    'view_date' => $date,
+                    'views' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        } catch (\Throwable) {
+            // Таблица появится миграцией; счётчик не должен ломать страницу.
+        }
     }
 
     /**
