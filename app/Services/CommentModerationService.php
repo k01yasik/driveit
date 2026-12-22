@@ -98,5 +98,22 @@ class CommentModerationService
             && ! ($parentAuthor !== null && $parentAuthor->is($postAuthor))) {
             $postAuthor->notify(new PostCommentPublished($comment));
         }
+
+        $this->notifyMentions($comment, $commenter);
+    }
+
+    private function notifyMentions(Comment $comment, User $commenter): void
+    {
+        if (! preg_match_all('/@([A-Za-z0-9_.-]{3,50})/u', (string) $comment->message, $matches)) {
+            return;
+        }
+        $usernames = array_values(array_unique($matches[1]));
+        $mentioned = User::query()->whereIn('username', $usernames)->get();
+        foreach ($mentioned as $user) {
+            if ($user->is($commenter)) {
+                continue;
+            }
+            $user->notify(new \App\Notifications\MentionNotification($comment));
+        }
     }
 }

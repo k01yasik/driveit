@@ -113,6 +113,8 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
     });
     Route::patch('/{username}/settings', [UserPageController::class, 'updateSettings'])
         ->middleware('current')->name('user.settings.update');
+    Route::post('/{username}/settings/notifications', [UserPageController::class, 'updateNotifications'])
+        ->middleware('current')->name('user.settings.notifications');
     Route::patch('/{username}/profile', [UserPageController::class, 'updateProfile'])
         ->middleware('current')->name('user.profile.update');
     Route::post('/{username}/cover', [UserPageController::class, 'uploadCover'])
@@ -386,6 +388,7 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
         Route::get('/security', [SettingsController::class, 'security'])->name('admin.settings.security');
         Route::get('/integrations', [SettingsController::class, 'integrations'])->name('admin.settings.integrations');
         Route::post('/test-mail', [SettingsController::class, 'testMail'])->name('admin.settings.test-mail');
+        Route::post('/integrations/check', [SettingsController::class, 'checkIntegrations'])->name('admin.settings.integrations.check');
         Route::post('/stop-words/delete', [SettingsController::class, 'deleteStopWord'])->name('admin.settings.stop-word.delete');
         Route::post('/{tab}', [SettingsController::class, 'update'])
             ->whereIn('tab', ['general', 'publications', 'moderation', 'notifications', 'security', 'integrations'])

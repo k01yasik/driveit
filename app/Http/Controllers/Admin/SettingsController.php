@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\IntegrationHealthService;
 use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +50,18 @@ class SettingsController extends Controller
 
     public function integrations(): View
     {
-        return $this->page('integrations', ['statuses' => $this->integrationStatuses()]);
+        return $this->page('integrations', [
+            'statuses' => $this->integrationStatuses(),
+            'health' => (array) $this->settings->get('integrations.health', []),
+        ]);
+    }
+
+    public function checkIntegrations(IntegrationHealthService $health): RedirectResponse
+    {
+        $result = $health->check();
+        $this->settings->setMany(['integrations.health' => $result]);
+
+        return redirect()->route('admin.settings.integrations')->with('admin_status', 'Проверка подключений выполнена.');
     }
 
     public function update(Request $request, string $tab): RedirectResponse

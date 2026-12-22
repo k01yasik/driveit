@@ -4,6 +4,24 @@
         : ['Не подключено', 'admin-dot admin-dot--off', 'Подключить'];
 @endphp
 
+<form method="POST" action="{{ route('admin.settings.integrations.check') }}" style="margin-bottom:16px;">
+    @csrf
+    <button type="submit" class="admin-btn admin-btn--secondary">Проверить подключения</button>
+</form>
+@if (!empty($health))
+    <div class="admin-panel" style="margin-bottom:16px; padding:12px;">
+        <h3>Результаты последней проверки</h3>
+        @foreach ($health as $key => $item)
+            <p>
+                <strong>{{ $key }}</strong>:
+                {{ !empty($item['ok']) ? 'OK' : 'Ошибка' }} —
+                {{ $item['message'] ?? '' }}
+                <small>({{ $item['checked_at'] ?? '' }})</small>
+            </p>
+        @endforeach
+    </div>
+@endif
+
 <div class="admin-settings-grid">
     <div class="admin-settings-col">
         <section class="admin-settings-group">

@@ -30,6 +30,8 @@ abstract class UserNotification extends Notification
     protected const EVENT_KEYS = [
         PostCommentPublished::class => 'member_comment',
         CommentReplyPublished::class => 'member_reply',
+        MentionNotification::class => 'member_mention',
+        FriendRequestReceived::class => 'member_subscriber',
         NewReportNotification::class => 'moderator_report',
         ModeratorPostReviewNotification::class => 'moderator_post_review',
         ModeratorCommentReviewNotification::class => 'moderator_comment_review',
@@ -56,6 +58,21 @@ abstract class UserNotification extends Notification
         }
         if ($settings->get('notifications.' . $key . '_mail', false)) {
             $channels[] = 'mail';
+        }
+
+        if ($notifiable instanceof User
+            && (bool) $settings->get('notifications.member_preferences', true)
+            && str_starts_with($key, 'member_')) {
+            $prefSite = $notifiable->notificationPreference($key, 'site');
+            $prefMail = $notifiable->notificationPreference($key, 'mail');
+            if ($prefSite === false) {
+                $channels = array_values(array_diff($channels, ['database', 'broadcast']));
+            }
+            if ($prefMail === false) {
+                $channels = array_values(array_diff($channels, ['mail']));
+            } elseif ($prefMail === true && ! in_array('mail', $channels, true)) {
+                $channels[] = 'mail';
+            }
         }
 
         return $channels;
