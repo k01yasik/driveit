@@ -41,6 +41,13 @@ class AuthorPostRequest extends FormRequest
                 Rule::when($post === null || $this->input('image_path') !== $post->image_path, 'url:http,https'),
             ],
             'publication' => ['required', Rule::in($scheduled ? ['keep', 'now', 'schedule'] : ['keep', 'now'])],
+            'start_location' => ['nullable', 'string', 'max:255'],
+            'end_location' => ['nullable', 'string', 'max:255'],
+            'distance_km' => ['nullable', 'integer', 'min:0', 'max:20000'],
+            'duration_minutes' => ['nullable', 'integer', 'min:0', 'max:20000'],
+            'region' => ['nullable', 'string', 'max:100'],
+            'road_type' => ['nullable', Rule::in(array_keys(\App\PostRoute::ROAD_TYPES))],
+            'coordinates' => ['nullable', 'string', 'max:2000'],
             'publish_at' => [
                 'exclude_unless:publication,schedule', 'required',
                 'date_format:Y-m-d\TH:i', 'after:now',

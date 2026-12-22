@@ -77,6 +77,7 @@ class AuthorPostController extends Controller
 
         return view('user.posts.editor', [
             'post' => $post,
+            'route' => $post?->routeData,
             'body' => $this->posts->sanitize(is_string($body) ? $body : ''),
             'categories' => $this->categories->getCategoriesForPostForm(),
             'selectedCategoryId' => $post === null ? null

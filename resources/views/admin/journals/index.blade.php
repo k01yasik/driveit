@@ -3,9 +3,9 @@
 @section('admin-title', 'Бортжурналы')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--primary">
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.journals.create') }}">
         <x-admin.icon name="plus" :size="20"/>Создать бортжурнал
-    </button>
+    </a>
 @endsection
 
 @section('content')
@@ -13,6 +13,9 @@
         <x-admin.tabs :tabs="$tabs" label="Статусы бортжурналов"/>
 
         <form class="admin-filters" method="GET" action="{{ route('admin.journals') }}" role="search" aria-label="Фильтры бортжурналов">
+            @if ($status !== '')
+                <input type="hidden" name="status" value="{{ $status }}">
+            @endif
             <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
@@ -53,6 +56,18 @@
             @endif
         </form>
 
+        <form id="journals-bulk" class="admin-bulk" method="POST" action="{{ route('admin.journals.bulk') }}" data-admin-bulk hidden>
+            @csrf
+            <span>Выбрано: <span data-admin-count>0</span></span>
+            <select name="action" aria-label="Массовое действие" required>
+                <option value="active">Активировать</option>
+                <option value="pending">На проверку</option>
+                <option value="hidden">Скрыть</option>
+                <option value="archived">В архив</option>
+            </select>
+            <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Применить</button>
+        </form>
+
         <div class="admin-table-wrap">
             <table class="admin-table admin-table--media admin-content-table admin-journals-table">
                 <thead>
@@ -79,7 +94,8 @@
                     @forelse ($journals as $journal)
                         <tr>
                             <td class="admin-content-check">
-                                <input type="checkbox" class="admin-check" data-admin-row-check
+                                <input type="checkbox" class="admin-check" name="ids[]" value="{{ $journal['id'] }}" data-admin-row-check
+                                       form="journals-bulk"
                                        aria-label="Выбрать бортжурнал {{ $journal['name'] }}">
                             </td>
                             <td>
@@ -87,7 +103,7 @@
                                     <img class="admin-thumb admin-content-thumb" src="{{ $journal['image'] }}" alt=""
                                          width="134" height="55" loading="lazy">
                                     <div class="admin-cell-text">
-                                        <span class="admin-cell-title">{{ $journal['name'] }}</span>
+                                        <a class="admin-cell-title" href="{{ route('admin.journals.show', ['car' => $journal['id']]) }}">{{ $journal['name'] }}</a>
                                         <span class="admin-cell-meta">{{ $journal['meta'] }}</span>
                                     </div>
                                 </div>
@@ -111,24 +127,30 @@
                             </td>
                             <td class="admin-table__actions">
                                 <div class="admin-table__actions-inner">
-                                    <button type="button" class="admin-icon-btn"
-                                            aria-label="Редактировать бортжурнал {{ $journal['name'] }}">
+                                    <a class="admin-icon-btn" href="{{ route('admin.journals.edit', ['car' => $journal['id']]) }}"
+                                       aria-label="Редактировать бортжурнал {{ $journal['name'] }}">
                                         <x-admin.icon name="pencil" :size="20"/>
-                                    </button>
+                                    </a>
                                     <details class="admin-menu">
                                         <summary aria-label="Действия с бортжурналом {{ $journal['name'] }}">
                                             <x-admin.icon name="more-horizontal" :size="20"/>
                                         </summary>
                                         <div class="admin-menu__panel">
-                                            <a class="admin-menu__item" href="#journal-{{ $loop->iteration }}">
+                                            <a class="admin-menu__item" href="{{ route('admin.journals.show', ['car' => $journal['id']]) }}">
                                                 <x-admin.icon name="eye" :size="18"/>Просмотр
                                             </a>
-                                            <a class="admin-menu__item" href="#journal-{{ $loop->iteration }}">
+                                            <a class="admin-menu__item" href="{{ route('admin.journals.edit', ['car' => $journal['id']]) }}">
                                                 <x-admin.icon name="pencil" :size="18"/>Редактировать
                                             </a>
-                                            <button type="button" class="admin-menu__item">
-                                                <x-admin.icon name="archive" :size="18"/>В архив
-                                            </button>
+                                            @foreach (['hidden' => ['Скрыть', 'eye-off'], 'archived' => ['В архив', 'archive'], 'active' => ['Активировать', 'check']] as $actionStatus => [$label, $icon])
+                                                @if ($journal['status_key'] !== $actionStatus)
+                                                    <form method="POST" action="{{ route('admin.journals.status', ['car' => $journal['id']]) }}">
+                                                        @csrf
+                                                        <input type="hidden" name="status" value="{{ $actionStatus }}">
+                                                        <button type="submit" class="admin-menu__item"><x-admin.icon :name="$icon" :size="18"/>{{ $label }}</button>
+                                                    </form>
+                                                @endif
+                                            @endforeach
                                         </div>
                                     </details>
                                 </div>

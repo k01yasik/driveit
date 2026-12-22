@@ -124,6 +124,11 @@ class Post extends Model
         return $this->belongsTo('App\Car');
     }
 
+    public function routeData()
+    {
+        return $this->hasOne('App\PostRoute');
+    }
+
     public function comments()
     {
         return $this->hasMany('App\Comment');
@@ -161,7 +166,13 @@ class Post extends Model
     {
         return $query->where('posts.is_published', true)
             ->whereNull('posts.archived_at')
-            ->where('posts.moderation_status', self::MODERATION_APPROVED);
+            ->where('posts.moderation_status', self::MODERATION_APPROVED)
+            ->where(function (Builder $car): void {
+                $car->whereNull('posts.car_id')
+                    ->orWhereDoesntHave('car', function (Builder $journal): void {
+                        $journal->whereIn('journal_status', ['hidden', 'archived']);
+                    });
+            });
     }
 
     public static function nextScheduledPublication(): ?Carbon
@@ -189,9 +200,23 @@ class Post extends Model
 
     public function isPublished(): bool
     {
-        return (bool) $this->is_published && $this->archived_at === null
-            && $this->moderation_status === self::MODERATION_APPROVED
-            && ($this->publicationDate()?->lte(now()) ?? true);
+        if (! (bool) $this->is_published || $this->archived_at !== null
+            || $this->moderation_status !== self::MODERATION_APPROVED
+            || ! ($this->publicationDate()?->lte(now()) ?? true)) {
+            return false;
+        }
+
+        if ($this->car_id !== null) {
+            $status = $this->relationLoaded('car')
+                ? $this->car?->journal_status
+                : \App\Car::whereKey($this->car_id)->value('journal_status');
+
+            if (in_array($status, [\App\Car::JOURNAL_HIDDEN, \App\Car::JOURNAL_ARCHIVED], true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function changePublication(bool $published): void

@@ -64,6 +64,30 @@
                 @include('user.posts.field', ['field' => 'image_path', 'label' => 'Ссылка на обложку', 'value' => old('image_path', $post?->image_path), 'max' => 2048])
                 @include('user.posts.field', ['field' => 'caption', 'label' => 'Анонс для ленты', 'value' => old('caption', $post?->caption), 'type' => 'textarea', 'max' => 5000])
 
+                <fieldset class="rd-field rd-route-fields">
+                    <legend>Характеристики маршрута</legend>
+                    <p class="rd-field__hint">Заполняется для категории «Маршруты» — показывается в карточке и на странице маршрута.</p>
+                    <label for="route-start">Начальная точка</label>
+                    <input id="route-start" name="start_location" type="text" maxlength="255" value="{{ old('start_location', $route?->start_location) }}">
+                    <label for="route-end">Конечная точка</label>
+                    <input id="route-end" name="end_location" type="text" maxlength="255" value="{{ old('end_location', $route?->end_location) }}">
+                    <label for="route-distance">Длина, км</label>
+                    <input id="route-distance" name="distance_km" type="number" min="0" max="20000" value="{{ old('distance_km', $route?->distance_km) }}">
+                    <label for="route-duration">Время в пути, минут</label>
+                    <input id="route-duration" name="duration_minutes" type="number" min="0" max="20000" value="{{ old('duration_minutes', $route?->duration_minutes) }}">
+                    <label for="route-region">Регион</label>
+                    <input id="route-region" name="region" type="text" maxlength="100" value="{{ old('region', $route?->region) }}">
+                    <label for="route-road-type">Тип дороги</label>
+                    <select id="route-road-type" name="road_type">
+                        <option value="">Не указан</option>
+                        @foreach (\App\PostRoute::ROAD_TYPES as $value => $label)
+                            <option value="{{ $value }}" @selected(old('road_type', $route?->road_type) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <label for="route-coordinates">Координаты</label>
+                    <textarea id="route-coordinates" name="coordinates" rows="2" maxlength="2000" placeholder="55.75,37.62;55.79,49.12">{{ old('coordinates', $route?->coordinates) }}</textarea>
+                </fieldset>
+
                 <div class="rd-field rd-author-body">
                     <label for="author-post-body" id="author-post-body-label">Текст поста</label>
                     <div data-author-post-toolbar class="rd-author-toolbar" role="group" aria-label="Форматирование текста" hidden>

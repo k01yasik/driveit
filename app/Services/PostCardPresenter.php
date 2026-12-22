@@ -110,7 +110,51 @@ class PostCardPresenter
         // иначе уточняющий раздел
         $post['rd_type_note'] = $post['car']['make'] ?? $post['rd_category'];
 
+        // характеристики маршрута для карточек и страницы записи
+        $route = $post['route_data'] ?? null;
+        if (is_array($route)) {
+            $post['rd_route_cities'] = $this->routeCities($route);
+            $post['rd_route_length'] = ! empty($route['distance_km'])
+                ? number_format((int) $route['distance_km'], 0, ',', ' ') . ' км'
+                : null;
+            $post['rd_route_duration'] = $this->routeDuration($route['duration_minutes'] ?? null);
+            $post['rd_route_region'] = $route['region'] ?? null;
+            $post['rd_route_road_type'] = \App\PostRoute::ROAD_TYPES[$route['road_type'] ?? ''] ?? null;
+        }
+
         return $post;
+    }
+
+    /**
+     * @param array<string, mixed> $route
+     */
+    private function routeCities(array $route): ?string
+    {
+        $start = trim((string) ($route['start_location'] ?? ''));
+        $end = trim((string) ($route['end_location'] ?? ''));
+
+        if ($start !== '' && $end !== '') {
+            return $start . ' — ' . $end;
+        }
+
+        return $start !== '' ? $start : ($end !== '' ? $end : null);
+    }
+
+    private function routeDuration(mixed $minutes): ?string
+    {
+        if (! is_numeric($minutes) || (int) $minutes <= 0) {
+            return null;
+        }
+
+        $minutes = (int) $minutes;
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+
+        if ($hours === 0) {
+            return $rest . ' мин';
+        }
+
+        return $rest > 0 ? $hours . ' ч ' . $rest . ' мин' : $hours . ' ч';
     }
 
     /**

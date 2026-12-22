@@ -261,7 +261,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
 
     // Бортжурналы, маршруты, жалобы, статистика
     Route::get('/journals', [JournalsController::class, 'index'])->name('admin.journals');
+    Route::get('/journals/create', [JournalsController::class, 'create'])->name('admin.journals.create');
+    Route::post('/journals', [JournalsController::class, 'store'])->name('admin.journals.store');
+    Route::post('/journals/bulk', [JournalsController::class, 'bulk'])->name('admin.journals.bulk');
+    Route::get('/journals/{car}', [JournalsController::class, 'show'])->whereNumber('car')->name('admin.journals.show');
+    Route::get('/journals/{car}/edit', [JournalsController::class, 'edit'])->whereNumber('car')->name('admin.journals.edit');
+    Route::patch('/journals/{car}', [JournalsController::class, 'update'])->whereNumber('car')->name('admin.journals.update');
+    Route::post('/journals/{car}/status', [JournalsController::class, 'status'])->whereNumber('car')->name('admin.journals.status');
     Route::get('/routes', [RoutesController::class, 'index'])->name('admin.routes');
+    Route::get('/routes/{id}/edit', [RoutesController::class, 'edit'])->whereNumber('id')->name('admin.routes.edit');
+    Route::post('/routes/{id}', [RoutesController::class, 'update'])->whereNumber('id')->name('admin.routes.update');
     Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
     Route::get('/reports/{report}', [ReportsController::class, 'show'])->whereNumber('report')->name('admin.reports.show');
     Route::post('/reports/{report}/take', [ReportsController::class, 'take'])->whereNumber('report')->name('admin.reports.take');

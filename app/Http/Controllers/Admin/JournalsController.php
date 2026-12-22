@@ -6,10 +6,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Car;
 use App\Http\Controllers\Controller;
+use App\Post;
+use App\Services\ModerationLogService;
 use App\Support\AdminQuery;
+use App\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class JournalsController extends Controller
@@ -25,8 +31,15 @@ class JournalsController extends Controller
 
     private const SORTS = ['last_desc', 'last_asc', 'mileage_desc', 'mileage_asc', 'entries_desc', 'entries_asc'];
 
+    public function __construct(private readonly ModerationLogService $logs)
+    {
+    }
+
     public function index(Request $request): View
     {
+        $status = array_key_exists((string) $request->query('status'), Car::JOURNAL_STATUSES)
+            ? (string) $request->query('status')
+            : '';
         $page = max(1, (int) $request->query('page', 1));
         $filters = AdminQuery::only($request, ['q', 'make', 'model', 'year', 'sort']);
         $q = $filters['q'] ?? '';
@@ -57,6 +70,15 @@ class JournalsController extends Controller
         }
         if ($year > 0) {
             $base->where('year', $year);
+        }
+
+        $counts = ['all' => (clone $base)->count()];
+        foreach (array_keys(Car::JOURNAL_STATUSES) as $statusKey) {
+            $counts[$statusKey] = (clone $base)->where('journal_status', $statusKey)->count();
+        }
+
+        if ($status !== '') {
+            $base->where('journal_status', $status);
         }
 
         $query = (clone $base)
@@ -91,14 +113,15 @@ class JournalsController extends Controller
         );
 
         $tabs = [
-            ['label' => 'Все', 'count' => (clone $base)->count(), 'href' => route('admin.journals'), 'active' => true],
-            ['label' => 'Активные', 'count' => (clone $base)->whereHas('posts')->count(), 'disabled' => true],
-            ['label' => 'На проверке', 'count' => 0, 'disabled' => true],
-            ['label' => 'Скрытые', 'count' => 0, 'disabled' => true],
-            ['label' => 'В архиве', 'count' => 0, 'disabled' => true],
+            ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.journals'), 'active' => $status === ''],
+            ['label' => 'Активные', 'count' => $counts[Car::JOURNAL_ACTIVE], 'href' => route('admin.journals', ['status' => Car::JOURNAL_ACTIVE]), 'active' => $status === Car::JOURNAL_ACTIVE],
+            ['label' => 'На проверке', 'count' => $counts[Car::JOURNAL_PENDING], 'href' => route('admin.journals', ['status' => Car::JOURNAL_PENDING]), 'active' => $status === Car::JOURNAL_PENDING],
+            ['label' => 'Скрытые', 'count' => $counts[Car::JOURNAL_HIDDEN], 'href' => route('admin.journals', ['status' => Car::JOURNAL_HIDDEN]), 'active' => $status === Car::JOURNAL_HIDDEN],
+            ['label' => 'В архиве', 'count' => $counts[Car::JOURNAL_ARCHIVED], 'href' => route('admin.journals', ['status' => Car::JOURNAL_ARCHIVED]), 'active' => $status === Car::JOURNAL_ARCHIVED],
         ];
 
         $params = array_filter([
+            'status' => $status,
             'q' => $q,
             'make' => $make,
             'model' => $model,
@@ -117,11 +140,12 @@ class JournalsController extends Controller
         $modelOptions = Car::query()->whereNotNull('model')->where('model', '!=', '')->distinct()->orderBy('model')->pluck('model')->all();
         $yearOptions = Car::query()->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year')->all();
         $hasFilters = $q !== '' || $make !== '' || $model !== '' || $year > 0;
-        $resetUrl = route('admin.journals');
+        $resetUrl = route('admin.journals', $status !== '' ? ['status' => $status] : []);
 
         return view('admin.journals.index', compact(
             'journals',
             'tabs',
+            'status',
             'q',
             'make',
             'model',
@@ -138,8 +162,165 @@ class JournalsController extends Controller
         ));
     }
 
+    public function show(int $car): View
+    {
+        $model = Car::query()->with(['user.profile', 'album', 'moderator.profile'])->findOrFail($car);
+        $entries = Post::query()
+            ->where('car_id', $model->id)
+            ->with('user.profile')
+            ->orderByDesc('date_published')
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('admin.journals.show', [
+            'car' => $model,
+            'row' => $this->present($model->loadCount('posts as entries_count')),
+            'entries' => $entries,
+            'statusOptions' => Car::JOURNAL_STATUSES,
+            'statusKey' => $model->journal_status,
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.journals.create', [
+            'car' => new Car(['journal_status' => Car::JOURNAL_ACTIVE]),
+            'owners' => $this->owners(),
+            'statusOptions' => Car::JOURNAL_STATUSES,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $this->validateJournal($request);
+
+        $car = Car::create([
+            'user_id' => (int) $data['owner_id'],
+            'make' => $data['make'],
+            'model' => $data['model'],
+            'year' => $data['year'] ?? null,
+            'odometer_km' => $data['odometer_km'] ?? null,
+            'journal_status' => Car::JOURNAL_ACTIVE,
+        ]);
+
+        /** @var User $admin */
+        $admin = Auth::user();
+        $this->logs->log('journal.created', $car, $admin);
+
+        return redirect()->route('admin.journals.show', ['car' => $car->id])
+            ->with('admin_status', 'Бортжурнал создан.');
+    }
+
+    public function edit(int $car): View
+    {
+        $model = Car::query()->findOrFail($car);
+
+        return view('admin.journals.edit', [
+            'car' => $model,
+            'owners' => $this->owners(),
+            'statusOptions' => Car::JOURNAL_STATUSES,
+        ]);
+    }
+
+    public function update(Request $request, int $car): RedirectResponse
+    {
+        $model = Car::query()->findOrFail($car);
+        $data = $this->validateJournal($request);
+
+        $model->fill([
+            'user_id' => (int) $data['owner_id'],
+            'make' => $data['make'],
+            'model' => $data['model'],
+            'year' => $data['year'] ?? null,
+            'odometer_km' => $data['odometer_km'] ?? null,
+        ])->save();
+
+        /** @var User $admin */
+        $admin = Auth::user();
+        $this->logs->log('journal.updated', $model, $admin);
+
+        return redirect()->route('admin.journals.show', ['car' => $model->id])
+            ->with('admin_status', 'Бортжурнал обновлён.');
+    }
+
+    public function status(Request $request, int $car): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_keys(Car::JOURNAL_STATUSES))],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $model = Car::query()->findOrFail($car);
+        $this->applyStatus($model, $data['status'], $data['reason'] ?? null);
+
+        return back()->with('admin_status', 'Статус бортжурнала обновлён.');
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'min:1'],
+            'action' => ['required', Rule::in(array_keys(Car::JOURNAL_STATUSES))],
+        ]);
+
+        $updated = 0;
+        foreach (Car::query()->whereIn('id', $data['ids'])->get() as $model) {
+            $this->applyStatus($model, $data['action'], null);
+            $updated++;
+        }
+
+        return back()->with('admin_status', 'Обновлено бортжурналов: ' . $updated);
+    }
+
+    private function applyStatus(Car $car, string $status, ?string $reason): void
+    {
+        $reason = $reason !== null && trim($reason) !== '' ? trim($reason) : null;
+
+        $car->forceFill([
+            'journal_status' => $status,
+            'journal_moderated_by' => Auth::id(),
+            'journal_moderated_at' => now(),
+            'journal_reason' => $reason,
+        ])->save();
+
+        /** @var User|null $admin */
+        $admin = Auth::user();
+        $this->logs->log('journal.' . $status, $car, $admin, array_filter(['reason' => $reason]));
+    }
+
     /**
-     * @return array{name:string,meta:string,owner:string,avatar:?string,mileage:string,entries:int,last_title:string,last_date:string,status:string,tone:string,image:string}
+     * @return array<string, mixed>
+     */
+    private function validateJournal(Request $request): array
+    {
+        return $request->validate([
+            'owner_id' => ['required', 'integer', 'exists:users,id'],
+            'make' => ['required', 'string', 'max:100'],
+            'model' => ['required', 'string', 'max:100'],
+            'year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
+            'odometer_km' => ['nullable', 'integer', 'min:0', 'max:2000000'],
+        ]);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function owners(): array
+    {
+        return User::query()
+            ->with('profile')
+            ->orderBy('username')
+            ->limit(500)
+            ->get()
+            ->mapWithKeys(fn (User $user): array => [
+                $user->id => trim(((string) ($user->profile?->first_name ?? '')) . ' ' . ((string) ($user->profile?->last_name ?? ''))) ?: $user->username,
+            ])
+            ->all();
+    }
+
+    /**
+     * @return array<string, mixed>
      */
     private function present(Car $car): array
     {
@@ -163,7 +344,15 @@ class JournalsController extends Controller
 
         $cover = $car->album?->cover;
 
+        $statusKey = $car->journal_status ?: Car::JOURNAL_ACTIVE;
+        [$statusLabel, $statusTone] = Car::journalMeta($statusKey);
+        if ($statusKey === Car::JOURNAL_ACTIVE && $entries === 0) {
+            $statusLabel = 'Без записей';
+            $statusTone = 'neutral';
+        }
+
         return [
+            'id' => $car->id,
             'name' => trim($car->make . ' ' . $car->model),
             'meta' => $metaParts !== [] ? implode(' · ', $metaParts) : '—',
             'owner' => $owner,
@@ -174,8 +363,10 @@ class JournalsController extends Controller
             'entries' => $entries,
             'last_title' => $lastPost ? (string) ($lastPost->name ?: $lastPost->title) : '—',
             'last_date' => $lastDate ? $this->formatDate(Carbon::parse($lastDate)) : '—',
-            'status' => $entries > 0 ? 'Активен' : 'Без записей',
-            'tone' => $entries > 0 ? 'success' : 'neutral',
+            'status' => $statusLabel,
+            'tone' => $statusTone,
+            'status_key' => $statusKey,
+            'reason' => $car->journal_reason,
             'image' => $cover ? asset($cover) : asset(self::PLACEHOLDER_IMAGE),
         ];
     }

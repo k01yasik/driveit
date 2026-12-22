@@ -42,6 +42,11 @@
         @endif
         <div class="rd-card__text">
             <p class="rd-card__excerpt">@if ($highlight){!! $searchHighlighter->highlight($excerpt, $highlight) !!}@else{{ $excerpt }}@endif</p>
+            @if (!empty($post['rd_route_cities']) || !empty($post['rd_route_length']))
+                <p class="rd-card__route">
+                    {{ $post['rd_route_cities'] ?? '' }}@if (!empty($post['rd_route_length'])) · {{ $post['rd_route_length'] }}@endif @if (!empty($post['rd_route_duration'])) · {{ $post['rd_route_duration'] }}@endif
+                </p>
+            @endif
             <div class="rd-metrics">
                 <span class="rd-metrics__item"><x-rd.icon name="eye" /><span class="rd-sr">Просмотры: </span><span data-stat="views">{{ $post['views'] ?? 0 }}</span></span>
                 @if ($vote)

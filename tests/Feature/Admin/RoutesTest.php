@@ -134,7 +134,8 @@ class RoutesTest extends TestCase
                 && $byLabel['Опубликовано']['count'] === 1
                 && $byLabel['Опубликовано']['href'] === route('admin.routes', ['status' => 'published'])
                 && $byLabel['На проверке']['count'] === 0
-                && !empty($byLabel['На проверке']['disabled'])
+                && $byLabel['На проверке']['href'] === route('admin.routes', ['moderation' => 'pending'])
+                && empty($byLabel['На проверке']['disabled'])
                 && $byLabel['Черновики']['count'] === 1
                 && $byLabel['Черновики']['href'] === route('admin.routes', ['status' => 'draft'])
                 && $byLabel['В архиве']['count'] === 1

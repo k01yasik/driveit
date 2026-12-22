@@ -439,3 +439,63 @@
         }
     }
 }
+
+.rd-route-facts {
+    margin: 24px 0;
+    padding: 20px;
+    border: 1px solid rgba(0, 0, 0, .08);
+    border-radius: 16px;
+    background: #fff;
+
+    &__title {
+        margin: 0 0 12px;
+        font-size: 18px;
+    }
+
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px 24px;
+        margin: 0;
+
+        dt {
+            color: rgba(0, 0, 0, .55);
+            font-size: 13px;
+        }
+
+        dd {
+            margin: 4px 0 0;
+            font-weight: 600;
+        }
+    }
+}
+
+.rd-route-fields {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid rgba(0, 0, 0, .1);
+    border-radius: 12px;
+
+    legend {
+        font-weight: 600;
+        padding: 0 8px;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid rgba(0, 0, 0, .15);
+        border-radius: 8px;
+        font: inherit;
+    }
+}
+
+.rd-card__route {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--rd-accent, #ff6a00);
+}

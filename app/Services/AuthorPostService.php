@@ -96,6 +96,8 @@ class AuthorPostService
             $record->save();
             $record->categories()->sync($this->categories->getPostAllCategoriesId($category));
 
+            $this->saveRouteData($record, $data);
+
             if ($needsRemoderation) {
                 $this->moderation->resubmitAfterEdit($record);
             }
@@ -112,6 +114,43 @@ class AuthorPostService
 
             return $record;
         });
+    }
+
+    /**
+     * Характеристики маршрута сохраняются для записей категории «Маршруты»
+     * или если автор заполнил хотя бы одно поле.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function saveRouteData(Post $record, array $data): void
+    {
+        $routeKeys = ['start_location', 'end_location', 'distance_km', 'duration_minutes', 'region', 'road_type', 'coordinates'];
+        $hasRouteInput = false;
+        foreach ($routeKeys as $key) {
+            if (isset($data[$key]) && trim((string) $data[$key]) !== '') {
+                $hasRouteInput = true;
+                break;
+            }
+        }
+
+        $isRouteCategory = $record->categories()->where('name', 'routes')->exists();
+        if (! $isRouteCategory && ! $hasRouteInput) {
+            return;
+        }
+
+        $value = static fn (string $key): ?string => isset($data[$key]) && trim((string) $data[$key]) !== ''
+            ? trim((string) $data[$key])
+            : null;
+
+        \App\PostRoute::query()->updateOrCreate(['post_id' => $record->id], [
+            'start_location' => $value('start_location'),
+            'end_location' => $value('end_location'),
+            'distance_km' => $value('distance_km') !== null ? (int) $value('distance_km') : null,
+            'duration_minutes' => $value('duration_minutes') !== null ? (int) $value('duration_minutes') : null,
+            'region' => $value('region'),
+            'road_type' => $value('road_type'),
+            'coordinates' => $value('coordinates'),
+        ]);
     }
 
     public function unpublish(User $author, Post $post): void

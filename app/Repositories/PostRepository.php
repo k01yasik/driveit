@@ -118,7 +118,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostBySlugWithUserData(string $slug): array
     {
-        $post = Post::with(['user.profile', 'categories', 'car'])->withCardStats()
+        $post = Post::with(['user.profile', 'categories', 'car', 'routeData'])->withCardStats()
             // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
             // а шапке записи нужна абсолютная дата («28 ноября 2026»)
             ->addSelect('posts.date_published as published_raw')
@@ -134,7 +134,7 @@ class PostRepository implements PostRepositoryInterface
     {
         return Category::findOrFail($categoryId)
             ->posts()
-            ->with(['user.profile', 'categories', 'car'])->withCardStats()
+            ->with(['user.profile', 'categories', 'car', 'routeData'])->withCardStats()
             // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
             // а карточкам списков нужна абсолютная дата («28 ноября 2026»)
             ->addSelect('posts.date_published as published_raw')
@@ -184,7 +184,7 @@ class PostRepository implements PostRepositoryInterface
             ->orderByDesc('related.shared_categories')
             ->orderByDesc('posts.date_published')
             ->orderByDesc('posts.id')
-            ->with(['user.profile', 'categories', 'car'])->withCardStats()
+            ->with(['user.profile', 'categories', 'car', 'routeData'])->withCardStats()
             // сырая дата публикации для rd-карточек похожих записей
             ->addSelect('posts.date_published as published_raw')
             ->limit($limit)->get()->toArray();
@@ -194,7 +194,7 @@ class PostRepository implements PostRepositoryInterface
     {
         $posts = Post::search($this->queryExpander->expand($query))
             ->query(fn (Builder $posts) => $posts->published()
-                ->with(['user.profile', 'categories', 'car'])
+                ->with(['user.profile', 'categories', 'car', 'routeData'])
                 ->withCardStats()
                 // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
                 // а карточкам нужна абсолютная дата («28 ноября 2026»); addSelect — после
@@ -243,7 +243,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function getPostsForPage(int $pageId, int $numberPosts): array
     {
-        return Post::with(['user.profile', 'categories', 'car'])->withCardStats()
+        return Post::with(['user.profile', 'categories', 'car', 'routeData'])->withCardStats()
             // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
             // а карточкам главной нужна абсолютная дата («28 ноября 2026»)
             ->addSelect('posts.date_published as published_raw')
@@ -263,7 +263,7 @@ class PostRepository implements PostRepositoryInterface
 
     public function paginateUserPosts(int $userId, ?PostOrder $order, int $page, int $perPage): LengthAwarePaginator
     {
-        $posts = Post::with(['user.profile', 'categories', 'car'])->withCardStats()
+        $posts = Post::with(['user.profile', 'categories', 'car', 'routeData'])->withCardStats()
             // сырая дата публикации: аксессор date_published отдаёт «2 недели назад»,
             // а карточкам профиля нужна абсолютная дата («28 ноября 2026»)
             ->addSelect('posts.date_published as published_raw')
