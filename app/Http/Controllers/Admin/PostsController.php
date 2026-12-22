@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Post;
 use App\Services\PaginatorService;
+use App\Services\PostModerationService;
 use App\Services\PostService;
 use App\Services\SeoService;
 use App\Services\UserService;
@@ -34,11 +35,15 @@ class PostsController extends Controller
         private UserService $userService,
         private PaginatorService $paginatorService,
         private PostService $postService,
+        private PostModerationService $postModerationService,
     ) {}
 
     public function index(Request $request, int $id = 1)
     {
         $status = PostStatus::normalize($request->query('status'));
+        $moderationFilter = in_array($request->query('moderation'), ['pending', 'rejected', 'revision'], true)
+            ? (string) $request->query('moderation')
+            : '';
         $filters = AdminQuery::only($request, ['q', 'type', 'author', 'period', 'sort']);
         $q = $filters['q'] ?? '';
         $type = in_array($filters['type'] ?? '', array_keys(PostType::LABELS), true) ? $filters['type'] : '';
@@ -64,12 +69,15 @@ class PostsController extends Controller
             ->with(['user.profile', 'categories', 'car'])
             ->withCount(['comments as verified_comments_count' => fn ($comments) => $comments->verified()]);
         PostStatus::apply($query, $status);
+        if ($moderationFilter !== '') {
+            $query->where('moderation_status', $moderationFilter);
+        }
         $this->applySort($query, $sort);
         $posts = $query->paginate(config('pagination.postsPerPage'), page: max(1, $id));
         $this->paginatorService->ensurePageExists($posts);
 
         $posts = $this->enrichPosts($posts);
-        $tabs = $this->buildTabs($status, PostStatus::counts($base));
+        $tabs = $this->buildTabs($status, PostStatus::counts($base), $moderationFilter, (clone $base)->where('moderation_status', Post::MODERATION_PENDING)->count());
 
         $params = array_filter([
             'q' => $q,
@@ -77,6 +85,7 @@ class PostsController extends Controller
             'author' => $authorId > 0 ? $authorId : '',
             'period' => $period,
             'status' => $status,
+            'moderation' => $moderationFilter,
             'sort' => $filters['sort'] ?? '',
         ], static fn ($value): bool => $value !== '' && $value !== null);
 
@@ -120,6 +129,7 @@ class PostsController extends Controller
             'pageUrlPattern',
             'firstPageUrl',
             'status',
+            'moderationFilter',
             'q',
             'type',
             'authorId',
@@ -171,6 +181,33 @@ class PostsController extends Controller
         }
 
         return back()->with('admin_status', 'Обновлено публикаций: ' . $updated);
+    }
+
+    /**
+     * Действие модерации над публикацией: отправить на проверку, одобрить,
+     * отклонить или вернуть автору на доработку.
+     */
+    public function moderation(Request $request, int $id)
+    {
+        $post = Post::query()->findOrFail($id);
+
+        $data = $request->validate([
+            'action' => ['required', 'string', 'in:submit,approve,reject,revision'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        /** @var \App\User $moderator */
+        $moderator = Auth::user();
+        $this->postModerationService->handleAction($post, $data['action'], $moderator, $data['reason'] ?? null);
+
+        $messages = [
+            'submit' => 'Публикация отправлена на проверку.',
+            'approve' => 'Публикация одобрена.',
+            'reject' => 'Публикация отклонена.',
+            'revision' => 'Публикация возвращена на доработку.',
+        ];
+
+        return back()->with('admin_status', $messages[$data['action']]);
     }
 
     private function applySort(Builder $query, string $sort): void
@@ -259,6 +296,10 @@ class PostsController extends Controller
                 'status_key' => $statusKey,
                 'status_label' => $statusLabel,
                 'status_tone' => $statusTone,
+                'moderation_status' => $model->moderation_status,
+                'moderation_label' => Post::moderationMeta($model->moderation_status)[0],
+                'moderation_tone' => Post::moderationMeta($model->moderation_status)[1],
+                'moderation_reason' => $model->moderation_reason,
                 'date_label' => $this->formatDate($displayDate),
                 'time_label' => $displayDate->format('H:i'),
             ]);
@@ -271,14 +312,14 @@ class PostsController extends Controller
      * @param array{all:int,published:int,draft:int,scheduled:int,archive:int} $counts
      * @return list<array{label:string,count:int,href?:string,active?:bool,disabled?:bool}>
      */
-    private function buildTabs(string $activeStatus = '', ?array $counts = null): array
+    private function buildTabs(string $activeStatus = '', ?array $counts = null, string $moderationFilter = '', int $pendingModeration = 0): array
     {
         $counts ??= PostStatus::counts();
 
         return [
-            ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.posts'), 'active' => $activeStatus === ''],
+            ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.posts'), 'active' => $activeStatus === '' && $moderationFilter === ''],
             ['label' => 'Опубликовано', 'count' => $counts['published'], 'href' => route('admin.posts', ['status' => 'published']), 'active' => $activeStatus === 'published'],
-            ['label' => 'На проверке', 'count' => 0, 'disabled' => true],
+            ['label' => 'На проверке', 'count' => $pendingModeration, 'href' => route('admin.posts', ['moderation' => 'pending']), 'active' => $moderationFilter === 'pending'],
             ['label' => 'Черновики', 'count' => $counts['draft'], 'href' => route('admin.posts', ['status' => 'draft']), 'active' => $activeStatus === 'draft'],
             ['label' => 'Запланировано', 'count' => $counts['scheduled'], 'href' => route('admin.posts', ['status' => 'scheduled']), 'active' => $activeStatus === 'scheduled'],
             ['label' => 'Архив', 'count' => $counts['archive'], 'href' => route('admin.posts', ['status' => 'archive']), 'active' => $activeStatus === 'archive'],

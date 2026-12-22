@@ -38,7 +38,9 @@
         <span>Выбрано: <span data-admin-count>0</span></span>
         <select name="action" aria-label="Массовое действие" required>
             <option value="publish">Одобрить</option>
-            <option value="unpublish">Снять с публикации</option>
+            <option value="unpublish">Скрыть</option>
+            <option value="spam">Пометить спамом</option>
+            <option value="pending">Вернуть на проверку</option>
         </select>
         <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Применить</button>
     </form>

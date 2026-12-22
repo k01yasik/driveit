@@ -63,6 +63,16 @@
                     [$dateLine, $timeLine] = $formatCommentDate($rawCreated);
 
                     $isVerified = (bool) ($isModel ? $comment->is_verified : ($comment['is_verified'] ?? false));
+                    $statusKey = $isModel
+                        ? ($comment->status ?: ($isVerified ? \App\Comment::STATUS_PUBLISHED : \App\Comment::STATUS_PENDING))
+                        : ($comment['status'] ?? ($isVerified ? \App\Comment::STATUS_PUBLISHED : \App\Comment::STATUS_PENDING));
+                    [$statusLabel, $statusTone] = match ($statusKey) {
+                        \App\Comment::STATUS_PUBLISHED => ['Опубликовано', 'success'],
+                        \App\Comment::STATUS_PENDING => ['На проверке', 'warning'],
+                        \App\Comment::STATUS_HIDDEN => ['Скрыт', 'neutral'],
+                        \App\Comment::STATUS_SPAM => ['Спам', 'danger'],
+                        default => ['На проверке', 'warning'],
+                    };
                 @endphp
                 <tr>
                     <td class="admin-table__check">
@@ -95,11 +105,7 @@
                         </div>
                     </td>
                     <td>
-                        @if ($isVerified)
-                            <x-admin.badge tone="success">Опубликовано</x-admin.badge>
-                        @else
-                            <x-admin.badge tone="warning">На проверке</x-admin.badge>
-                        @endif
+                        <x-admin.badge :tone="$statusTone">{{ $statusLabel }}</x-admin.badge>
                     </td>
                     <td class="admin-table__actions">
                         <div class="admin-table__actions-inner">
@@ -128,6 +134,22 @@
                                 <div class="admin-menu__panel">
                                     <a class="admin-menu__item" href="{{ $postUrl }}">Открыть публикацию</a>
                                     <a class="admin-menu__item" href="{{ route('admin.comment.edit', $id) }}">Редактировать</a>
+                                    @foreach ([
+                                        'published' => ['Опубликовать', 'check'],
+                                        'hidden' => ['Скрыть', 'eye-off'],
+                                        'spam' => ['Пометить спамом', 'flag'],
+                                        'pending' => ['Вернуть на проверку', 'refresh-cw'],
+                                    ] as $actionStatus => [$actionLabel, $actionIcon])
+                                        @if ($statusKey !== $actionStatus)
+                                            <form method="POST" action="{{ route('admin.comments.status', ['comment' => $id]) }}">
+                                                @csrf
+                                                <input type="hidden" name="status" value="{{ $actionStatus }}">
+                                                <button type="submit" class="admin-menu__item">
+                                                    <x-admin.icon :name="$actionIcon" :size="18"/>{{ $actionLabel }}
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endforeach
                                 </div>
                             </details>
                         </div>

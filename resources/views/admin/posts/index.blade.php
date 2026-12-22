@@ -19,6 +19,9 @@
             @if ($status !== '')
                 <input type="hidden" name="status" value="{{ $status }}">
             @endif
+            @if ($moderationFilter !== '')
+                <input type="hidden" name="moderation" value="{{ $moderationFilter }}">
+            @endif
             <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
@@ -119,7 +122,14 @@
                             </td>
                             <td>{{ $post['author_name'] }}</td>
                             <td>
-                                <x-admin.badge :tone="$post['status_tone']">{{ $post['status_label'] }}</x-admin.badge>
+                                <div class="admin-meta-2">
+                                    <x-admin.badge :tone="$post['status_tone']">{{ $post['status_label'] }}</x-admin.badge>
+                                    @if (($post['moderation_status'] ?? 'approved') !== 'approved')
+                                        <span title="{{ $post['moderation_reason'] ?? '' }}">
+                                            <x-admin.badge :tone="$post['moderation_tone']">{{ $post['moderation_label'] }}</x-admin.badge>
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td>
                                 <div class="admin-meta-2 admin-table__num">
@@ -143,6 +153,39 @@
                                             <a class="admin-menu__item" href="{{ route('admin.posts.show', ['id' => $post['id']]) }}">
                                                 <x-admin.icon name="eye" :size="18"/>Просмотр
                                             </a>
+                                            @if (($post['moderation_status'] ?? 'approved') === 'pending')
+                                                <form method="POST" action="{{ route('admin.posts.moderation', ['id' => $post['id']]) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="approve">
+                                                    <button type="submit" class="admin-menu__item">
+                                                        <x-admin.icon name="check" :size="18"/>Одобрить
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.posts.moderation', ['id' => $post['id']]) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="revision">
+                                                    <input class="admin-input" type="text" name="reason" placeholder="Что доработать" aria-label="Причина возврата на доработку" required>
+                                                    <button type="submit" class="admin-menu__item">
+                                                        <x-admin.icon name="refresh-cw" :size="18"/>На доработку
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.posts.moderation', ['id' => $post['id']]) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="reject">
+                                                    <input class="admin-input" type="text" name="reason" placeholder="Причина отклонения" aria-label="Причина отклонения" required>
+                                                    <button type="submit" class="admin-menu__item admin-menu__item--danger">
+                                                        <x-admin.icon name="x" :size="18"/>Отклонить
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <form method="POST" action="{{ route('admin.posts.moderation', ['id' => $post['id']]) }}">
+                                                    @csrf
+                                                    <input type="hidden" name="action" value="submit">
+                                                    <button type="submit" class="admin-menu__item">
+                                                        <x-admin.icon name="flag" :size="18"/>Отправить на проверку
+                                                    </button>
+                                                </form>
+                                            @endif
                                             @if ($post['archived_at'] !== null)
                                                 <form method="POST" action="{{ route('admin.posts.restore', ['id' => $post['id']]) }}">
                                                     @csrf

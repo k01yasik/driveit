@@ -15,6 +15,7 @@ use App\Http\Controllers\{
     ImageUploadController,
     CommentController,
     DraftController,
+    ReportController,
     AuthorPostController,
     Admin\OverviewController,
     Admin\PostsController,
@@ -234,6 +235,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::put('/{id}/archive', [PostController::class, 'archive'])->whereNumber('id')->name('admin.posts.archive');
         Route::put('/{id}/restore', [PostController::class, 'restore'])->whereNumber('id')->name('admin.posts.restore');
         Route::post('/bulk', [PostsController::class, 'bulk'])->name('admin.posts.bulk');
+        Route::post('/{id}/moderation', [PostsController::class, 'moderation'])->whereNumber('id')->name('admin.posts.moderation');
         Route::put('/html/{id}', [PostController::class, 'updateHtml'])->whereNumber('id')->name('admin.posts.html.update');
         Route::put('/{id}', [PostController::class, 'update'])->name('admin.posts.update');
         Route::get('/{id}', [PostController::class, 'show'])->name('admin.posts.show');
@@ -250,6 +252,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::post('/bulk', [CommentsController::class, 'bulk'])->name('admin.comments.bulk');
         Route::get('/published', [CommentsController::class, 'published'])->name('admin.comments.published');
         Route::get('/unpublished', [CommentsController::class, 'unpublished'])->name('admin.comments.unpublished');
+        Route::get('/hidden', [CommentsController::class, 'hidden'])->name('admin.comments.hidden');
+        Route::get('/spam', [CommentsController::class, 'spam'])->name('admin.comments.spam');
+        Route::post('/{comment}/status', [CommentsController::class, 'status'])->whereNumber('comment')->name('admin.comments.status');
         Route::get('/{comment}/edit', [AdminCommentController::class, 'edit'])->whereNumber('comment')->name('admin.comment.edit');
         Route::patch('/{comment}', [AdminCommentController::class, 'update'])->whereNumber('comment')->name('admin.comment.update');
     });
@@ -258,6 +263,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
     Route::get('/journals', [JournalsController::class, 'index'])->name('admin.journals');
     Route::get('/routes', [RoutesController::class, 'index'])->name('admin.routes');
     Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
+    Route::get('/reports/{report}', [ReportsController::class, 'show'])->whereNumber('report')->name('admin.reports.show');
+    Route::post('/reports/{report}/take', [ReportsController::class, 'take'])->whereNumber('report')->name('admin.reports.take');
+    Route::post('/reports/{report}/assign', [ReportsController::class, 'assign'])->whereNumber('report')->name('admin.reports.assign');
+    Route::post('/reports/{report}/confirm', [ReportsController::class, 'confirm'])->whereNumber('report')->name('admin.reports.confirm');
+    Route::post('/reports/{report}/reject', [ReportsController::class, 'reject'])->whereNumber('report')->name('admin.reports.reject');
     Route::get('/statistics', [StatisticsController::class, 'index'])->name('admin.statistics');
 
     // SEO
@@ -285,6 +295,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
 Route::middleware('auth')->group(function () {
     Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->where('post', '[1-9][0-9]*');
     Route::post('/comment/store', [CommentController::class, 'store'])->name('comment.store');
+    Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:5,10')->name('reports.store');
     Route::post('/rating/post', [RatingController::class, 'update'])->name('rating.post');
 });
 

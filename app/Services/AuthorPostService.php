@@ -11,8 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthorPostService
 {
-    public function __construct(private readonly CategoryService $categories)
-    {
+    public function __construct(
+        private readonly CategoryService $categories,
+        private readonly PostModerationService $moderation,
+    ) {
     }
 
     public function save(User $author, ?Post $post, array $data): Post
@@ -60,6 +62,12 @@ class AuthorPostService
             }
             $record->image_path = $data['image_path'];
 
+            // Правка опубликованной и одобренной записи отправляет её на повторную проверку.
+            $needsRemoderation = $record->exists
+                && $record->moderation_status === Post::MODERATION_APPROVED
+                && $record->isPublished()
+                && $record->isDirty(['name', 'title', 'description', 'caption', 'body', 'image_path']);
+
             if ($data['publication'] !== 'keep') {
                 abort_if($record->archived_at !== null, 409, 'Пост находится в архиве.');
 
@@ -78,6 +86,10 @@ class AuthorPostService
             $category = $this->categories->getPostCategory($data['category']);
             $record->save();
             $record->categories()->sync($this->categories->getPostAllCategoriesId($category));
+
+            if ($needsRemoderation) {
+                $this->moderation->resubmitAfterEdit($record);
+            }
 
             return $record;
         });

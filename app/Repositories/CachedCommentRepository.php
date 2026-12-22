@@ -98,6 +98,16 @@ final class CachedCommentRepository implements CommentRepositoryInterface, Cache
         return $this->commentRepository->getPaginated($page, $verified);
     }
 
+    public function updateStatus(int $id, string $status, ?int $moderatorId = null, ?string $reason = null): void
+    {
+        $postId = $this->getById($id)['post_id'];
+        $this->commentRepository->updateStatus($id, $status, $moderatorId, $reason);
+
+        $this->clearCache($id);
+        $this->clearPostCaches([$postId]);
+        DB::afterCommit(CachedPostRepository::invalidateListings(...));
+    }
+
     public function getUnverified(): array
     {
         return Cache::remember(

@@ -91,6 +91,11 @@
 
             <div class="rd-post-foot">
                 <x-rd.share :url="$shareUrl" :title="$post['name']" />
+                @auth
+                    @if (auth()->id() !== (int) ($post['user']['id'] ?? 0))
+                        <x-report-form type="post" :id="$post['id']"/>
+                    @endif
+                @endauth
             </div>
         </article>
 
@@ -107,6 +112,16 @@
 
             @if (session('comment_status'))
                 <p class="rd-post-flash" role="status">{{ session('comment_status') }}</p>
+            @endif
+            @if (session('report_status'))
+                <p class="rd-post-flash" role="status">{{ session('report_status') }}</p>
+            @endif
+            @if ($errors->any())
+                <ul class="rd-profile-hero__errors" role="alert">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             @endif
 
             @if ($sortedComments)

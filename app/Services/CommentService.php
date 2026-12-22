@@ -16,8 +16,11 @@ class CommentService
 {
     private CommentRepositoryInterface $commentRepository;
 
-    public function __construct(CommentRepositoryInterface $commentRepository)
-    {
+    public function __construct(
+        CommentRepositoryInterface $commentRepository,
+        private CommentModerationPolicy $moderationPolicy,
+        private CommentModerationService $moderationService,
+    ) {
         $this->commentRepository = $commentRepository;
     }
 
@@ -92,13 +95,23 @@ class CommentService
     {
         $user = Auth::user();
         
+        $message = clean($commentData->message);
+        $inspection = $this->moderationPolicy->inspect($message);
+
         $savedComment = $this->commentRepository->create(new CommentDTO(
             userId: $commentData->userId,
             postId: $commentData->postId,
-            message: clean($commentData->message),
+            message: $message,
             level: $commentData->level,
             parentId: $commentData->parentId
         ));
+
+        if ($inspection['status'] !== Comment::STATUS_PENDING || $inspection['reason'] !== null) {
+            $created = Comment::query()->find($savedComment['id'] ?? 0);
+            if ($created !== null) {
+                $this->moderationService->setStatus($created, $inspection['status'], null, $inspection['reason']);
+            }
+        }
 
         return new CommentStoreResultDTO(
             id: (int) ($savedComment['id'] ?? 0),

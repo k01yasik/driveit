@@ -64,6 +64,30 @@ class Post extends Model
      */
     public const PLACEHOLDER_IMAGE = '/images/admin/post-placeholder.svg';
 
+    public const MODERATION_PENDING = 'pending';
+    public const MODERATION_APPROVED = 'approved';
+    public const MODERATION_REJECTED = 'rejected';
+    public const MODERATION_REVISION = 'revision';
+
+    public const MODERATION_STATUSES = [
+        self::MODERATION_PENDING => ['На проверке', 'warning'],
+        self::MODERATION_APPROVED => ['Одобрено', 'success'],
+        self::MODERATION_REJECTED => ['Отклонено', 'danger'],
+        self::MODERATION_REVISION => ['На доработке', 'neutral'],
+    ];
+
+    /**
+     * @return array{0:string,1:string} [подпись, тон бейджа]
+     */
+    public static function moderationMeta(?string $status): array
+    {
+        return self::MODERATION_STATUSES[$status] ?? self::MODERATION_STATUSES[self::MODERATION_APPROVED];
+    }
+
+
+    protected $attributes = [
+        'moderation_status' => self::MODERATION_APPROVED,
+    ];
 
     protected $casts = [
         'is_verified' => 'boolean',
@@ -105,6 +129,16 @@ class Post extends Model
         return $this->hasMany('App\Comment');
     }
 
+    public function moderator()
+    {
+        return $this->belongsTo('App\User', 'moderated_by');
+    }
+
+    public function moderations()
+    {
+        return $this->hasMany('App\PostModeration');
+    }
+
     public function rating()
     {
         return $this->hasMany('App\Rating');
@@ -125,7 +159,9 @@ class Post extends Model
 
     public function scopePublicationEnabled(Builder $query): Builder
     {
-        return $query->where('posts.is_published', true)->whereNull('posts.archived_at');
+        return $query->where('posts.is_published', true)
+            ->whereNull('posts.archived_at')
+            ->where('posts.moderation_status', self::MODERATION_APPROVED);
     }
 
     public static function nextScheduledPublication(): ?Carbon
@@ -154,6 +190,7 @@ class Post extends Model
     public function isPublished(): bool
     {
         return (bool) $this->is_published && $this->archived_at === null
+            && $this->moderation_status === self::MODERATION_APPROVED
             && ($this->publicationDate()?->lte(now()) ?? true);
     }
 

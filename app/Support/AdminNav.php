@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Comment;
+use App\Report;
 use Throwable;
 
 /**
@@ -61,17 +62,18 @@ final class AdminNav
     public static function pendingComments(): int
     {
         try {
-            return Comment::where('is_verified', false)->count();
+            return Comment::where('status', Comment::STATUS_PENDING)->where('is_verified', false)->count();
         } catch (Throwable) {
             return 0;
         }
     }
 
-    /**
-     * Системы жалоб пока нет (этап 3) — не показываем фиксированный счётчик-макет.
-     */
     public static function newReports(): int
     {
-        return 0;
+        try {
+            return Report::where('status', Report::STATUS_NEW)->count();
+        } catch (Throwable) {
+            return 0;
+        }
     }
 }

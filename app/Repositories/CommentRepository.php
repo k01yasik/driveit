@@ -36,7 +36,29 @@ class CommentRepository implements CommentRepositoryInterface
 
     public function updateMessage(int $id, string $message): void
     {
-        Comment::whereKey($id)->update(['message' => $message, 'is_verified' => false]);
+        Comment::whereKey($id)->update([
+            'message' => $message,
+            'is_verified' => false,
+            'status' => Comment::STATUS_PENDING,
+            'moderated_by' => null,
+            'moderated_at' => null,
+            'moderation_reason' => null,
+        ]);
+    }
+
+    public function updateStatus(int $id, string $status, ?int $moderatorId = null, ?string $reason = null): void
+    {
+        $updated = Comment::whereKey($id)->update([
+            'status' => $status,
+            'is_verified' => $status === Comment::STATUS_PUBLISHED,
+            'moderated_by' => $moderatorId,
+            'moderated_at' => now(),
+            'moderation_reason' => $reason,
+        ]);
+
+        if (! $updated) {
+            throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(Comment::class, [$id]);
+        }
     }
 
     public function toggleVerification(int $id): void
