@@ -173,7 +173,7 @@ class CategoriesAdminTest extends TestCase
         $this->assertDatabaseMissing('categories', ['id' => $empty->id]);
     }
 
-    public function test_categories_create_form_is_a_narrow_single_column_card(): void
+    public function test_categories_create_form_is_a_wide_two_column_card(): void
     {
         $html = $this->actingAs($this->admin)->get(route('admin.categories'))->assertOk()->getContent();
         $xpath = $this->xpath($html);
@@ -184,27 +184,54 @@ class CategoriesAdminTest extends TestCase
         $form = $xpath->query('.//form[@method="POST"]', $formCard->item(0));
         $this->assertSame(1, $form->length, 'В карточке формы не найдена POST-форма');
 
-        // Все поля — в одну колонку: без .admin-row-2, каждое .admin-field — прямой потомок формы.
+        // Заголовок карточки — с иконкой-плюсом в персиковом кружке.
+        $head = $xpath->query('./div[contains(@class,"admin-category-form__head")]', $form->item(0));
+        $this->assertSame(1, $head->length, 'Не найден заголовок карточки категории');
         $this->assertSame(
-            0,
-            $xpath->query('.//div[contains(@class,"admin-row-2")]', $form->item(0))->length,
-            'Поля формы должны идти в одну колонку, без двухколоночных рядов'
+            1,
+            $xpath->query('.//span[contains(@class,"admin-category-form__badge")]//svg[@data-icon="plus"]', $head->item(0))->length,
+            'У заголовка карточки не найден плюс в кружке'
         );
-        $fields = $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " admin-field ")]', $form->item(0));
-        $this->assertSame(5, $fields->length, 'Ожидаются 5 полей прямыми потомками формы');
-        $labels = [];
-        foreach ($fields as $field) {
-            $labels[] = trim($xpath->query('.//label', $field)->item(0)->textContent);
-        }
-        $this->assertSame(['Slug (name)', 'Название', 'Родитель', 'Порядок', 'Описание'], $labels);
+        $this->assertSame('Новая категория', trim($xpath->query('.//h2', $head->item(0))->item(0)->textContent));
 
-        // Кнопка отправки — внутри формы.
-        $submit = $xpath->query('.//button[@type="submit"]', $form->item(0));
-        $this->assertSame(1, $submit->length);
+        // Сетка: два двухколоночных ряда (Slug + Название, Родитель + Порядок) и «Описание» на всю ширину.
+        $grid = $xpath->query('./div[contains(@class,"admin-category-form__grid")]', $form->item(0));
+        $this->assertSame(1, $grid->length, 'Не найдена сетка полей формы категории');
+        $rows = $xpath->query('./div[contains(@class,"admin-row-2")]', $grid->item(0));
+        $this->assertSame(2, $rows->length, 'Ожидаются два ряда по два поля');
+        $rowLabels = [];
+        foreach ($rows as $row) {
+            $fields = $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " admin-field ")]', $row);
+            $this->assertSame(2, $fields->length, 'В двухколоночном ряду должно быть ровно два поля');
+            $labels = [];
+            foreach ($fields as $field) {
+                $labels[] = trim($xpath->query('.//label', $field)->item(0)->textContent);
+            }
+            $rowLabels[] = $labels;
+        }
+        $this->assertSame([['Slug (name)', 'Название'], ['Родитель', 'Порядок']], $rowLabels);
+
+        $wideFields = $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " admin-field ")]', $grid->item(0));
+        $this->assertSame(1, $wideFields->length, 'Описание должно быть отдельным полем вне двухколоночных рядов');
+        $this->assertSame('Описание', trim($xpath->query('.//label', $wideFields->item(0))->item(0)->textContent));
+        $this->assertSame(1, $xpath->query('.//textarea[@name="description"]', $wideFields->item(0))->length);
+
+        // Подвал карточки: «Отмена» (reset) и основная кнопка «Добавить категорию» (submit).
+        $footer = $xpath->query('./div[contains(@class,"admin-category-form__footer")]', $form->item(0));
+        $this->assertSame(1, $footer->length, 'Не найден подвал карточки формы категории');
+        $reset = $xpath->query('.//button[@type="reset"]', $footer->item(0));
+        $this->assertSame(1, $reset->length, 'В подвале нет кнопки «Отмена»');
+        $this->assertStringContainsString('Отмена', $reset->item(0)->textContent);
+        $submit = $xpath->query('.//button[@type="submit"]', $footer->item(0));
+        $this->assertSame(1, $submit->length, 'В подвале нет кнопки отправки формы');
         $this->assertStringContainsString('Добавить категорию', $submit->item(0)->textContent);
 
-        // Таблица категорий — в отдельной карточке после формы.
-        $this->assertSame(1, $xpath->query('//table[contains(@class,"admin-content-table")]')->length);
+        // Таблица категорий — в отдельной карточке после формы, с классом для линии под шапкой.
+        $this->assertSame(
+            1,
+            $xpath->query('//table[contains(@class,"admin-content-table") and contains(@class,"admin-categories-table")]')->length,
+            'Таблица категорий должна иметь класс admin-categories-table'
+        );
         $this->assertSame(
             0,
             $xpath->query('.//table', $formCard->item(0))->length,
@@ -216,12 +243,16 @@ class CategoriesAdminTest extends TestCase
             'Карточка формы должна идти до таблицы категорий'
         );
 
-        // Стили карточки: padding 16px, половина ширины, отступ снизу 32px, кнопка с margin-top 16px.
+        // Стили: карточка на всю ширину, сетка в две колонки, подвал с разделителем из палитры,
+        // серая линия под шапкой таблицы категорий (цвет — токен палитры --admin-border).
         $sass = (string) file_get_contents(resource_path('assets/sass/_admin-content.scss'));
-        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*padding:\s*16px;[^}]*\}/s', $sass);
-        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*width:\s*50%;[^}]*\}/s', $sass);
-        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*margin-bottom:\s*32px;[^}]*\}/s', $sass);
-        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{.*?\.admin-btn\s*\{[^}]*margin-top:\s*16px;[^}]*\}/s', $sass);
+        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*width:\s*100%;/s', $sass);
+        $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*margin-bottom:\s*32px;/s', $sass);
+        $this->assertMatchesRegularExpression('/&__grid\s*\{[^}]*\.admin-row-2\s*\{[^}]*gap:\s*24px;[^}]*\}/s', $sass);
+        $adminSass = (string) file_get_contents(resource_path('assets/sass/_admin.scss'));
+        $this->assertMatchesRegularExpression('/\.admin-row-2\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/s', $adminSass);
+        $this->assertMatchesRegularExpression('/&__footer\s*\{[^}]*border-top:\s*1px solid var\(--admin-border\);/s', $sass);
+        $this->assertMatchesRegularExpression('/\.admin-categories-table\s*\{\s*th\s*\{[^}]*border-bottom:\s*1px solid var\(--admin-control-border\);/s', $sass);
     }
 
     public function test_public_category_page_still_works_after_admin_edits(): void
