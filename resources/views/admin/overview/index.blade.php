@@ -3,6 +3,13 @@
 @section('admin-title', 'Обзор')
 
 @section('admin-actions')
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
+        <x-admin.icon name="plus" :size="20"/>
+        <span>Создать пост</span>
+    </a>
+@endsection
+
+@section('admin-toolbar')
     <form method="GET" action="{{ route('admin.index') }}" class="admin-period-form">
         <div class="admin-select admin-select--lead admin-period-select">
             <span class="admin-select__lead" aria-hidden="true">
@@ -19,10 +26,6 @@
         <input class="admin-input" type="date" name="to" value="{{ $period['to'] ?? '' }}" aria-label="По дату">
         <button type="submit" class="admin-btn admin-btn--secondary">Применить</button>
     </form>
-    <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
-        <x-admin.icon name="plus" :size="20"/>
-        <span>Создать пост</span>
-    </a>
 @endsection
 
 @section('content')
