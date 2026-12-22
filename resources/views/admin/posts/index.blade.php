@@ -7,7 +7,6 @@
         <x-admin.icon name="plus" :size="20"/>Создать пост
     </a>
 @endsection
-
 @section('content')
     @php
         $formatNumber = static fn ($value): string => (int) $value > 0 ? number_format((int) $value, 0, ',', ' ') : '—';
@@ -16,38 +15,61 @@
     <section class="admin-card admin-content-card">
         <x-admin.tabs :tabs="$tabs" label="Статусы публикаций"/>
 
-        <div class="admin-filters" role="search" aria-label="Фильтры публикаций">
+        <form class="admin-filters" method="GET" action="{{ route('admin.posts') }}" role="search" aria-label="Фильтры публикаций">
+            @if ($status !== '')
+                <input type="hidden" name="status" value="{{ $status }}">
+            @endif
+            <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
-                <input type="search" placeholder="Поиск по названию" aria-label="Поиск по названию">
+                <input type="search" name="q" value="{{ $q }}" placeholder="Поиск по названию" aria-label="Поиск по названию">
             </label>
             <label class="admin-select">
-                <select aria-label="Тип публикации">
-                    <option>Все типы</option>
+                <select name="type" aria-label="Тип публикации" onchange="this.form.submit()">
+                    <option value="">Все типы</option>
+                    @foreach ($typeOptions as $typeKey => $typeLabel)
+                        <option value="{{ $typeKey }}" @selected($type === $typeKey)>{{ $typeLabel }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
             <label class="admin-select">
-                <select aria-label="Автор">
-                    <option>Все авторы</option>
+                <select name="author" aria-label="Автор" onchange="this.form.submit()">
+                    <option value="">Все авторы</option>
+                    @foreach ($authorOptions as $authorOptionId => $authorOptionName)
+                        <option value="{{ $authorOptionId }}" @selected((int) $authorId === (int) $authorOptionId)>{{ $authorOptionName }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
             <label class="admin-select admin-select--lead">
                 <span class="admin-select__lead"><x-admin.icon name="calendar" :size="18"/></span>
-                <select aria-label="Период">
-                    <option>За всё время</option>
+                <select name="period" aria-label="Период" onchange="this.form.submit()">
+                    @foreach ($periodOptions as $periodKey => $periodLabel)
+                        <option value="{{ $periodKey }}" @selected($period === $periodKey)>{{ $periodLabel }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <button type="button" class="admin-btn admin-btn--secondary">
+            <button type="submit" class="admin-btn admin-btn--secondary">
                 <x-admin.icon name="sliders" :size="20"/>Фильтры
             </button>
-        </div>
+            @if ($hasFilters)
+                <a class="admin-btn admin-btn--secondary" href="{{ $resetUrl }}">Сбросить</a>
+            @endif
+        </form>
 
-        <div class="admin-bulk" data-admin-bulk hidden>
-            Выбрано: <span data-admin-count>0</span>
-        </div>
+        <form id="admin-posts-bulk-form" class="admin-bulk" method="POST" action="{{ route('admin.posts.bulk') }}" data-admin-bulk hidden>
+            @csrf
+            <span>Выбрано: <span data-admin-count>0</span></span>
+            <select name="action" aria-label="Массовое действие" required>
+                <option value="publish">Опубликовать</option>
+                <option value="unpublish">Снять с публикации</option>
+                <option value="archive">В архив</option>
+                <option value="restore">Восстановить</option>
+            </select>
+            <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Применить</button>
+        </form>
 
         <div class="admin-table-wrap">
             <table class="admin-table admin-table--media admin-content-table admin-posts-table">
@@ -60,13 +82,17 @@
                         <th scope="col">Автор</th>
                         <th scope="col">Статус</th>
                         <th scope="col">
-                            <span class="admin-table__sort">Дата <x-admin.icon name="arrow-down" :size="16"/></span>
+                            <a class="admin-table__sort" href="{{ $sortUrls['date'] }}">Дата <x-admin.icon name="arrow-down" :size="16"/></a>
                         </th>
-                        <th scope="col" class="admin-content-count" aria-label="Просмотры">
-                            <x-admin.icon name="eye" :size="20"/>
+                        <th scope="col" class="admin-content-count">
+                            <a class="admin-table__sort" href="{{ $sortUrls['views'] }}" aria-label="Просмотры">
+                                <x-admin.icon name="eye" :size="20"/>
+                            </a>
                         </th>
-                        <th scope="col" class="admin-content-count" aria-label="Комментарии">
-                            <x-admin.icon name="message-square" :size="20"/>
+                        <th scope="col" class="admin-content-count">
+                            <a class="admin-table__sort" href="{{ $sortUrls['comments'] }}" aria-label="Комментарии">
+                                <x-admin.icon name="message-square" :size="20"/>
+                            </a>
                         </th>
                         <th scope="col" class="admin-table__actions"><span class="admin-visually-hidden">Действия</span></th>
                     </tr>
@@ -76,6 +102,7 @@
                         <tr>
                             <td class="admin-content-check">
                                 <input type="checkbox" class="admin-check" data-admin-row-check
+                                       form="admin-posts-bulk-form" name="ids[]" value="{{ $post['id'] }}"
                                        aria-label="Выбрать публикацию {{ $post['name'] }}">
                             </td>
                             <td>

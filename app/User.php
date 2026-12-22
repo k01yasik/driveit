@@ -58,6 +58,13 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Profile::class);
     }
 
+    public function displayName(): string
+    {
+        $name = trim(((string) ($this->profile?->first_name ?? '')) . ' ' . ((string) ($this->profile?->last_name ?? '')));
+
+        return $name !== '' ? $name : ($this->username ?: 'Без имени');
+    }
+
     public function rip()
     {
         return $this->hasOne(Rip::class);

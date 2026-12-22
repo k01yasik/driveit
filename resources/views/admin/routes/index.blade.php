@@ -21,37 +21,40 @@
             </div>
         </x-admin.tabs>
 
-        <div class="admin-filters" role="search" aria-label="Фильтры маршрутов">
+        <form class="admin-filters" method="GET" action="{{ route('admin.routes') }}" role="search" aria-label="Фильтры маршрутов">
+            @if ($status !== '')
+                <input type="hidden" name="status" value="{{ $status }}">
+            @endif
+            <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
-                <input type="search" placeholder="Поиск по названию или городу" aria-label="Поиск по названию или городу">
+                <input type="search" name="q" value="{{ $q }}" placeholder="Поиск по названию или городу" aria-label="Поиск по названию или городу">
             </label>
-            <label class="admin-select">
-                <select aria-label="Регион">
+            <label class="admin-select" title="Фильтр по региону появится вместе с характеристиками маршрутов">
+                <select aria-label="Регион" disabled>
                     <option>Все регионы</option>
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <label class="admin-select">
-                <select aria-label="Расстояние">
+            <label class="admin-select" title="Фильтр по расстоянию появится вместе с характеристиками маршрутов">
+                <select aria-label="Расстояние" disabled>
                     <option>Расстояние</option>
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <label class="admin-select">
-                <select aria-label="Тип дороги">
+            <label class="admin-select" title="Фильтр по типу дороги появится вместе с характеристиками маршрутов">
+                <select aria-label="Тип дороги" disabled>
                     <option>Тип дороги</option>
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <button type="button" class="admin-btn admin-btn--secondary">
+            <button type="submit" class="admin-btn admin-btn--secondary">
                 <x-admin.icon name="sliders" :size="20"/>Фильтры
             </button>
-        </div>
-
-        <div class="admin-bulk" data-admin-bulk hidden>
-            Выбрано: <span data-admin-count>0</span>
-        </div>
+            @if ($hasFilters)
+                <a class="admin-btn admin-btn--secondary" href="{{ $resetUrl }}">Сбросить</a>
+            @endif
+        </form>
 
         <div class="admin-table-wrap">
             <table class="admin-table admin-table--media admin-content-table admin-routes-table">
@@ -65,7 +68,7 @@
                         <th scope="col">Длина</th>
                         <th scope="col">В пути</th>
                         <th scope="col">
-                            <span class="admin-table__sort">Обновлён <x-admin.icon name="arrow-down" :size="16"/></span>
+                            <a class="admin-table__sort" href="{{ $sortUrls['updated'] }}">Обновлён <x-admin.icon name="arrow-down" :size="16"/></a>
                         </th>
                         <th scope="col">Статус</th>
                         <th scope="col" class="admin-table__actions"><span class="admin-visually-hidden">Действия</span></th>
@@ -140,8 +143,8 @@
             :total="$routes->total()"
             :current="$routes->currentPage()"
             :last="$routes->lastPage()"
-            :url-pattern="route('admin.routes') . '?page={page}'"
-            :urls="[1 => route('admin.routes')]"
+            :url-pattern="$pageUrlPattern"
+            :urls="[1 => $firstPageUrl]"
         />
     </section>
 @endsection

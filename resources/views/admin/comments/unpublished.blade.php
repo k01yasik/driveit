@@ -14,6 +14,6 @@
         'comments' => $comments,
         'postTypes' => $postTypes,
         'unpublished' => true,
-        'paginator' => null,
+        'paginator' => $comments,
     ])
 @endsection

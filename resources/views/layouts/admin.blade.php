@@ -84,6 +84,9 @@
                     @endif
                 </div>
                 @yield('content')
+                @if (session('admin_status'))
+                    <div class="admin-bulk admin-flash" role="status">{{ session('admin_status') }}</div>
+                @endif
             </div>
         </main>
     </div>

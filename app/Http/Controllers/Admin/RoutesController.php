@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Category;
 use App\Http\Controllers\Controller;
 use App\Post;
+use App\Support\AdminQuery;
 use App\Support\PostStatus;
+use App\Support\PostType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -21,17 +23,29 @@ class RoutesController extends Controller
         7 => 'июл', 8 => 'авг', 9 => 'сен', 10 => 'окт', 11 => 'ноя', 12 => 'дек',
     ];
 
+    private const SORTS = ['updated_desc', 'updated_asc'];
+
     public function index(Request $request): View
     {
         $status = PostStatus::normalize($request->query('status'));
         $page = max(1, (int) $request->query('page', 1));
-        $categoryIds = $this->routesCategoryIds();
+        $filters = AdminQuery::only($request, ['q', 'sort']);
+        $q = $filters['q'] ?? '';
+        $sort = in_array($filters['sort'] ?? '', self::SORTS, true) ? $filters['sort'] : 'updated_desc';
+        $categoryIds = PostType::categoryIds('routes');
 
-        $base = Post::query()->whereHas('categories', fn ($query) => $query->whereIn('categories.id', $categoryIds));
+        $base = Post::query()->whereHas('categories', fn (Builder $query) => $query->whereIn('categories.id', $categoryIds));
+        if ($q !== '') {
+            $base->where(function (Builder $where) use ($q): void {
+                $where->where('name', 'like', '%' . $q . '%')->orWhere('title', 'like', '%' . $q . '%');
+            });
+        }
+
         $query = (clone $base)->with(['user.profile']);
         PostStatus::apply($query, $status);
+        $query->orderBy('updated_at', $sort === 'updated_asc' ? 'asc' : 'desc')->orderBy('id', $sort === 'updated_asc' ? 'asc' : 'desc');
 
-        $routes = $query->orderByDesc('id')->paginate(self::PER_PAGE, page: $page);
+        $routes = $query->paginate(self::PER_PAGE, page: $page);
         if ($routes->total() > 0 && $routes->currentPage() > $routes->lastPage()) {
             abort(404);
         }
@@ -49,34 +63,32 @@ class RoutesController extends Controller
             ['label' => 'В архиве', 'count' => $counts['archive'], 'href' => route('admin.routes', ['status' => 'archive']), 'active' => $status === 'archive'],
         ];
 
-        return view('admin.routes.index', compact('routes', 'tabs'));
-    }
+        $params = array_filter([
+            'q' => $q,
+            'status' => $status,
+            'sort' => $filters['sort'] ?? '',
+        ], static fn ($value): bool => $value !== '' && $value !== null);
 
-    /**
-     * @return list<int>
-     */
-    private function routesCategoryIds(): array
-    {
-        $root = Category::query()->where('name', 'routes')->first();
-        if ($root === null) {
-            return [];
-        }
+        $pageUrlPattern = AdminQuery::pagePattern(route('admin.routes'), $params);
+        $firstPageUrl = AdminQuery::url(route('admin.routes'), $params);
+        $sortUrls = [
+            'updated' => AdminQuery::sortUrl(route('admin.routes'), $params, $sort === 'updated_asc' ? 'updated_desc' : 'updated_asc'),
+        ];
+        $hasFilters = $q !== '';
+        $resetUrl = route('admin.routes', $status !== '' ? ['status' => $status] : []);
 
-        $ids = [$root->id];
-        $frontier = [$root->id];
-        $guard = 0;
-
-        while ($frontier !== [] && $guard++ < 10) {
-            $children = Category::query()->whereIn('parent_id', $frontier)->pluck('id')->all();
-            $children = array_values(array_diff($children, $ids));
-            if ($children === []) {
-                break;
-            }
-            $ids = array_merge($ids, $children);
-            $frontier = $children;
-        }
-
-        return array_map('intval', $ids);
+        return view('admin.routes.index', compact(
+            'routes',
+            'tabs',
+            'status',
+            'q',
+            'sort',
+            'pageUrlPattern',
+            'firstPageUrl',
+            'sortUrls',
+            'hasFilters',
+            'resetUrl',
+        ));
     }
 
     /**

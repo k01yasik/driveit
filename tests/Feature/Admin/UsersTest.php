@@ -171,6 +171,114 @@ class UsersTest extends TestCase
         $this->assertSame('3', trim((string) $nodes->item(0)?->textContent));
     }
 
+    public function test_users_search_and_role_and_period_filters(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.users', ['q' => 'Морозов']))
+            ->assertOk()
+            ->assertSee('Павел Морозов')
+            ->assertDontSee('Алина Ветрова')
+            ->assertDontSee('Олег Волков');
+
+        $this->get(route('admin.users', ['q' => 'alina@example.com']))
+            ->assertOk()
+            ->assertSee('Алина Ветрова')
+            ->assertDontSee('Павел Морозов');
+
+        $this->get(route('admin.users', ['q' => 'o.volkov']))
+            ->assertOk()
+            ->assertSee('Олег Волков')
+            ->assertDontSee('Павел Морозов');
+
+        $this->get(route('admin.users', ['role' => 'admin']))
+            ->assertOk()
+            ->assertSee('Михаил Орлов')
+            ->assertDontSee('Алина Ветрова')
+            ->assertDontSee('Павел Морозов');
+
+        $this->get(route('admin.users', ['role' => 'moderator']))
+            ->assertOk()
+            ->assertSee('Алина Ветрова')
+            ->assertDontSee('Михаил Орлов')
+            ->assertDontSee('Павел Морозов');
+
+        $this->get(route('admin.users', ['role' => 'user']))
+            ->assertOk()
+            ->assertSee('Павел Морозов')
+            ->assertSee('Анна Соколова')
+            ->assertSee('Олег Волков')
+            ->assertDontSee('Михаил Орлов')
+            ->assertDontSee('Алина Ветрова');
+
+        $this->get(route('admin.users', ['period' => '7']))
+            ->assertOk()
+            ->assertSee('Анна Соколова')
+            ->assertDontSee('Павел Морозов')
+            ->assertDontSee('Олег Волков');
+
+        $this->get(route('admin.users', ['role' => 'user', 'q' => 'Павел']))
+            ->assertOk()
+            ->assertSee('Павел Морозов')
+            ->assertDontSee('Анна Соколова')
+            ->assertDontSee('Олег Волков');
+    }
+
+    public function test_users_sorting_and_pagination_keeps_filters(): void
+    {
+        DB::table('users')->where('id', $this->participant->id)->update(['last_seen_at' => '2026-12-20 14:00:00']);
+        DB::table('users')->where('id', $this->moderator->id)->update(['last_seen_at' => '2026-12-19 10:00:00']);
+        DB::table('users')->where('id', $this->admin->id)->update(['last_seen_at' => '2026-12-18 10:00:00']);
+        DB::table('users')->where('id', $this->unverified->id)->update(['last_seen_at' => null, 'updated_at' => '2026-12-20 08:00:00']);
+        DB::table('users')->where('id', $this->banned->id)->update(['last_seen_at' => null, 'updated_at' => '2025-11-17 10:00:00']);
+
+        // При запросе middleware обновляет last_seen_at администратора на «сейчас»,
+        // поэтому он оказывается первым в сортировке по активности.
+        $this->actingAs($this->admin)->get(route('admin.users', ['sort' => 'activity_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Михаил Орлов', 'Павел Морозов', 'Анна Соколова', 'Алина Ветрова', 'Олег Волков']);
+
+        $this->get(route('admin.users', ['sort' => 'registered_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Анна Соколова', 'Олег Волков', 'Павел Морозов', 'Алина Ветрова', 'Михаил Орлов']);
+
+        $response = $this->get(route('admin.users', ['q' => 'Павел', 'sort' => 'activity_desc']));
+        $response->assertOk()
+            ->assertViewHas('pageUrlPattern', fn (string $pattern): bool => str_contains($pattern, 'q=' . rawurlencode('Павел'))
+                && str_contains($pattern, 'sort=activity_desc')
+                && str_contains($pattern, 'page={page}'));
+    }
+
+    public function test_users_bulk_ban_and_unban(): void
+    {
+        $this->actingAs($this->admin)
+            ->from(route('admin.users'))
+            ->post(route('admin.users.bulk'), [
+                'ids' => [$this->participant->id, $this->admin->id],
+                'action' => 'ban',
+            ])
+            ->assertRedirect(route('admin.users'))
+            ->assertSessionHas('admin_status');
+
+        $this->assertNotNull($this->participant->fresh()->rip);
+        $this->assertNull($this->admin->fresh()->rip);
+
+        $this->post(route('admin.users.bulk'), [
+            'ids' => [$this->participant->id],
+            'action' => 'unban',
+        ])->assertRedirect();
+
+        $this->assertNull($this->participant->fresh()->rip);
+
+        $this->post(route('admin.users.bulk'), [
+            'ids' => [],
+            'action' => 'ban',
+        ])->assertSessionHasErrors('ids');
+
+        $this->post(route('admin.users.bulk'), [
+            'ids' => [$this->participant->id],
+            'action' => 'delete',
+        ])->assertSessionHasErrors('action');
+    }
+
     private function makeUser(string $username, string $first, string $last, string $email, bool $verified, string $createdAt): User
     {
         $id = DB::table('users')->insertGetId([

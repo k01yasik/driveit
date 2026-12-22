@@ -7,10 +7,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Post;
 use App\Services\PaginatorService;
+use App\Services\PostService;
 use App\Services\SeoService;
 use App\Services\UserService;
+use App\Support\AdminQuery;
 use App\Support\PostStatus;
 use App\Support\PostType;
+use App\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -19,48 +23,86 @@ use Illuminate\Support\Facades\Auth;
 class PostsController extends Controller
 {
     private const MONTHS = [
-        1 => 'янв',
-        2 => 'фев',
-        3 => 'мар',
-        4 => 'апр',
-        5 => 'мая',
-        6 => 'июн',
-        7 => 'июл',
-        8 => 'авг',
-        9 => 'сен',
-        10 => 'окт',
-        11 => 'ноя',
-        12 => 'дек',
+        1 => 'янв', 2 => 'фев', 3 => 'мар', 4 => 'апр', 5 => 'мая', 6 => 'июн',
+        7 => 'июл', 8 => 'авг', 9 => 'сен', 10 => 'окт', 11 => 'ноя', 12 => 'дек',
     ];
+
+    private const SORTS = ['date_desc', 'date_asc', 'views_desc', 'comments_desc'];
 
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
         private PaginatorService $paginatorService,
+        private PostService $postService,
     ) {}
 
     public function index(Request $request, int $id = 1)
     {
         $status = PostStatus::normalize($request->query('status'));
+        $filters = AdminQuery::only($request, ['q', 'type', 'author', 'period', 'sort']);
+        $q = $filters['q'] ?? '';
+        $type = in_array($filters['type'] ?? '', array_keys(PostType::LABELS), true) ? $filters['type'] : '';
+        $authorId = max(0, (int) ($filters['author'] ?? 0));
+        $period = AdminQuery::normalizePeriod($filters['period'] ?? '');
+        $sort = in_array($filters['sort'] ?? '', self::SORTS, true) ? $filters['sort'] : 'date_desc';
 
-        $query = Post::query()
+        $base = Post::query();
+        if ($q !== '') {
+            $base->where(function (Builder $where) use ($q): void {
+                $where->where('name', 'like', '%' . $q . '%')->orWhere('title', 'like', '%' . $q . '%');
+            });
+        }
+        if ($type !== '') {
+            PostType::applyFilter($base, $type);
+        }
+        if ($authorId > 0) {
+            $base->where('user_id', $authorId);
+        }
+        AdminQuery::applyPeriod($base, 'date_published', $period);
+
+        $query = (clone $base)
             ->with(['user.profile', 'categories', 'car'])
             ->withCount(['comments as verified_comments_count' => fn ($comments) => $comments->verified()]);
         PostStatus::apply($query, $status);
-        $posts = $query->orderByDesc('id')->paginate(config('pagination.postsPerPage'), page: max(1, $id));
+        $this->applySort($query, $sort);
+        $posts = $query->paginate(config('pagination.postsPerPage'), page: max(1, $id));
         $this->paginatorService->ensurePageExists($posts);
 
         $posts = $this->enrichPosts($posts);
-        $tabs = $this->buildTabs($status);
+        $tabs = $this->buildTabs($status, PostStatus::counts($base));
+
+        $params = array_filter([
+            'q' => $q,
+            'type' => $type,
+            'author' => $authorId > 0 ? $authorId : '',
+            'period' => $period,
+            'status' => $status,
+            'sort' => $filters['sort'] ?? '',
+        ], static fn ($value): bool => $value !== '' && $value !== null);
+
         $pageUrlPattern = str_replace(
             '__PAGE__',
             '{page}',
-            route('admin.posts.paginate', ['id' => '__PAGE__'])
+            AdminQuery::url(route('admin.posts.paginate', ['id' => '__PAGE__']), $params)
         );
-        if ($status !== '') {
-            $pageUrlPattern .= '?status=' . $status;
-        }
-        $firstPageUrl = route('admin.posts', $status !== '' ? ['status' => $status] : []);
+        $firstPageUrl = AdminQuery::url(route('admin.posts'), $params);
+
+        $authorOptions = User::query()
+            ->whereHas('posts')
+            ->with('profile')
+            ->orderBy('username')
+            ->get()
+            ->mapWithKeys(fn (User $u): array => [$u->id => $u->displayName()])
+            ->all();
+        $typeOptions = PostType::LABELS;
+        $periodOptions = AdminQuery::periodOptions();
+        $sortUrls = [
+            'date' => AdminQuery::sortUrl(route('admin.posts'), $params, $sort === 'date_asc' ? 'date_desc' : 'date_asc'),
+            'views' => AdminQuery::sortUrl(route('admin.posts'), $params, 'views_desc'),
+            'comments' => AdminQuery::sortUrl(route('admin.posts'), $params, 'comments_desc'),
+        ];
+        $resetUrl = route('admin.posts', $status !== '' ? ['status' => $status] : []);
+        $hasFilters = $q !== '' || $type !== '' || $authorId > 0 || $period !== '';
 
         $title = "Все статьи. Страница - {$id}.";
         $seo = $request->routeIs('admin.posts')
@@ -69,7 +111,76 @@ class PostsController extends Controller
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
         $activeItem = 'admin.posts';
 
-        return view('admin.posts.index', compact('seo', 'user', 'posts', 'activeItem', 'tabs', 'pageUrlPattern', 'firstPageUrl', 'status'));
+        return view('admin.posts.index', compact(
+            'seo',
+            'user',
+            'posts',
+            'activeItem',
+            'tabs',
+            'pageUrlPattern',
+            'firstPageUrl',
+            'status',
+            'q',
+            'type',
+            'authorId',
+            'period',
+            'sort',
+            'typeOptions',
+            'authorOptions',
+            'periodOptions',
+            'sortUrls',
+            'resetUrl',
+            'hasFilters',
+        ));
+    }
+
+    /**
+     * Массовые действия над выбранными публикациями.
+     */
+    public function bulk(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'min:1'],
+            'action' => ['required', 'string', 'in:publish,unpublish,archive,restore'],
+        ]);
+
+        $updated = 0;
+        $posts = Post::query()->whereIn('id', $data['ids'])->get();
+
+        foreach ($posts as $post) {
+            $action = $data['action'];
+            $changed = match ($action) {
+                'publish' => $post->archived_at === null && ! $post->is_published,
+                'unpublish' => (bool) $post->is_published,
+                'archive' => $post->archived_at === null,
+                'restore' => $post->archived_at !== null,
+            };
+
+            if (! $changed) {
+                continue;
+            }
+
+            match ($action) {
+                'publish' => $this->postService->publish($post->id),
+                'unpublish' => $this->postService->unpublish($post->id),
+                'archive' => $this->postService->archive($post->id),
+                'restore' => $this->postService->restore($post->id),
+            };
+            $updated++;
+        }
+
+        return back()->with('admin_status', 'Обновлено публикаций: ' . $updated);
+    }
+
+    private function applySort(Builder $query, string $sort): void
+    {
+        match ($sort) {
+            'date_asc' => $query->orderByRaw('COALESCE(date_published, created_at) ASC')->orderBy('id'),
+            'views_desc' => $query->orderByDesc('views')->orderByDesc('id'),
+            'comments_desc' => $query->orderByDesc('comments_total')->orderByDesc('id'),
+            default => $query->orderByRaw('COALESCE(date_published, created_at) DESC')->orderByDesc('id'),
+        };
     }
 
     /**
@@ -157,11 +268,12 @@ class PostsController extends Controller
     }
 
     /**
+     * @param array{all:int,published:int,draft:int,scheduled:int,archive:int} $counts
      * @return list<array{label:string,count:int,href?:string,active?:bool,disabled?:bool}>
      */
-    private function buildTabs(string $activeStatus = ''): array
+    private function buildTabs(string $activeStatus = '', ?array $counts = null): array
     {
-        $counts = PostStatus::counts();
+        $counts ??= PostStatus::counts();
 
         return [
             ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.posts'), 'active' => $activeStatus === ''],
