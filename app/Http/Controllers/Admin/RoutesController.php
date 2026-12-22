@@ -7,7 +7,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Post;
 use App\PostRoute;
+use App\Services\AuthorPostService;
 use App\Services\ModerationLogService;
+use App\Services\PostModerationService;
+use App\Services\PostService;
+use App\Services\CategoryService;
 use App\Support\AdminQuery;
 use App\Support\PostStatus;
 use App\Support\PostType;
@@ -36,8 +40,13 @@ class RoutesController extends Controller
         '800+' => 'Больше 800 км',
     ];
 
-    public function __construct(private readonly ModerationLogService $logs)
-    {
+    public function __construct(
+        private readonly ModerationLogService $logs,
+        private readonly AuthorPostService $authorPosts,
+        private readonly PostService $postService,
+        private readonly PostModerationService $moderationService,
+        private readonly CategoryService $categories,
+    ) {
     }
 
     public function index(Request $request): View
@@ -155,6 +164,61 @@ class RoutesController extends Controller
         ));
     }
 
+    public function create(): View
+    {
+        return view('admin.routes.create', [
+            'routeCategoryId' => PostType::categoryIds('routes')[0] ?? null,
+            'roadTypeOptions' => PostRoute::ROAD_TYPES,
+        ]);
+    }
+
+    public function store(\App\Http\Requests\AuthorPostRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $data['publication'] = $data['publication'] ?? 'keep';
+        /** @var \App\User $admin */
+        $admin = Auth::user();
+        $post = $this->authorPosts->save($admin, null, $data);
+
+        $this->logs->log('route.created', $post, $admin);
+
+        return redirect()->route('admin.routes.edit', ['id' => $post->id])
+            ->with('admin_status', 'Маршрут создан.');
+    }
+
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'min:1'],
+            'action' => ['required', 'string', 'in:publish,unpublish,archive,restore,submit'],
+        ]);
+
+        $posts = $this->routesQuery()->whereIn('id', $data['ids'])->get();
+        $updated = 0;
+
+        foreach ($posts as $post) {
+            match ($data['action']) {
+                'publish' => $post->archived_at === null ? tap($post, function (Post $model): void {
+                    if ($model->moderation_status !== Post::MODERATION_APPROVED) {
+                        $model->moderation_status = Post::MODERATION_APPROVED;
+                        $model->moderated_by = Auth::id();
+                        $model->moderated_at = now();
+                        $model->save();
+                    }
+                    $this->postService->publish($model->id);
+                }) : null,
+                'unpublish' => $this->postService->unpublish($post->id),
+                'archive' => $this->postService->archive($post->id),
+                'restore' => $this->postService->restore($post->id),
+                'submit' => $this->moderationService->handleAction($post, 'submit', Auth::user()),
+            };
+            $updated++;
+        }
+
+        return back()->with('admin_status', 'Обновлено маршрутов: ' . $updated);
+    }
+
     public function edit(int $id): View
     {
         $post = $this->routesQuery()->with(['user.profile', 'routeData', 'categories'])->findOrFail($id);
@@ -256,6 +320,7 @@ class RoutesController extends Controller
             'moderation_label' => $moderationLabel,
             'moderation_tone' => $moderationTone,
             'image' => $post->image_path ? asset($post->image_path) : asset(Post::PLACEHOLDER_IMAGE),
+            'coordinates' => $route?->coordinates,
         ];
     }
 

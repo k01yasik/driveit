@@ -108,6 +108,42 @@
                 </section>
             @endif
 
+            @php
+                $routeCoordinatesRaw = (string) data_get($post, 'route_data.coordinates', '');
+                $routePoints = collect(explode(';', $routeCoordinatesRaw))->map(function ($part) {
+                    $pair = array_map('trim', explode(',', $part));
+                    return count($pair) === 2 && is_numeric($pair[0]) && is_numeric($pair[1])
+                        ? [(float) $pair[0], (float) $pair[1]] : null;
+                })->filter()->values();
+            @endphp
+            @if ($routePoints->isNotEmpty())
+                <section class="rd-route-map" aria-label="Карта маршрута">
+                    <h2 class="rd-route-facts__title">Карта маршрута</h2>
+                    <div id="rd-route-map" style="height: 360px; border-radius: 16px;"></div>
+                </section>
+                @push('head')
+                    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+                    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                @endpush
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        if (typeof L === 'undefined') return;
+                        var points = @json($routePoints);
+                        var map = L.map('rd-route-map').setView(points[0], 7);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; OpenStreetMap contributors'
+                        }).addTo(map);
+                        if (points.length > 1) {
+                            L.polyline(points, {color: '#2563eb', weight: 4}).addTo(map);
+                        }
+                        points.forEach(function (point, index) {
+                            L.marker(point).addTo(map).bindPopup(index === 0 ? 'Начало' : (index === points.length - 1 ? 'Финиш' : 'Точка'));
+                        });
+                        map.fitBounds(points, {padding: [30, 30]});
+                    });
+                </script>
+            @endif
+
             <div class="rd-post-body">
                 {!! $post['body'] !!}
             </div>
