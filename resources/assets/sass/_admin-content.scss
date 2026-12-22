@@ -115,18 +115,57 @@ th.admin-content-count {
     min-width: 1120px;
 }
 
-// Карточка добавления категории: половина ширины, поля в одну колонку.
+// Карточка добавления категории: во всю ширину, поля в две колонки, кнопки в подвале.
 .admin-category-form {
-    width: 50%;
-    padding: 16px;
+    width: 100%;
     margin-bottom: 32px;
 
-    .admin-panel__title {
-        margin-bottom: 16px;
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 24px 16px;
     }
 
-    .admin-btn {
-        margin-top: 16px;
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--admin-active-bg);
+        color: var(--admin-orange);
+    }
+
+    &__grid {
+        display: grid;
+        gap: 18px;
+        padding: 0 24px 20px;
+
+        .admin-row-2 {
+            gap: 24px;
+        }
+    }
+
+    .admin-field + .admin-field {
+        margin-top: 0;
+    }
+
+    &__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 16px 24px;
+        border-top: 1px solid var(--admin-border);
+    }
+}
+
+// Серая линия под шапкой таблицы категорий (цвет — токен палитры --admin-control-border).
+.admin-categories-table {
+    th {
+        border-bottom: 1px solid var(--admin-control-border);
     }
 }
 
@@ -141,5 +180,16 @@ th.admin-content-count {
 
     .admin-category-form {
         width: 100%;
+
+        &__head,
+        &__grid,
+        &__footer {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        &__footer {
+            flex-wrap: wrap;
+        }
     }
 }
