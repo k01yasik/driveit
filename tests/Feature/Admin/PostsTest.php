@@ -312,6 +312,236 @@ class PostsTest extends TestCase
         $this->get(route('admin.posts.paginate', ['id' => 3]))->assertNotFound();
     }
 
+    public function test_posts_search_and_filters_by_type_author_and_period(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-21 10:00:00'));
+
+        $vetrova = $this->makeAuthor('a.vetrova', 'Алина', 'Ветрова');
+        $journal = Category::where('name', 'journal')->firstOrFail();
+        $routes = Category::where('name', 'routes')->firstOrFail();
+        $articles = Category::where('name', 'articles')->firstOrFail();
+
+        $car = Car::forceCreate([
+            'user_id' => $this->admin->id,
+            'make' => 'BMW',
+            'model' => 'E46',
+            'year' => 2003,
+        ]);
+
+        $bmw = Post::factory()->for($this->admin)->create([
+            'name' => 'BMW E46: обзор',
+            'title' => 'BMW E46: обзор',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 12:00:00'),
+            'car_id' => $car->id,
+        ]);
+        $bmw->categories()->attach($journal);
+
+        $routePost = Post::factory()->for($vetrova)->create([
+            'name' => 'По Карелии',
+            'title' => 'По Карелии',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-11-01 12:00:00'),
+        ]);
+        $routePost->categories()->attach($routes);
+
+        $draft = Post::factory()->for($vetrova)->create([
+            'name' => 'Зимние шины',
+            'title' => 'Зимние шины',
+            'is_published' => false,
+            'date_published' => null,
+        ]);
+        $draft->categories()->attach($articles);
+
+        $this->actingAs($this->admin)->get(route('admin.posts', ['q' => 'BMW']))
+            ->assertOk()
+            ->assertSee('BMW E46: обзор')
+            ->assertDontSee('По Карелии')
+            ->assertDontSee('Зимние шины');
+
+        $this->get(route('admin.posts', ['author' => $vetrova->id]))
+            ->assertOk()
+            ->assertSee('По Карелии')
+            ->assertSee('Зимние шины')
+            ->assertDontSee('BMW E46: обзор');
+
+        $this->get(route('admin.posts', ['type' => 'routes']))
+            ->assertOk()
+            ->assertSee('По Карелии')
+            ->assertDontSee('BMW E46: обзор')
+            ->assertDontSee('Зимние шины');
+
+        $this->get(route('admin.posts', ['type' => 'journal']))
+            ->assertOk()
+            ->assertSee('BMW E46: обзор')
+            ->assertDontSee('По Карелии');
+
+        $this->get(route('admin.posts', ['type' => 'articles']))
+            ->assertOk()
+            ->assertSee('Зимние шины')
+            ->assertDontSee('BMW E46: обзор')
+            ->assertDontSee('По Карелии');
+
+        $this->get(route('admin.posts', ['period' => '7']))
+            ->assertOk()
+            ->assertSee('BMW E46: обзор')
+            ->assertDontSee('По Карелии')
+            ->assertDontSee('Зимние шины');
+
+        $this->get(route('admin.posts', ['q' => 'Зимние', 'author' => $vetrova->id]))
+            ->assertOk()
+            ->assertSee('Зимние шины')
+            ->assertDontSee('По Карелии');
+    }
+
+    public function test_posts_sorting_by_date_views_and_comments(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-21 10:00:00'));
+
+        $old = Post::factory()->for($this->admin)->create([
+            'name' => 'Старая запись',
+            'title' => 'Старая запись',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-10 10:00:00'),
+            'views' => 900,
+            'comments_total' => 1,
+        ]);
+        $middle = Post::factory()->for($this->admin)->create([
+            'name' => 'Средняя запись',
+            'title' => 'Средняя запись',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-15 10:00:00'),
+            'views' => 100,
+            'comments_total' => 9,
+        ]);
+        $new = Post::factory()->for($this->admin)->create([
+            'name' => 'Новая запись',
+            'title' => 'Новая запись',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 10:00:00'),
+            'views' => 500,
+            'comments_total' => 5,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('admin.posts', ['sort' => 'views_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Старая запись', 'Новая запись', 'Средняя запись']);
+
+        $this->get(route('admin.posts', ['sort' => 'comments_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Средняя запись', 'Новая запись', 'Старая запись']);
+
+        $this->get(route('admin.posts', ['sort' => 'date_asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Старая запись', 'Средняя запись', 'Новая запись']);
+
+        $this->get(route('admin.posts', ['sort' => 'date_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Новая запись', 'Средняя запись', 'Старая запись']);
+    }
+
+    public function test_posts_pagination_keeps_filters_in_urls(): void
+    {
+        config(['pagination.postsPerPage' => 1]);
+        $this->travelTo(Carbon::parse('2026-12-21 10:00:00'));
+
+        foreach (['Первая запись', 'Вторая запись'] as $name) {
+            Post::factory()->for($this->admin)->create([
+                'name' => $name,
+                'title' => $name,
+                'is_published' => true,
+                'date_published' => Carbon::parse('2026-12-20 10:00:00'),
+            ]);
+        }
+
+        $response = $this->actingAs($this->admin)->get(route('admin.posts', [
+            'q' => 'запись',
+            'status' => 'published',
+            'sort' => 'views_desc',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('1–1 из 2')
+            ->assertSee(
+                route('admin.posts.paginate', ['id' => 2])
+                    . '?q=' . rawurlencode('запись')
+                    . '&amp;status=published&amp;sort=views_desc',
+                false
+            )
+            ->assertViewHas('pageUrlPattern', fn (string $pattern): bool => str_contains($pattern, 'q=' . rawurlencode('запись'))
+                && str_contains($pattern, 'status=published')
+                && str_contains($pattern, 'sort=views_desc')
+                && str_contains($pattern, 'page/{page}'));
+    }
+
+    public function test_posts_bulk_actions_update_selected_posts(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-21 10:00:00'));
+
+        $first = Post::factory()->for($this->admin)->create([
+            'name' => 'Черновик один',
+            'title' => 'Черновик один',
+            'is_published' => false,
+            'date_published' => null,
+        ]);
+        $second = Post::factory()->for($this->admin)->create([
+            'name' => 'Черновик два',
+            'title' => 'Черновик два',
+            'is_published' => false,
+            'date_published' => null,
+        ]);
+        $archived = Post::factory()->for($this->admin)->create([
+            'name' => 'Архивная запись',
+            'title' => 'Архивная запись',
+            'is_published' => false,
+            'date_published' => null,
+            'archived_at' => Carbon::parse('2026-12-18 10:00:00'),
+        ]);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.posts'))
+            ->post(route('admin.posts.bulk'), [
+                'ids' => [$first->id, $second->id, $archived->id],
+                'action' => 'publish',
+            ])
+            ->assertRedirect(route('admin.posts'))
+            ->assertSessionHas('admin_status');
+
+        $this->assertTrue((bool) $first->fresh()->is_published);
+        $this->assertTrue((bool) $second->fresh()->is_published);
+        $this->assertNotNull($archived->fresh()->archived_at);
+        $this->assertFalse((bool) $archived->fresh()->is_published);
+
+        $this->post(route('admin.posts.bulk'), [
+            'ids' => [$first->id],
+            'action' => 'unpublish',
+        ])->assertRedirect();
+        $this->assertFalse((bool) $first->fresh()->is_published);
+
+        $this->post(route('admin.posts.bulk'), [
+            'ids' => [$second->id],
+            'action' => 'archive',
+        ])->assertRedirect();
+        $this->assertNotNull($second->fresh()->archived_at);
+        $this->assertFalse((bool) $second->fresh()->is_published);
+
+        $this->post(route('admin.posts.bulk'), [
+            'ids' => [$second->id],
+            'action' => 'restore',
+        ])->assertRedirect();
+        $this->assertNull($second->fresh()->archived_at);
+
+        $this->post(route('admin.posts.bulk'), [
+            'ids' => [],
+            'action' => 'publish',
+        ])->assertSessionHasErrors('ids');
+
+        $this->post(route('admin.posts.bulk'), [
+            'ids' => [$first->id],
+            'action' => 'explode',
+        ])->assertSessionHasErrors('action');
+    }
+
     private function makeAuthor(string $username, ?string $firstName = null, ?string $lastName = null): User
     {
         $user = User::factory()->create([

@@ -162,6 +162,141 @@ class CommentsTest extends TestCase
             ->assertSee('На проверке пока нет комментариев');
     }
 
+    public function test_comments_search_and_filters_by_post_and_period(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-20 15:00:00');
+
+        try {
+            $secondPostId = $this->insertPost('karelia', 'По Карелии');
+
+            $this->seedComment('Какой расход топлива?', true, $this->author, '2026-12-20 12:00:00');
+            DB::table('comments')->insert([
+                'post_id' => $secondPostId,
+                'user_id' => $this->secondAuthor->id,
+                'message' => 'Спасибо за маршрут!',
+                'is_verified' => true,
+                'level' => 0,
+                'parent_id' => null,
+                'created_at' => '2026-12-20 13:00:00',
+                'updated_at' => '2026-12-20 13:00:00',
+            ]);
+            $this->seedComment('Старый комментарий', true, $this->author, '2026-11-01 12:00:00');
+
+            $this->actingAs($this->admin)->get(route('admin.comments', ['q' => 'расход']))
+                ->assertOk()
+                ->assertSee('Какой расход топлива?')
+                ->assertDontSee('Спасибо за маршрут!')
+                ->assertDontSee('Старый комментарий');
+
+            $this->get(route('admin.comments', ['q' => 'Ветрова']))
+                ->assertOk()
+                ->assertSee('Спасибо за маршрут!')
+                ->assertDontSee('Какой расход топлива?');
+
+            $this->get(route('admin.comments', ['post' => $secondPostId]))
+                ->assertOk()
+                ->assertSee('Спасибо за маршрут!')
+                ->assertDontSee('Какой расход топлива?')
+                ->assertDontSee('Старый комментарий');
+
+            $this->get(route('admin.comments', ['period' => '7']))
+                ->assertOk()
+                ->assertSee('Какой расход топлива?')
+                ->assertSee('Спасибо за маршрут!')
+                ->assertDontSee('Старый комментарий');
+
+            $this->get(route('admin.comments', ['q' => 'расход', 'post' => $secondPostId]))
+                ->assertOk()
+                ->assertDontSee('Какой расход топлива?');
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
+    public function test_comments_sorting_and_unpublished_pagination_keeps_filters(): void
+    {
+        config(['pagination.comments_per_page' => 1]);
+        \Illuminate\Support\Carbon::setTestNow('2026-12-20 15:00:00');
+
+        try {
+            $this->seedComment('Ждёт ответа один', false, $this->author, '2026-12-20 12:00:00');
+            $this->seedComment('Ждёт ответа два', false, $this->secondAuthor, '2026-12-20 13:00:00');
+
+            $response = $this->actingAs($this->admin)->get(route('admin.comments.unpublished', [
+                'q' => 'Ждёт',
+                'sort' => 'date_asc',
+            ]));
+
+            $response->assertOk()
+                ->assertSee('Ждёт ответа один')
+                ->assertDontSee('Ждёт ответа два')
+                ->assertSee('1–1 из 2')
+                ->assertSee(
+                    route('admin.comments.unpublished') . '?q=' . rawurlencode('Ждёт') . '&amp;sort=date_asc&amp;page=2',
+                    false
+                );
+
+            $this->get(route('admin.comments.unpublished', [
+                'q' => 'Ждёт',
+                'sort' => 'date_asc',
+                'page' => 2,
+            ]))
+                ->assertOk()
+                ->assertSee('Ждёт ответа два')
+                ->assertDontSee('Ждёт ответа один')
+                ->assertSee('2–2 из 2');
+
+            $this->get(route('admin.comments', ['sort' => 'date_asc']))
+                ->assertOk()
+                ->assertSee('Ждёт ответа один')
+                ->assertDontSee('Ждёт ответа два');
+
+            $this->get(route('admin.comments.paginate', ['id' => 2, 'sort' => 'date_asc']))
+                ->assertOk()
+                ->assertSee('Ждёт ответа два');
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
+    public function test_comments_bulk_publish_and_unpublish(): void
+    {
+        $first = $this->seedComment('Первый на проверке', false, $this->author, '2026-12-20 12:00:00');
+        $second = $this->seedComment('Второй на проверке', false, $this->secondAuthor, '2026-12-20 12:05:00');
+        $published = $this->seedComment('Уже опубликован', true, $this->author, '2026-12-20 12:10:00');
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.comments.unpublished'))
+            ->post(route('admin.comments.bulk'), [
+                'ids' => [$first->id, $second->id],
+                'action' => 'publish',
+            ])
+            ->assertRedirect(route('admin.comments.unpublished'))
+            ->assertSessionHas('admin_status');
+
+        $this->assertTrue((bool) $first->fresh()->is_verified);
+        $this->assertTrue((bool) $second->fresh()->is_verified);
+        $this->assertTrue((bool) $published->fresh()->is_verified);
+
+        $this->post(route('admin.comments.bulk'), [
+            'ids' => [$published->id],
+            'action' => 'unpublish',
+        ])->assertRedirect();
+
+        $this->assertFalse((bool) $published->fresh()->is_verified);
+        $this->assertTrue((bool) $first->fresh()->is_verified);
+
+        $this->post(route('admin.comments.bulk'), [
+            'ids' => [],
+            'action' => 'publish',
+        ])->assertSessionHasErrors('ids');
+
+        $this->post(route('admin.comments.bulk'), [
+            'ids' => [$first->id],
+            'action' => 'destroy',
+        ])->assertSessionHasErrors('action');
+    }
+
     private function makeUser(string $username, string $first, string $last, string $email, bool $verified): User
     {
         $id = DB::table('users')->insertGetId([

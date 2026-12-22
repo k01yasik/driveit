@@ -27,37 +27,45 @@
     <section class="admin-card admin-seo-card">
         <x-admin.tabs :tabs="$seoTabs" label="Разделы SEO"/>
 
-        <div class="admin-filters admin-seo-filters">
+        <form class="admin-filters admin-seo-filters" method="GET" action="{{ route('admin.seo') }}" role="search" aria-label="Фильтры SEO">
             <label class="admin-search admin-seo-search">
                 <x-admin.icon name="search" :size="20"/>
-                <input type="search" placeholder="Поиск по названию или URL" aria-label="Поиск по названию или URL">
+                <input type="search" name="q" value="{{ $q }}" placeholder="Поиск по названию или URL" aria-label="Поиск по названию или URL">
             </label>
 
             <div class="admin-select">
-                <select aria-label="Все типы страниц">
-                    <option selected>Все типы страниц</option>
-                    <option>Главная</option>
-                    <option>Публикации</option>
-                    <option>Служебные</option>
+                <select name="type" aria-label="Все типы страниц" onchange="this.form.submit()">
+                    <option value="">Все типы страниц</option>
+                    <option value="home" @selected($type === 'home')>Главная</option>
+                    <option value="content" @selected($type === 'content')>Публикации</option>
+                    <option value="service" @selected($type === 'service')>Служебные</option>
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </div>
 
             <div class="admin-select">
-                <select aria-label="Индексация">
-                    <option selected>Индексация</option>
-                    <option>Разрешена</option>
-                    <option>Запрещена</option>
+                <select name="indexation" aria-label="Индексация" onchange="this.form.submit()">
+                    <option value="">Индексация</option>
+                    <option value="allowed" @selected($indexation === 'allowed')>Разрешена</option>
+                    <option value="denied" @selected($indexation === 'denied')>Запрещена</option>
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </div>
 
-            <button type="button" class="admin-btn admin-btn--secondary admin-seo-errors-btn">
+            @if ($errorsOnly)
+                <input type="hidden" name="errors" value="1">
+            @endif
+            <button type="submit" class="admin-btn admin-btn--secondary">Фильтры</button>
+
+            <a class="admin-btn admin-btn--secondary admin-seo-errors-btn" href="{{ $errorsUrl }}">
                 <x-admin.icon name="alert-triangle" :size="20"/>
                 С ошибками
                 <span class="admin-seo-errors-count">{{ $seoErrors }}</span>
-            </button>
-        </div>
+            </a>
+            @if ($hasFilters)
+                <a class="admin-btn admin-btn--secondary" href="{{ $resetUrl }}">Сбросить</a>
+            @endif
+        </form>
 
         <div class="admin-table-wrap">
             <table class="admin-table admin-table--detailed admin-seo-table">
@@ -120,7 +128,9 @@
                                 @endif
                             </td>
                             <td>
-                                @if ($row['meta_status'] === 'no_description')
+                                @if ($row['meta_status'] === 'no_title')
+                                    <x-admin.badge tone="warning">Нет Title</x-admin.badge>
+                                @elseif ($row['meta_status'] === 'no_description')
                                     <x-admin.badge tone="warning">Нет описания</x-admin.badge>
                                 @elseif ($row['meta_status'] === 'duplicate')
                                     <x-admin.badge tone="danger">Дубль Title</x-admin.badge>
@@ -168,8 +178,8 @@
                 :total="$seoTotal"
                 :current="$seoPage"
                 :last="$seoLastPage"
-                :url-pattern="route('admin.seo') . '?page={page}'"
-                :urls="[1 => route('admin.seo')]"
+                :url-pattern="$pageUrlPattern"
+                :urls="[1 => $firstPageUrl ?? route('admin.seo')]"
             />
         @endif
     </section>

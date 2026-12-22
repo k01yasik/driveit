@@ -130,6 +130,81 @@ class JournalsTest extends TestCase
         });
     }
 
+    public function test_journals_search_filters_and_sorting(): void
+    {
+        $car = Car::forceCreate([
+            'user_id' => $this->admin->id,
+            'make' => 'BMW',
+            'model' => '330i E46',
+            'year' => 2003,
+            'engine_volume' => 3.0,
+            'odometer_km' => 218400,
+        ]);
+        Post::factory()->for($this->admin)->create([
+            'name' => 'Замена масла',
+            'title' => 'Замена масла',
+            'car_id' => $car->id,
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 14:00:00'),
+        ]);
+
+        Car::forceCreate([
+            'user_id' => $this->admin->id,
+            'make' => 'Skoda',
+            'model' => 'Octavia',
+            'year' => 2021,
+            'engine_volume' => 1.4,
+            'odometer_km' => 68000,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('admin.journals', ['q' => 'BMW']))
+            ->assertOk()
+            ->assertSee('BMW 330i E46')
+            ->assertDontSee('Skoda Octavia');
+
+        $this->get(route('admin.journals', ['q' => 'Орлов']))
+            ->assertOk()
+            ->assertSee('BMW 330i E46')
+            ->assertSee('Skoda Octavia');
+
+        $this->get(route('admin.journals', ['make' => 'Skoda']))
+            ->assertOk()
+            ->assertSee('Skoda Octavia')
+            ->assertDontSee('BMW 330i E46');
+
+        $this->get(route('admin.journals', ['model' => 'Octavia']))
+            ->assertOk()
+            ->assertSee('Skoda Octavia')
+            ->assertDontSee('BMW 330i E46');
+
+        $this->get(route('admin.journals', ['year' => 2003]))
+            ->assertOk()
+            ->assertSee('BMW 330i E46')
+            ->assertDontSee('Skoda Octavia');
+
+        $this->get(route('admin.journals', ['sort' => 'entries_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['BMW 330i E46', 'Skoda Octavia']);
+
+        $this->get(route('admin.journals', ['sort' => 'entries_asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Skoda Octavia', 'BMW 330i E46']);
+
+        $this->get(route('admin.journals', ['sort' => 'mileage_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['BMW 330i E46', 'Skoda Octavia']);
+
+        $this->get(route('admin.journals', ['sort' => 'last_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['BMW 330i E46', 'Skoda Octavia']);
+
+        $response = $this->get(route('admin.journals', ['q' => 'BMW', 'sort' => 'entries_desc']));
+        $response->assertOk()
+            ->assertViewHas('pageUrlPattern', fn (string $pattern): bool => str_contains($pattern, 'q=BMW')
+                && str_contains($pattern, 'sort=entries_desc')
+                && str_contains($pattern, 'page={page}'));
+    }
+
     public function test_journals_index_paginates_and_shows_empty_state(): void
     {
         $this->actingAs($this->admin)->get(route('admin.journals'))
@@ -149,12 +224,12 @@ class JournalsTest extends TestCase
             ->assertOk()
             ->assertSee('1–8 из 9')
             ->assertSee(route('admin.journals') . '?page=2', false)
-            ->assertSee('Car9')
-            ->assertDontSee('Car1');
+            ->assertSee('aria-label="Выбрать бортжурнал Car9 Model"', false)
+            ->assertDontSee('aria-label="Выбрать бортжурнал Car1 Model"', false);
 
         $this->actingAs($this->admin)->get(route('admin.journals', ['page' => 2]))
             ->assertOk()
             ->assertSee('9–9 из 9')
-            ->assertSee('Car1');
+            ->assertSee('aria-label="Выбрать бортжурнал Car1 Model"', false);
     }
 }

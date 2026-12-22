@@ -219,6 +219,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::delete('/', [RipController::class, 'destroy'])->name('admin.user.unban');
     });
 
+    Route::post('users/bulk', [UsersController::class, 'bulk'])->name('admin.users.bulk');
+
     // Управление постами
     Route::prefix('posts')->group(function () use ($pageNumberPattern) {
         Route::get('/', [PostsController::class, 'index'])->name('admin.posts');
@@ -231,6 +233,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::put('/{id}/unpublish', [PostController::class, 'unpublish'])->whereNumber('id')->name('admin.posts.unpublish');
         Route::put('/{id}/archive', [PostController::class, 'archive'])->whereNumber('id')->name('admin.posts.archive');
         Route::put('/{id}/restore', [PostController::class, 'restore'])->whereNumber('id')->name('admin.posts.restore');
+        Route::post('/bulk', [PostsController::class, 'bulk'])->name('admin.posts.bulk');
         Route::put('/html/{id}', [PostController::class, 'updateHtml'])->whereNumber('id')->name('admin.posts.html.update');
         Route::put('/{id}', [PostController::class, 'update'])->name('admin.posts.update');
         Route::get('/{id}', [PostController::class, 'show'])->name('admin.posts.show');
@@ -244,6 +247,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::get('/', [CommentsController::class, 'index'])->name('admin.comments');
         Route::get('/page/{id}', [CommentsController::class, 'index'])->where('id', $pageNumberPattern)->name('admin.comments.paginate');
         Route::put('/publish', [AdminCommentController::class, 'publish'])->name('admin.comments.publish');
+        Route::post('/bulk', [CommentsController::class, 'bulk'])->name('admin.comments.bulk');
         Route::get('/published', [CommentsController::class, 'published'])->name('admin.comments.published');
         Route::get('/unpublished', [CommentsController::class, 'unpublished'])->name('admin.comments.unpublished');
         Route::get('/{comment}/edit', [AdminCommentController::class, 'edit'])->whereNumber('comment')->name('admin.comment.edit');

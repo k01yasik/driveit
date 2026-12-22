@@ -142,6 +142,67 @@ class RoutesTest extends TestCase
         });
     }
 
+    public function test_routes_search_sorting_and_pagination_keeps_filters(): void
+    {
+        $routes = Category::where('name', 'routes')->firstOrFail();
+
+        $karelia = Post::factory()->for($this->admin)->create([
+            'name' => 'По Карелии',
+            'title' => 'По Карелии',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-18 12:00:00'),
+            'updated_at' => Carbon::parse('2026-12-18 12:00:00'),
+        ]);
+        $karelia->categories()->attach($routes);
+
+        $gold = Post::factory()->for($this->admin)->create([
+            'name' => 'Золотое кольцо',
+            'title' => 'Золотое кольцо',
+            'is_published' => false,
+            'date_published' => null,
+            'updated_at' => Carbon::parse('2026-12-19 12:00:00'),
+        ]);
+        $gold->categories()->attach($routes);
+
+        $chuk = Post::factory()->for($this->admin)->create([
+            'name' => 'Чуйский тракт',
+            'title' => 'Чуйский тракт',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-17 12:00:00'),
+            'updated_at' => Carbon::parse('2026-12-20 12:00:00'),
+        ]);
+        $chuk->categories()->attach($routes);
+
+        $this->actingAs($this->admin)->get(route('admin.routes', ['q' => 'Карелии']))
+            ->assertOk()
+            ->assertSee('По Карелии')
+            ->assertDontSee('Чуйский тракт')
+            ->assertDontSee('Золотое кольцо');
+
+        $this->get(route('admin.routes', ['sort' => 'updated_desc']))
+            ->assertOk()
+            ->assertSeeInOrder(['Чуйский тракт', 'Золотое кольцо', 'По Карелии']);
+
+        $this->get(route('admin.routes', ['sort' => 'updated_asc']))
+            ->assertOk()
+            ->assertSeeInOrder(['По Карелии', 'Золотое кольцо', 'Чуйский тракт']);
+
+        $response = $this->get(route('admin.routes', ['status' => 'published', 'q' => 'тракт']));
+        $response->assertOk()
+            ->assertSee('Чуйский тракт')
+            ->assertDontSee('По Карелии')
+            ->assertViewHas('pageUrlPattern', fn (string $pattern): bool => str_contains($pattern, 'q=' . rawurlencode('тракт'))
+                && str_contains($pattern, 'status=published')
+                && str_contains($pattern, 'page={page}'));
+
+        $this->get(route('admin.routes'))
+            ->assertOk()
+            ->assertSee('name="q"', false)
+            ->assertSee('Все регионы')
+            ->assertSee('Расстояние')
+            ->assertSee('Тип дороги');
+    }
+
     public function test_routes_tabs_filter_by_status_and_show_empty_state(): void
     {
         $routes = Category::where('name', 'routes')->firstOrFail();

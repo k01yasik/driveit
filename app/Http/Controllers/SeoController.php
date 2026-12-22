@@ -6,6 +6,7 @@ use App\Http\Requests\SeoStore;
 use App\Http\Requests\SeoUpdate;
 use App\Services\SeoService;
 use App\Services\UserService;
+use App\Support\AdminQuery;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,18 +35,91 @@ class SeoController extends Controller
         $allRows = $this->buildSeoRows($allSeo);
         $seoErrors = count(array_filter($allRows, static fn (array $row): bool => $row['meta_status'] !== 'filled'));
 
+        $filters = AdminQuery::only($request, ['q', 'type', 'indexation', 'errors']);
+        $q = $filters['q'] ?? '';
+        $type = in_array($filters['type'] ?? '', ['home', 'content', 'service'], true) ? $filters['type'] : '';
+        $indexation = in_array($filters['indexation'] ?? '', ['allowed', 'denied'], true) ? $filters['indexation'] : '';
+        $errorsOnly = ($filters['errors'] ?? '') === '1';
+
+        $rows = array_values(array_filter($allRows, function (array $row) use ($q, $type, $indexation, $errorsOnly): bool {
+            if ($q !== '') {
+                $haystack = implode(' ', [
+                    (string) $row['name'],
+                    (string) $row['path'],
+                    (string) $row['route_name'],
+                    (string) $row['title'],
+                ]);
+                if (mb_stripos($haystack, $q) === false) {
+                    return false;
+                }
+            }
+            if ($type !== '' && $this->seoRowType($row) !== $type) {
+                return false;
+            }
+            if ($indexation === 'allowed' && ! $row['indexation_allowed']) {
+                return false;
+            }
+            if ($indexation === 'denied' && $row['indexation_allowed']) {
+                return false;
+            }
+            if ($errorsOnly && $row['meta_status'] === 'filled') {
+                return false;
+            }
+
+            return true;
+        }));
+
         $perPage = 6;
-        $seoTotal = count($allRows);
+        $seoTotal = count($rows);
         $seoLastPage = max(1, (int) ceil($seoTotal / $perPage));
         $seoPage = max(1, (int) $request->query('page', 1));
         if ($seoTotal > 0 && $seoPage > $seoLastPage) {
             abort(404);
         }
-        $seoRows = array_slice($allRows, ($seoPage - 1) * $perPage, $perPage);
+        $seoRows = array_slice($rows, ($seoPage - 1) * $perPage, $perPage);
+
+        $params = array_filter([
+            'q' => $q,
+            'type' => $type,
+            'indexation' => $indexation,
+            'errors' => $errorsOnly ? '1' : '',
+        ], static fn ($value): bool => $value !== '' && $value !== null);
+        $pageUrlPattern = AdminQuery::pagePattern(route('admin.seo'), $params);
+        $firstPageUrl = AdminQuery::url(route('admin.seo'), $params);
+        $errorsParams = $params;
+        if ($errorsOnly) {
+            unset($errorsParams['errors']);
+        } else {
+            $errorsParams['errors'] = '1';
+        }
+        $errorsUrl = AdminQuery::url(route('admin.seo'), $errorsParams);
+        $hasFilters = $q !== '' || $type !== '' || $indexation !== '' || $errorsOnly;
+        $resetUrl = route('admin.seo');
 
         return view('admin.seo.index', compact(
-            'user', 'seo', 'allSeo', 'activeItem', 'seoRows', 'seoErrors', 'seoTotal', 'seoPage', 'seoLastPage'
+            'user', 'seo', 'allSeo', 'activeItem', 'seoRows', 'seoErrors', 'seoTotal', 'seoPage', 'seoLastPage',
+            'q', 'type', 'indexation', 'errorsOnly', 'pageUrlPattern', 'firstPageUrl', 'errorsUrl', 'hasFilters', 'resetUrl'
         ));
+    }
+
+    /**
+     * Тип страницы для фильтра SEO-таблицы.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function seoRowType(array $row): string
+    {
+        $name = (string) ($row['name'] ?? '');
+
+        if ($name === 'Главная') {
+            return 'home';
+        }
+
+        if (in_array($name, ['Публикации', 'Категории', 'Бортжурналы', 'Маршруты', 'Статьи', 'Лучшее'], true)) {
+            return 'content';
+        }
+
+        return 'service';
     }
 
     public function create(Request $request)
@@ -165,7 +239,9 @@ class SeoController extends Controller
             $hasDescription = $description !== '';
             $isDuplicateTitle = $title !== '' && ($titleCounts[$title] ?? 0) > 1;
 
-            if (!$hasDescription) {
+            if ($title === '') {
+                $metaStatus = 'no_title';
+            } elseif (!$hasDescription) {
                 $metaStatus = 'no_description';
             } elseif ($isDuplicateTitle) {
                 $metaStatus = 'duplicate';

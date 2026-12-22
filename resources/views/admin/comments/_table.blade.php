@@ -23,7 +23,7 @@
                 <th scope="col">Комментарий</th>
                 <th scope="col">Публикация</th>
                 <th scope="col">
-                    <span class="admin-table__sort">Дата <x-admin.icon name="arrow-down" :size="16"/></span>
+                    <a class="admin-table__sort" href="{{ $sortUrls['date'] }}">Дата <x-admin.icon name="arrow-down" :size="16"/></a>
                 </th>
                 <th scope="col">Статус</th>
                 <th scope="col" class="admin-table__actions"><span class="admin-visually-hidden">Действия</span></th>
@@ -66,7 +66,9 @@
                 @endphp
                 <tr>
                     <td class="admin-table__check">
-                        <input type="checkbox" class="admin-check" aria-label="Выбрать комментарий {{ $authorName }}">
+                        <input type="checkbox" class="admin-check" data-admin-row-check
+                               form="admin-comments-bulk-form" name="ids[]" value="{{ $id }}"
+                               aria-label="Выбрать комментарий {{ $authorName }}">
                     </td>
                     <td>
                         <div class="admin-cell-main">

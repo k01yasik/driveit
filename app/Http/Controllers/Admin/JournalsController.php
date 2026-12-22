@@ -6,7 +6,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Car;
 use App\Http\Controllers\Controller;
-use App\Post;
+use App\Support\AdminQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -22,20 +23,65 @@ class JournalsController extends Controller
 
     private const PLACEHOLDER_IMAGE = '/images/admin/journal-placeholder.svg';
 
+    private const SORTS = ['last_desc', 'last_asc', 'mileage_desc', 'mileage_asc', 'entries_desc', 'entries_asc'];
+
     public function index(Request $request): View
     {
         $page = max(1, (int) $request->query('page', 1));
+        $filters = AdminQuery::only($request, ['q', 'make', 'model', 'year', 'sort']);
+        $q = $filters['q'] ?? '';
+        $make = $filters['make'] ?? '';
+        $model = $filters['model'] ?? '';
+        $year = max(0, (int) ($filters['year'] ?? 0));
+        $sort = in_array($filters['sort'] ?? '', self::SORTS, true) ? $filters['sort'] : '';
 
-        $journals = Car::query()
+        $base = Car::query();
+        if ($q !== '') {
+            $base->where(function (Builder $where) use ($q): void {
+                $where->where('make', 'like', '%' . $q . '%')
+                    ->orWhere('model', 'like', '%' . $q . '%')
+                    ->orWhereHas('user', function (Builder $users) use ($q): void {
+                        $users->where('username', 'like', '%' . $q . '%')
+                            ->orWhereHas('profile', function (Builder $profile) use ($q): void {
+                                $profile->where('first_name', 'like', '%' . $q . '%')
+                                    ->orWhere('last_name', 'like', '%' . $q . '%');
+                            });
+                    });
+            });
+        }
+        if ($make !== '') {
+            $base->where('make', $make);
+        }
+        if ($model !== '') {
+            $base->where('model', $model);
+        }
+        if ($year > 0) {
+            $base->where('year', $year);
+        }
+
+        $query = (clone $base)
             ->with([
                 'user.profile',
                 'album',
-                'posts' => fn ($query) => $query->orderByDesc('date_published')->orderByDesc('id')->limit(1),
+                'posts' => fn ($posts) => $posts->orderByDesc('date_published')->orderByDesc('id')->limit(1),
             ])
-            ->withCount('posts as entries_count')
-            ->orderByDesc('id')
-            ->paginate(self::PER_PAGE, page: $page);
+            ->withCount('posts as entries_count');
 
+        if (str_starts_with($sort, 'last_')) {
+            $query->withMax('posts as last_published_at', 'date_published');
+        }
+
+        match ($sort) {
+            'last_desc' => $query->orderByDesc('last_published_at')->orderByDesc('id'),
+            'last_asc' => $query->orderBy('last_published_at')->orderBy('id'),
+            'mileage_desc' => $query->orderByDesc('odometer_km')->orderByDesc('id'),
+            'mileage_asc' => $query->orderBy('odometer_km')->orderBy('id'),
+            'entries_desc' => $query->orderByDesc('entries_count')->orderByDesc('id'),
+            'entries_asc' => $query->orderBy('entries_count')->orderBy('id'),
+            default => $query->orderByDesc('id'),
+        };
+
+        $journals = $query->paginate(self::PER_PAGE, page: $page);
         if ($journals->total() > 0 && $journals->currentPage() > $journals->lastPage()) {
             abort(404);
         }
@@ -44,17 +90,52 @@ class JournalsController extends Controller
             $journals->getCollection()->map(fn (Car $car): array => $this->present($car))
         );
 
-        $activeCars = Car::query()->whereHas('posts')->count();
-
         $tabs = [
-            ['label' => 'Все', 'count' => $journals->total(), 'href' => route('admin.journals'), 'active' => true],
-            ['label' => 'Активные', 'count' => $activeCars, 'disabled' => true],
+            ['label' => 'Все', 'count' => (clone $base)->count(), 'href' => route('admin.journals'), 'active' => true],
+            ['label' => 'Активные', 'count' => (clone $base)->whereHas('posts')->count(), 'disabled' => true],
             ['label' => 'На проверке', 'count' => 0, 'disabled' => true],
             ['label' => 'Скрытые', 'count' => 0, 'disabled' => true],
             ['label' => 'В архиве', 'count' => 0, 'disabled' => true],
         ];
 
-        return view('admin.journals.index', compact('journals', 'tabs'));
+        $params = array_filter([
+            'q' => $q,
+            'make' => $make,
+            'model' => $model,
+            'year' => $year > 0 ? $year : '',
+            'sort' => $filters['sort'] ?? '',
+        ], static fn ($value): bool => $value !== '' && $value !== null);
+
+        $pageUrlPattern = AdminQuery::pagePattern(route('admin.journals'), $params);
+        $firstPageUrl = AdminQuery::url(route('admin.journals'), $params);
+        $sortUrls = [
+            'last' => AdminQuery::sortUrl(route('admin.journals'), $params, $sort === 'last_desc' ? 'last_asc' : 'last_desc'),
+            'mileage' => AdminQuery::sortUrl(route('admin.journals'), $params, $sort === 'mileage_desc' ? 'mileage_asc' : 'mileage_desc'),
+            'entries' => AdminQuery::sortUrl(route('admin.journals'), $params, $sort === 'entries_desc' ? 'entries_asc' : 'entries_desc'),
+        ];
+        $makeOptions = Car::query()->whereNotNull('make')->where('make', '!=', '')->distinct()->orderBy('make')->pluck('make')->all();
+        $modelOptions = Car::query()->whereNotNull('model')->where('model', '!=', '')->distinct()->orderBy('model')->pluck('model')->all();
+        $yearOptions = Car::query()->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year')->all();
+        $hasFilters = $q !== '' || $make !== '' || $model !== '' || $year > 0;
+        $resetUrl = route('admin.journals');
+
+        return view('admin.journals.index', compact(
+            'journals',
+            'tabs',
+            'q',
+            'make',
+            'model',
+            'year',
+            'sort',
+            'makeOptions',
+            'modelOptions',
+            'yearOptions',
+            'pageUrlPattern',
+            'firstPageUrl',
+            'sortUrls',
+            'hasFilters',
+            'resetUrl',
+        ));
     }
 
     /**

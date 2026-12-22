@@ -76,32 +76,47 @@
     <section class="admin-card admin-moderation-card">
         <x-admin.tabs :tabs="$tabs" label="Разделы пользователей"/>
 
-        <div class="admin-filters" role="search" aria-label="Фильтры пользователей">
+        <form class="admin-filters" method="GET" action="{{ route($listRoute) }}" role="search" aria-label="Фильтры пользователей">
+            <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
-                <input type="search" placeholder="Поиск по имени или почте" aria-label="Поиск по имени или почте">
+                <input type="search" name="q" value="{{ $q }}" placeholder="Поиск по имени или почте" aria-label="Поиск по имени или почте">
             </label>
             <label class="admin-select">
-                <select aria-label="Роль">
-                    <option>Все роли</option>
+                <select name="role" aria-label="Роль" onchange="this.form.submit()">
+                    <option value="">Все роли</option>
+                    @foreach ($roleOptions as $roleKey => $roleLabel)
+                        <option value="{{ $roleKey }}" @selected($role === $roleKey)>{{ $roleLabel }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
             <label class="admin-select admin-select--lead">
                 <span class="admin-select__lead"><x-admin.icon name="calendar" :size="18"/></span>
-                <select aria-label="Дата регистрации">
-                    <option>Дата регистрации</option>
+                <select name="period" aria-label="Дата регистрации" onchange="this.form.submit()">
+                    @foreach ($periodOptions as $periodKey => $periodLabel)
+                        <option value="{{ $periodKey }}" @selected($period === $periodKey)>{{ $periodKey === '' ? 'Дата регистрации' : $periodLabel }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <button type="button" class="admin-btn admin-btn--secondary">
+            <button type="submit" class="admin-btn admin-btn--secondary">
                 <x-admin.icon name="sliders" :size="20"/>Фильтры
             </button>
-        </div>
+            @if ($hasFilters)
+                <a class="admin-btn admin-btn--secondary" href="{{ $resetUrl }}">Сбросить</a>
+            @endif
+        </form>
 
-        <div class="admin-bulk" data-admin-bulk hidden>
-            Выбрано: <span data-admin-count>0</span>
-        </div>
+        <form id="admin-users-bulk-form" class="admin-bulk" method="POST" action="{{ route('admin.users.bulk') }}" data-admin-bulk hidden>
+            @csrf
+            <span>Выбрано: <span data-admin-count>0</span></span>
+            <select name="action" aria-label="Массовое действие" required>
+                <option value="ban">Заблокировать</option>
+                <option value="unban">Разблокировать</option>
+            </select>
+            <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Применить</button>
+        </form>
 
         <div class="admin-table-wrap">
             <table class="admin-table admin-table--detailed admin-moderation-table admin-users-table">
@@ -112,13 +127,17 @@
                         </th>
                         <th scope="col">Пользователь</th>
                         <th scope="col">Роль</th>
-                        <th scope="col" class="admin-table__num">Посты</th>
+                        <th scope="col" class="admin-table__num">
+                            <a class="admin-table__sort" href="{{ $sortUrls['posts'] }}">Посты <x-admin.icon name="arrow-down" :size="16"/></a>
+                        </th>
                         <th scope="col" class="admin-table__num" aria-label="Комментарии">
                             <x-admin.icon name="message-square" :size="18"/>
                         </th>
-                        <th scope="col">Регистрация</th>
                         <th scope="col">
-                            <span class="admin-table__sort">Активность <x-admin.icon name="arrow-down" :size="16"/></span>
+                            <a class="admin-table__sort" href="{{ $sortUrls['registered'] }}">Регистрация <x-admin.icon name="arrow-down" :size="16"/></a>
+                        </th>
+                        <th scope="col">
+                            <a class="admin-table__sort" href="{{ $sortUrls['activity'] }}">Активность <x-admin.icon name="arrow-down" :size="16"/></a>
                         </th>
                         <th scope="col">Статус</th>
                         <th scope="col" class="admin-table__actions"><span class="admin-visually-hidden">Действия</span></th>
@@ -176,7 +195,9 @@
                         @endphp
                         <tr>
                             <td class="admin-table__check">
-                                <input type="checkbox" class="admin-check" data-admin-row-check aria-label="Выбрать пользователя {{ $displayName }}">
+                                <input type="checkbox" class="admin-check" data-admin-row-check
+                                       form="admin-users-bulk-form" name="ids[]" value="{{ data_get($userRow, 'id') }}"
+                                       aria-label="Выбрать пользователя {{ $displayName }}">
                             </td>
                             <td>
                                 <div class="admin-cell-main">
@@ -244,7 +265,7 @@
                 :current="$users->currentPage()"
                 :last="$users->lastPage()"
                 :url-pattern="$pageUrlPattern"
-                :urls="[1 => route($listRoute)]"
+                :urls="[1 => $firstPageUrl ?? route($listRoute)]"
             />
         @endif
     </section>

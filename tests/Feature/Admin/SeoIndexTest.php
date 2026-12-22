@@ -196,6 +196,83 @@ class SeoIndexTest extends TestCase
             ->assertSee('7–7 из 7');
     }
 
+    public function test_seo_search_type_indexation_and_errors_filters(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.seo', ['q' => 'Бортжурналы']))
+            ->assertOk()
+            ->assertSee('Бортжурналы владельцев авто — DriveIt')
+            ->assertDontSee('Поиск по сайту — DriveIt')
+            ->assertSee('1–1 из 1');
+
+        $this->get(route('admin.seo', ['q' => '/search']))
+            ->assertOk()
+            ->assertSee('Поиск по сайту — DriveIt')
+            ->assertDontSee('Бортжурналы владельцев авто — DriveIt');
+
+        $this->get(route('admin.seo', ['type' => 'home']))
+            ->assertOk()
+            ->assertSee('DriveIt — сообщество автомобилистов')
+            ->assertDontSee('Поиск по сайту — DriveIt')
+            ->assertSee('1–1 из 1');
+
+        $this->get(route('admin.seo', ['type' => 'content']))
+            ->assertOk()
+            ->assertSee('1–4 из 4')
+            ->assertDontSee('Поиск по сайту — DriveIt');
+
+        $this->get(route('admin.seo', ['type' => 'service']))
+            ->assertOk()
+            ->assertSee('Поиск по сайту — DriveIt')
+            ->assertDontSee('Бортжурналы владельцев авто — DriveIt')
+            ->assertSee('1–1 из 1');
+
+        $this->get(route('admin.seo', ['indexation' => 'denied']))
+            ->assertOk()
+            ->assertSee('Поиск по сайту — DriveIt')
+            ->assertSee('1–1 из 1');
+
+        $this->get(route('admin.seo', ['indexation' => 'allowed']))
+            ->assertOk()
+            ->assertSee('1–5 из 5')
+            ->assertDontSee('Поиск по сайту — DriveIt');
+
+        $this->get(route('admin.seo', ['errors' => 1]))
+            ->assertOk()
+            ->assertSee('1–3 из 3')
+            ->assertSee('Маршруты для автопутешествий — DriveIt')
+            ->assertSee('Публикации — DriveIt');
+
+        $this->get(route('admin.seo', ['q' => 'Публикации', 'errors' => 1]))
+            ->assertOk()
+            ->assertSee('1–2 из 2')
+            ->assertDontSee('Бортжурналы владельцев авто — DriveIt');
+
+        $response = $this->get(route('admin.seo', ['q' => 'Публикации', 'type' => 'content']));
+        $response->assertOk()
+            ->assertSee('name="q"', false)
+            ->assertSee('name="type"', false)
+            ->assertSee('name="indexation"', false)
+            ->assertViewHas('pageUrlPattern', fn (string $pattern): bool => str_contains($pattern, 'q=' . rawurlencode('Публикации'))
+                && str_contains($pattern, 'type=content')
+                && str_contains($pattern, 'page={page}'));
+    }
+
+    public function test_seo_flags_missing_title_as_error(): void
+    {
+        DB::table('seo')->insert([
+            'route_name' => 'page.about',
+            'title' => '',
+            'description' => 'Описание страницы о сайте',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.seo', ['q' => 'О сайте']));
+        $response->assertOk()
+            ->assertSee('Нет Title')
+            ->assertSee('1–1 из 1');
+    }
+
     private function xpath(string $html): DOMXPath
     {
         $document = new DOMDocument();
