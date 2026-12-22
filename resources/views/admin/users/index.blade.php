@@ -3,9 +3,9 @@
 @section('admin-title', 'Пользователи')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--primary">
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.users.create') }}">
         <x-admin.icon name="user-plus" :size="20"/>Добавить пользователя
-    </button>
+    </a>
 @endsection
 
 @section('content')
@@ -234,7 +234,7 @@
                             <td class="admin-table__actions">
                                 <div class="admin-table__actions-inner">
                                     <a class="admin-icon-btn"
-                                       href="{{ route('admin.user.show', ['username' => $username]) }}"
+                                       href="{{ route('admin.user.edit', ['username' => $username]) }}"
                                        aria-label="Редактировать пользователя">
                                         <x-admin.icon name="pencil" :size="20"/>
                                     </a>
