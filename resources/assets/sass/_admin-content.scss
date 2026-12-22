@@ -125,6 +125,7 @@ th.admin-content-count {
         align-items: center;
         gap: 12px;
         padding: 20px 24px 16px;
+        border-bottom: 1px solid var(--admin-border);
     }
 
     &__badge {
@@ -159,13 +160,6 @@ th.admin-content-count {
         gap: 12px;
         padding: 16px 24px;
         border-top: 1px solid var(--admin-border);
-    }
-}
-
-// Серая линия под шапкой таблицы категорий (цвет — токен палитры --admin-control-border).
-.admin-categories-table {
-    th {
-        border-bottom: 1px solid var(--admin-control-border);
     }
 }
 
