@@ -34,6 +34,8 @@ class Kernel extends ConsoleKernel
             ->everyMinute()->withoutOverlapping();
         $schedule->command('seo:write-robots')
             ->dailyAt('03:30')->withoutOverlapping();
+        $schedule->command('system:heartbeat')
+            ->everyMinute()->withoutOverlapping();
     }
 
     /**

@@ -62,11 +62,12 @@ final class AdminNav
             ['key' => 'settings', 'label' => 'Настройки', 'icon' => 'settings', 'route' => 'admin.settings', 'active' => ['admin.settings*']],
             ['key' => 'sessions', 'label' => 'Сеансы', 'icon' => 'monitor', 'route' => 'admin.sessions', 'active' => ['admin.sessions*']],
             ['key' => 'logs', 'label' => 'Журнал действий', 'icon' => 'file-check', 'route' => 'admin.logs', 'active' => ['admin.logs*']],
+            ['key' => 'system', 'label' => 'Состояние системы', 'icon' => 'bar-chart', 'route' => 'admin.system', 'active' => ['admin.system*']],
         ];
 
         $authUser = auth()->user();
         if ($authUser === null || ! $authUser->hasRole('admin')) {
-            $adminOnly = ['categories', 'pages', 'media', 'content', 'users', 'statistics', 'seo', 'settings', 'sessions', 'logs'];
+            $adminOnly = ['categories', 'pages', 'media', 'content', 'users', 'statistics', 'seo', 'settings', 'sessions', 'logs', 'system'];
             $items = array_values(array_filter(
                 $items,
                 static fn (array $item): bool => ! in_array($item['key'], $adminOnly, true),
