@@ -255,6 +255,7 @@ class CategoriesAdminTest extends TestCase
         $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*width:\s*100%;/s', $sass);
         $this->assertMatchesRegularExpression('/\.admin-category-form\s*\{[^}]*margin-bottom:\s*32px;/s', $sass);
         $this->assertMatchesRegularExpression('/&__head\s*\{[^}]*border-bottom:\s*1px solid var\(--admin-border\);/s', $sass);
+        $this->assertMatchesRegularExpression('/&__head\s*\{[^}]*margin-bottom:\s*16px;/s', $sass);
         $this->assertMatchesRegularExpression('/&__grid\s*\{[^}]*\.admin-row-2\s*\{[^}]*gap:\s*24px;[^}]*\}/s', $sass);
         $adminSass = (string) file_get_contents(resource_path('assets/sass/_admin.scss'));
         $this->assertMatchesRegularExpression('/\.admin-row-2\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/s', $adminSass);
