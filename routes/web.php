@@ -289,6 +289,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::get('/notifications', [SettingsController::class, 'notifications'])->name('admin.settings.notifications');
         Route::get('/security', [SettingsController::class, 'security'])->name('admin.settings.security');
         Route::get('/integrations', [SettingsController::class, 'integrations'])->name('admin.settings.integrations');
+        Route::post('/test-mail', [SettingsController::class, 'testMail'])->name('admin.settings.test-mail');
+        Route::post('/{tab}', [SettingsController::class, 'update'])
+            ->whereIn('tab', ['general', 'publications', 'moderation', 'notifications', 'security', 'integrations'])
+            ->name('admin.settings.update');
     });
 });
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\User;
+use App\Services\SettingsService;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
@@ -24,9 +26,53 @@ abstract class UserNotification extends Notification
      *
      * @return list<string>
      */
+    /** Событие из матрицы уведомлений (настройки → Уведомления). */
+    protected const EVENT_KEYS = [
+        PostCommentPublished::class => 'member_comment',
+        CommentReplyPublished::class => 'member_reply',
+        NewReportNotification::class => 'moderator_report',
+        ModeratorPostReviewNotification::class => 'moderator_post_review',
+        ModeratorCommentReviewNotification::class => 'moderator_comment_review',
+        ModeratorSpamNotification::class => 'moderator_spam',
+    ];
+
+    protected function eventKey(): ?string
+    {
+        return self::EVENT_KEYS[static::class] ?? null;
+    }
+
     public function via(object $notifiable): array
     {
-        return ['database', 'broadcast'];
+        $key = $this->eventKey();
+        if ($key === null) {
+            return ['database', 'broadcast'];
+        }
+
+        $settings = app(SettingsService::class);
+        $channels = [];
+        if ($settings->get('notifications.' . $key . '_site', true)) {
+            $channels[] = 'database';
+            $channels[] = 'broadcast';
+        }
+        if ($settings->get('notifications.' . $key . '_mail', false)) {
+            $channels[] = 'mail';
+        }
+
+        return $channels;
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $message = (new MailMessage)
+            ->subject($this->title($notifiable))
+            ->line($this->body($notifiable));
+
+        $url = $this->url($notifiable);
+        if ($url !== null) {
+            $message->action('Открыть', $url);
+        }
+
+        return $message;
     }
 
     /** Заголовок строки в меню и на странице уведомлений. */

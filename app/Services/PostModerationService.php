@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Notifications\ModeratorPostReviewNotification;
 use App\Notifications\PostModerationResult;
 use App\Post;
 use App\PostModeration;
@@ -16,8 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class PostModerationService
 {
-    public function __construct(private readonly ModerationLogService $logs)
-    {
+    public function __construct(
+        private readonly ModerationLogService $logs,
+        private readonly SettingsService $settings,
+    ) {
     }
 
     public function submit(Post $post, ?User $moderator = null): void
@@ -36,6 +39,7 @@ class PostModerationService
             'action' => 'submitted',
         ]);
         $this->logs->log('post.submitted', $post, $moderator);
+        $this->notifyModerators($post);
     }
 
     public function approve(Post $post, User $moderator, ?string $reason = null): void
@@ -114,6 +118,7 @@ class PostModerationService
             'action' => 'resubmitted',
         ]);
         $this->logs->log('post.resubmitted', $post);
+        $this->notifyModerators($post);
     }
 
     /**
@@ -148,8 +153,24 @@ class PostModerationService
     {
         $author = $post->user;
 
-        if ($author !== null) {
-            $author->notify(new PostModerationResult($post, $result, $reason));
+        if ($author === null) {
+            return;
         }
+
+        if (! (bool) $this->settings->get('moderation.reject_reason', true) && in_array($result, ['rejected', 'revision'], true)) {
+            $reason = null;
+        }
+
+        $author->notify(new PostModerationResult($post, $result, $reason));
+    }
+
+    private function notifyModerators(Post $post): void
+    {
+        $notification = new ModeratorPostReviewNotification($post);
+
+        User::query()
+            ->whereHas('roles', fn ($roles) => $roles->whereIn('name', ['admin', 'moderator']))
+            ->get()
+            ->each(fn (User $staff) => $staff->notify($notification));
     }
 }

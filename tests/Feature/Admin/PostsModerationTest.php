@@ -157,7 +157,7 @@ class PostsModerationTest extends TestCase
         $category = \App\Category::factory()->create(['name' => 'repair', 'displayname' => 'Ремонт', 'has_child' => false]);
         $data = [
             'name' => 'Запись автора',
-            'body' => '<p>Проверка тормозов</p>',
+            'body' => '<p>Проверка тормозов и подготовка автомобиля к сезону: подробный рассказ о том, что стоит проверить до первой поездки.</p>',
             'caption' => '<p>Анонс</p>',
             'category' => $category->id,
             'image_path' => 'https://example.com/cover.jpg',

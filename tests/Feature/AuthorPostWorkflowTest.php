@@ -23,7 +23,7 @@ class AuthorPostWorkflowTest extends TestCase
         $category = Category::factory()->create(['name' => 'brakes', 'displayname' => 'Тормоза', 'has_child' => false, 'parent_id' => $parent->id]);
         $data = [
             'name' => 'Авторский пост',
-            'body' => '<p>Проверка <strong>тормозов</strong></p><script>alert(1)</script>',
+            'body' => '<p>Проверка <strong>тормозов</strong> — подробная инструкция о том, как подготовить автомобиль к сезону и не допустить типичных ошибок.</p><script>alert(1)</script>',
             'caption' => '<p>Краткий анонс</p>',
             'category' => $category->id,
             'image_path' => 'https://example.com/brakes.jpg',
@@ -88,7 +88,7 @@ class AuthorPostWorkflowTest extends TestCase
         $category = Category::factory()->create(['name' => 'trips', 'displayname' => 'Поездки', 'has_child' => false]);
         $data = [
             'name' => 'Черновик',
-            'body' => '<p>Текст поста</p>',
+            'body' => '<p>Текст поста о поездке на выходные: маршрут, остановки, расход топлива и советы, которые пригодятся каждому водителю.</p>',
             'caption' => 'Анонс',
             'category' => $category->id,
             'image_path' => 'https://example.com/trip.jpg',

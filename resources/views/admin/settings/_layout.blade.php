@@ -3,8 +3,8 @@
 @section('admin-title', 'Настройки')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--secondary">Отмена</button>
-    <button type="button" class="admin-btn admin-btn--primary">
+    <button type="button" class="admin-btn admin-btn--secondary" onclick="window.history.back()">Отмена</button>
+    <button type="submit" form="settings-form" class="admin-btn admin-btn--primary">
         <x-admin.icon name="check" :size="20"/>
         Сохранить изменения
     </button>
@@ -29,6 +29,9 @@
 
     <section class="admin-card admin-settings-card">
         <x-admin.tabs :tabs="$settingsTabs" label="Настройки"/>
-        @yield('settings-content')
+        <form id="settings-form" method="POST" action="{{ route('admin.settings.update', ['tab' => $currentTab ?? 'general']) }}" enctype="multipart/form-data">
+            @csrf
+            @yield('settings-content')
+        </form>
     </section>
 @endsection

@@ -6,6 +6,7 @@ use App\Http\Requests\AuthorPostRequest;
 use App\Post;
 use App\Services\AuthorPostService;
 use App\Services\CategoryService;
+use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,6 +16,7 @@ class AuthorPostController extends Controller
     public function __construct(
         private readonly AuthorPostService $posts,
         private readonly CategoryService $categories,
+        private readonly SettingsService $settings,
     ) {
     }
 
@@ -27,25 +29,31 @@ class AuthorPostController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $this->ensureCanPublish($request);
+
         return $this->editor();
     }
 
     public function store(AuthorPostRequest $request): RedirectResponse
     {
+        $this->ensureCanPublish($request);
         $post = $this->posts->save($request->user(), null, $request->validated());
 
         return $this->saved($request, $post);
     }
 
-    public function edit(string $username, Post $post): View
+    public function edit(Request $request, string $username, Post $post): View
     {
+        $this->ensureCanEdit($request);
+
         return $this->editor($post);
     }
 
     public function update(AuthorPostRequest $request, string $username, Post $post): RedirectResponse
     {
+        $this->ensureCanEdit($request);
         $saved = $this->posts->save($request->user(), $post, $request->validated());
 
         return $this->saved($request, $saved);
@@ -53,6 +61,10 @@ class AuthorPostController extends Controller
 
     public function unpublish(Request $request, string $username, Post $post): RedirectResponse
     {
+        if (! $this->settings->get('publications.unpublish_own', true) && ! $request->user()->hasRole('admin')) {
+            abort(403, 'Снятие публикаций отключено в настройках.');
+        }
+
         $this->posts->unpublish($request->user(), $post);
 
         return redirect()->route('user.posts.edit', [$username, $post])
@@ -69,8 +81,25 @@ class AuthorPostController extends Controller
             'categories' => $this->categories->getCategoriesForPostForm(),
             'selectedCategoryId' => $post === null ? null
                 : $this->categories->getSelectedCategoryId($post->categories),
+            'defaultPublication' => (string) $this->settings->get('publications.default_state', 'now'),
+            'scheduledAllowed' => (bool) $this->settings->get('publications.scheduled', true),
             'seo' => $this->seo($post === null ? 'Новый пост' : 'Редактирование поста'),
         ]);
+    }
+
+    private function ensureCanPublish(Request $request): void
+    {
+        $publisher = (string) $this->settings->get('publications.publisher', 'verified');
+        if ($publisher === 'admins' && ! $request->user()->hasRole('admin')) {
+            abort(403, 'Публикация записей ограничена администраторами.');
+        }
+    }
+
+    private function ensureCanEdit(Request $request): void
+    {
+        if (! $this->settings->get('publications.edit_own', true) && ! $request->user()->hasRole('admin')) {
+            abort(403, 'Редактирование записей отключено в настройках.');
+        }
     }
 
     private function saved(Request $request, Post $post): RedirectResponse

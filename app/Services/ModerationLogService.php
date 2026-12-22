@@ -18,6 +18,10 @@ class ModerationLogService
      */
     public function log(string $action, ?Model $subject = null, ?User $moderator = null, array $details = []): void
     {
+        if (! app(SettingsService::class)->get('security.log_admin', true)) {
+            return;
+        }
+
         ModerationLog::create([
             'moderator_id' => $moderator?->id,
             'action' => $action,

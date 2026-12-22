@@ -9,10 +9,10 @@
             <div class="admin-field">
                 <label class="admin-field__label" for="moderation-post-rule">Какие записи проверять</label>
                 <div class="admin-select">
-                    <select id="moderation-post-rule">
-                        <option value="first" selected>Первую запись каждого автора</option>
-                        <option value="all">Все записи</option>
-                        <option value="none">Не проверять</option>
+                    <select id="moderation-post-rule" name="moderation_post_rule">
+                        <option value="first" @selected($values['moderation.post_rule'] === 'first')>Первую запись каждого автора</option>
+                        <option value="all" @selected($values['moderation.post_rule'] === 'all')>Все записи</option>
+                        <option value="none" @selected($values['moderation.post_rule'] === 'none')>Не проверять</option>
                     </select>
                     <x-admin.icon name="chevron-down" :size="18"/>
                 </div>
@@ -22,14 +22,14 @@
                 <div class="admin-switch-row__text">
                     <span class="admin-switch-row__label">Проверять повторно после правок</span>
                 </div>
-                <x-admin.switch name="moderation_recheck_posts" :checked="false" label="Проверять повторно после правок"/>
+                <x-admin.switch name="moderation_recheck_posts" :checked="$values['moderation.recheck_posts']" label="Проверять повторно после правок"/>
             </div>
 
             <div class="admin-switch-row">
                 <div class="admin-switch-row__text">
                     <span class="admin-switch-row__label">Сообщать автору причину отказа</span>
                 </div>
-                <x-admin.switch name="moderation_reject_reason" :checked="true" label="Сообщать автору причину отказа"/>
+                <x-admin.switch name="moderation_reject_reason" :checked="$values['moderation.reject_reason']" label="Сообщать автору причину отказа"/>
             </div>
         </section>
 
@@ -43,28 +43,27 @@
                 <div class="admin-switch-row__text">
                     <span class="admin-switch-row__label">Блокировать повторные сообщения</span>
                 </div>
-                <x-admin.switch name="moderation_block_repeats" :checked="true" label="Блокировать повторные сообщения"/>
+                <x-admin.switch name="moderation_block_repeats" :checked="$values['moderation.block_repeats']" label="Блокировать повторные сообщения"/>
             </div>
 
             <div class="admin-field">
                 <label class="admin-field__label" for="moderation-comment-interval">Интервал между комментариями</label>
                 <div class="admin-input-wrap admin-input-wrap--unit">
-                    <input class="admin-input" id="moderation-comment-interval" type="text" inputmode="numeric" value="30">
+                    <input class="admin-input" id="moderation-comment-interval" name="moderation_comment_interval" type="text" inputmode="numeric" value="{{ $values['moderation.comment_interval'] }}">
                     <span class="admin-input-wrap__unit">секунд</span>
                 </div>
             </div>
 
             <div class="admin-field">
                 <span class="admin-field__label">Стоп-слова</span>
+                <input class="admin-input" id="moderation-stop-words" name="moderation_stop_words" type="text" value="{{ implode(', ', $values['moderation.stop_words']) }}" aria-label="Стоп-слова через запятую">
                 <div class="admin-chips">
-                    <span class="admin-chip">
-                        казино
-                        <button type="button" aria-label="Удалить слово «казино»"><x-admin.icon name="x" :size="14"/></button>
-                    </span>
-                    <span class="admin-chip">
-                        быстрый заработок
-                        <button type="button" aria-label="Удалить слово «быстрый заработок»"><x-admin.icon name="x" :size="14"/></button>
-                    </span>
+                    @foreach ($values['moderation.stop_words'] as $word)
+                        <span class="admin-chip">
+                            {{ $word }}
+                            <button type="button" aria-label="Удалить слово «{{ $word }}»"><x-admin.icon name="x" :size="14"/></button>
+                        </span>
+                    @endforeach
                 </div>
                 <p class="admin-field__hint">Совпадения отправляются на проверку.</p>
             </div>
@@ -81,10 +80,10 @@
             <div class="admin-field">
                 <label class="admin-field__label" for="moderation-comment-rule">Какие комментарии проверять</label>
                 <div class="admin-select">
-                    <select id="moderation-comment-rule">
-                        <option value="first3" selected>Первые 3 комментария участника</option>
-                        <option value="all">Все комментарии</option>
-                        <option value="links">Только со ссылками</option>
+                    <select id="moderation-comment-rule" name="moderation_comment_rule">
+                        <option value="first3" @selected($values['moderation.comment_rule'] === 'first3')>Первые 3 комментария участника</option>
+                        <option value="all" @selected($values['moderation.comment_rule'] === 'all')>Все комментарии</option>
+                        <option value="links" @selected($values['moderation.comment_rule'] === 'links')>Только со ссылками</option>
                     </select>
                     <x-admin.icon name="chevron-down" :size="18"/>
                 </div>
@@ -94,14 +93,14 @@
                 <div class="admin-switch-row__text">
                     <span class="admin-switch-row__label">Проверять комментарии со ссылками</span>
                 </div>
-                <x-admin.switch name="moderation_check_links" :checked="true" label="Проверять комментарии со ссылками"/>
+                <x-admin.switch name="moderation_check_links" :checked="$values['moderation.check_links']" label="Проверять комментарии со ссылками"/>
             </div>
 
             <div class="admin-switch-row">
                 <div class="admin-switch-row__text">
                     <span class="admin-switch-row__label">Проверять после редактирования</span>
                 </div>
-                <x-admin.switch name="moderation_recheck_comments" :checked="false" label="Проверять после редактирования"/>
+                <x-admin.switch name="moderation_recheck_comments" :checked="$values['moderation.recheck_comments']" label="Проверять после редактирования"/>
             </div>
         </section>
 
@@ -115,16 +114,16 @@
                 <div class="admin-switch-row__text">
                     <span class="admin-switch-row__label">Принимать жалобы от участников</span>
                 </div>
-                <x-admin.switch name="moderation_accept_reports" :checked="true" label="Принимать жалобы от участников"/>
+                <x-admin.switch name="moderation_accept_reports" :checked="$values['moderation.accept_reports']" label="Принимать жалобы от участников"/>
             </div>
 
             <div class="admin-field">
                 <label class="admin-field__label" for="moderation-report-action">Действие при поступлении жалоб</label>
                 <div class="admin-select">
-                    <select id="moderation-report-action">
-                        <option value="review" selected>Отправить на проверку</option>
-                        <option value="hide">Скрыть автоматически</option>
-                        <option value="notify">Уведомить модератора</option>
+                    <select id="moderation-report-action" name="moderation_report_action">
+                        <option value="review" @selected($values['moderation.report_action'] === 'review')>Отправить на проверку</option>
+                        <option value="hide" @selected($values['moderation.report_action'] === 'hide')>Скрыть автоматически</option>
+                        <option value="notify" @selected($values['moderation.report_action'] === 'notify')>Уведомить модератора</option>
                     </select>
                     <x-admin.icon name="chevron-down" :size="18"/>
                 </div>
@@ -133,7 +132,7 @@
             <div class="admin-field">
                 <label class="admin-field__label" for="moderation-report-threshold">Порог срабатывания</label>
                 <div class="admin-input-wrap admin-input-wrap--unit">
-                    <input class="admin-input" id="moderation-report-threshold" type="text" inputmode="numeric" value="3">
+                    <input class="admin-input" id="moderation-report-threshold" name="moderation_report_threshold" type="text" inputmode="numeric" value="{{ $values['moderation.report_threshold'] }}">
                     <span class="admin-input-wrap__unit">жалобы</span>
                 </div>
                 <p class="admin-field__hint">Учитываются жалобы от разных участников.</p>

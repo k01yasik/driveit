@@ -40,13 +40,28 @@ final class CachedCommentRepository implements CommentRepositoryInterface, Cache
         DB::afterCommit(CachedPostRepository::invalidateListings(...));
     }
 
-    public function updateMessage(int $id, string $message): void
+    public function updateMessage(int $id, string $message, bool $resetModeration = true): void
     {
         $postId = $this->getById($id)['post_id'];
-        $this->commentRepository->updateMessage($id, $message);
+        $this->commentRepository->updateMessage($id, $message, $resetModeration);
         DB::afterCommit(CachedPostRepository::invalidateListings(...));
         $this->clearCache($id);
         Cache::forget("comments_for_post_{$postId}");
+    }
+
+    public function countByUser(int $userId): int
+    {
+        return $this->commentRepository->countByUser($userId);
+    }
+
+    public function lastCommentAt(int $userId): ?string
+    {
+        return $this->commentRepository->lastCommentAt($userId);
+    }
+
+    public function hasRecentDuplicate(int $userId, string $message, int $minutes): bool
+    {
+        return $this->commentRepository->hasRecentDuplicate($userId, $message, $minutes);
     }
 
     public function toggleVerification(int $id): void

@@ -27,6 +27,7 @@ class CommentLifecycleTest extends TestCase
         DB::table('profiles')->insert(['user_id' => $userId, 'avatar' => '/avatar.png', 'public' => true]);
         $this->author = User::findOrFail($userId);
         $this->postId = $this->insertPost('comment-thread');
+        app(\App\Services\SettingsService::class)->setMany(['moderation.comment_interval' => 0]);
     }
 
     public function test_guest_cannot_create_or_moderate_comments(): void

@@ -22,8 +22,9 @@ class CommentServiceTest extends TestCase
         $this->commentRepository = $this->createMock(CommentRepositoryInterface::class);
         $this->commentService = new CommentService(
             $this->commentRepository,
-            new \App\Services\CommentModerationPolicy(),
+            new \App\Services\CommentModerationPolicy(new \App\Services\SettingsService()),
             $this->createStub(\App\Services\CommentModerationService::class),
+            new \App\Services\SettingsService(),
         );
     }
 

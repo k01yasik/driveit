@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Comment;
 use App\Notifications\CommentReplyPublished;
+use App\Notifications\ModeratorCommentReviewNotification;
+use App\Notifications\ModeratorSpamNotification;
 use App\Notifications\PostCommentPublished;
 use App\Repositories\Interfaces\CommentRepositoryInterface;
 use App\User;
@@ -53,6 +55,22 @@ class CommentModerationService
         }
 
         return true;
+    }
+
+    public function notifyModeratorsIfNeeded(Comment $comment, string $status, ?string $reason = null): void
+    {
+        if ($status === Comment::STATUS_SPAM) {
+            $notification = new ModeratorSpamNotification($comment, $reason);
+        } elseif ($reason !== null) {
+            $notification = new ModeratorCommentReviewNotification($comment, $reason);
+        } else {
+            return;
+        }
+
+        User::query()
+            ->whereHas('roles', fn ($roles) => $roles->whereIn('name', ['admin', 'moderator']))
+            ->get()
+            ->each(fn (User $staff) => $staff->notify($notification));
     }
 
     public function notifyPublished(Comment $comment): void
