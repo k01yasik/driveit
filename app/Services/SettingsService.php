@@ -128,6 +128,12 @@ class SettingsService
             'integrations.recaptcha_secret' => '',
             'integrations.recaptcha_registration' => true,
             'integrations.recaptcha_suspicious' => true,
+
+            // SEO
+            'seo.sitemap_posts' => true,
+            'seo.sitemap_categories' => true,
+            'seo.sitemap_static' => true,
+            'seo.robots_txt' => "User-agent: *\nDisallow: /\nsitemap: https://driveit.site/sitemap.xml",
         ];
     }
 

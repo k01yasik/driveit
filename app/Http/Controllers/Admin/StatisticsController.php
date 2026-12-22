@@ -14,6 +14,7 @@ use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StatisticsController extends Controller
 {
@@ -38,6 +39,71 @@ class StatisticsController extends Controller
 
     public function index(Request $request, GoogleAnalyticsService $googleAnalyticsService): View
     {
+        return view('admin.statistics.index', $this->buildReport($request, $googleAnalyticsService));
+    }
+
+    public function export(Request $request, GoogleAnalyticsService $googleAnalyticsService): StreamedResponse
+    {
+        $data = $this->buildReport($request, $googleAnalyticsService);
+        $filename = 'statistics-'
+            . $data['period']['start']->format('Y-m-d') . '-'
+            . $data['period']['end']->format('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($data): void {
+            $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
+            fwrite($out, "\xEF\xBB\xBF");
+            $put = static function (array $row) use ($out): void {
+                fputcsv($out, $row, ';');
+            };
+
+            $put(['Период', $data['periodLabel']]);
+            $put([]);
+            $put(['Показатель', 'Значение', 'Изменение']);
+            foreach ($data['kpi'] as $item) {
+                $put([$item['label'], $item['value'], $item['delta']]);
+            }
+
+            $put([]);
+            $put(['Посещаемость', 'Пользователи', 'Предыдущий период']);
+            foreach (($data['attendance']['labels'] ?? []) as $index => $label) {
+                $put([
+                    $label,
+                    $data['attendance']['current'][$index] ?? '',
+                    $data['attendance']['previous'][$index] ?? '',
+                ]);
+            }
+
+            $put([]);
+            $put(['Источник трафика', 'Доля, %']);
+            foreach ($data['trafficSources'] as $source) {
+                $put([$source['label'], $source['percent']]);
+            }
+
+            $put([]);
+            $put(['Устройство', 'Доля, %']);
+            foreach ($data['devices'] as $device) {
+                $put([$device['label'], $device['percent']]);
+            }
+
+            $put([]);
+            $put(['Популярные публикации', 'Тип', 'Просмотры', 'Лайки', 'Комментарии']);
+            foreach ($data['popularPosts'] as $post) {
+                $put([$post['title'], $post['type'], $post['views'], $post['likes'], $post['comments']]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildReport(Request $request, GoogleAnalyticsService $googleAnalyticsService): array
+    {
+
         $period = AnalyticsPeriod::resolve($request->query('period'));
         $analytics = $googleAnalyticsService->getDashboardData($period['start'], $period['end']);
         $attendance = AttendanceChart::build($analytics);
@@ -61,6 +127,13 @@ class StatisticsController extends Controller
                 'delta' => AnalyticsPeriod::delta($current['views'] ?? null, $previous['views'] ?? null),
                 'icon' => 'eye',
                 'tone' => 'blue',
+            ],
+            [
+                'label' => 'Сеансы',
+                'value' => AnalyticsPeriod::number($current['sessions'] ?? null),
+                'delta' => AnalyticsPeriod::delta($current['sessions'] ?? null, $previous['sessions'] ?? null),
+                'icon' => 'bar-chart',
+                'tone' => 'green',
             ],
             [
                 'label' => 'Новые участники',
@@ -88,19 +161,19 @@ class StatisticsController extends Controller
         $periods = AnalyticsPeriod::options();
         $periodLabel = AnalyticsPeriod::label($period['start'], $period['end']);
 
-        return view('admin.statistics.index', compact(
-            'analytics',
-            'attendance',
-            'kpi',
-            'trafficSources',
-            'trafficSummary',
-            'popularPosts',
-            'devices',
-            'period',
-            'periods',
-            'periodLabel',
-        ));
-    }
+        return [
+            'analytics' => $analytics,
+            'attendance' => $attendance,
+            'kpi' => $kpi,
+            'trafficSources' => $trafficSources,
+            'trafficSummary' => $trafficSummary,
+            'popularPosts' => $popularPosts,
+            'devices' => $devices,
+            'period' => $period,
+            'periods' => $periods,
+            'periodLabel' => $periodLabel,
+        ];
+        }
 
     /**
      * @param list<array{label:string,value:int}> $rows

@@ -278,12 +278,26 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
     Route::post('/reports/{report}/confirm', [ReportsController::class, 'confirm'])->whereNumber('report')->name('admin.reports.confirm');
     Route::post('/reports/{report}/reject', [ReportsController::class, 'reject'])->whereNumber('report')->name('admin.reports.reject');
     Route::get('/statistics', [StatisticsController::class, 'index'])->name('admin.statistics');
+    Route::get('/statistics/export', [StatisticsController::class, 'export'])->name('admin.statistics.export');
 
     // SEO
     Route::prefix('seo')->group(function () {
         Route::get('/', [SeoController::class, 'index'])->name('admin.seo');
         Route::get('/create', [SeoController::class, 'create'])->name('seo.create');
         Route::post('/', [SeoController::class, 'store'])->name('seo.store');
+        Route::get('/templates', [SeoController::class, 'templates'])->name('admin.seo.templates');
+        Route::post('/templates', [SeoController::class, 'updateTemplates'])->name('admin.seo.templates.update');
+        Route::get('/redirects', [SeoController::class, 'redirects'])->name('admin.seo.redirects');
+        Route::post('/redirects', [SeoController::class, 'storeRedirect'])->name('admin.seo.redirects.store');
+        Route::post('/redirects/{id}/toggle', [SeoController::class, 'toggleRedirect'])->whereNumber('id')->name('admin.seo.redirects.toggle');
+        Route::delete('/redirects/{id}', [SeoController::class, 'destroyRedirect'])->whereNumber('id')->name('admin.seo.redirects.destroy');
+        Route::get('/sitemap', [SeoController::class, 'sitemap'])->name('admin.seo.sitemap');
+        Route::post('/sitemap', [SeoController::class, 'updateSitemap'])->name('admin.seo.sitemap.update');
+        Route::post('/sitemap/check', [SeoController::class, 'checkSitemap'])->name('admin.seo.sitemap.check');
+        Route::get('/robots', [SeoController::class, 'robots'])->name('admin.seo.robots');
+        Route::post('/robots', [SeoController::class, 'updateRobots'])->name('admin.seo.robots.update');
+        Route::post('/robots/{id}/restore', [SeoController::class, 'restoreRobots'])->whereNumber('id')->name('admin.seo.robots.restore');
+        Route::post('/check', [SeoController::class, 'check'])->name('admin.seo.check');
         Route::get('/{id}', [SeoController::class, 'show'])->whereNumber('id')->name('seo.show');
         Route::get('/{id}/edit', [SeoController::class, 'edit'])->whereNumber('id')->name('seo.edit');
         Route::put('/{id}', [SeoController::class, 'update'])->whereNumber('id')->name('seo.update');
@@ -317,7 +331,7 @@ Route::get('/amp/{slug}', [AmpController::class, 'show'])->name('amp.show');
 Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::get('/turbo.rss', [TurboController::class, 'index']);
-Route::get('/sitemap.xml', [SitemapController::class, 'index']);
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // 404
 Route::fallback([PageController::class, 'notFound']);

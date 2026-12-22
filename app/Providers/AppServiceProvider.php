@@ -10,6 +10,7 @@ use App\Services\Interfaces\ImageProcessorInterface;
 use App\Services\Storage\LocalImageStorage;
 use App\Observers\CommentObserver;
 use App\Observers\PostObserver;
+use App\Observers\PostSlugObserver;
 use App\Observers\ProfileObserver;
 use App\Observers\RatingObserver;
 use App\Observers\RipObserver;
@@ -43,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
 
         Rating::observe(RatingObserver::class);
         Post::observe(PostObserver::class);
+        Post::observe(PostSlugObserver::class);
         Comment::observe(CommentObserver::class);
         Rip::observe(RipObserver::class);
         User::observe(UserObserver::class);

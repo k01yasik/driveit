@@ -44,7 +44,7 @@ class UserPageController extends Controller
 
     public function index(Request $request, string $username)
     {
-        $seo = $this->seoService->getSeoData($request, $username);
+        $seo = $this->seoService->forProfile($username, $this->seoService->getSeoData($request));
         $profileUser = $request->attributes->get('profileUser');
         $sort = (string) $request->query('sort', 'newest');
         if (!array_key_exists($sort, self::SORTS)) {

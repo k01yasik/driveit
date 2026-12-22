@@ -67,7 +67,6 @@ class SeoIndexTest extends TestCase
             ->assertSee('Все типы страниц')
             ->assertSee('Индексация')
             ->assertSee('С ошибками')
-            ->assertSee('admin-tabs__item is-disabled', false)
             ->assertSee('admin-tabs__item is-active', false)
             ->assertSee('href="' . route('admin.seo') . '"', false)
             ->assertSee('admin-seo-errors-count', false);
