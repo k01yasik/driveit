@@ -37,6 +37,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\UpdateLastSeen::class,
             // последним в группе: сессия уже стартовала (в контекст попадёт user_id),
             // а ошибки ответов — 404 из Route::fallback и 403 из middleware — видны здесь
             \App\Http\Middleware\LogHttpErrors::class,

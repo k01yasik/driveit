@@ -90,6 +90,27 @@ class CommentsTest extends TestCase
             ->assertSee('<span class="admin-tabs__count">1</span>', false);
     }
 
+    public function test_comments_published_tab_shows_only_published_comments(): void
+    {
+        $this->seedComment('Опубликованный комментарий', true, $this->author, '2026-12-20 12:00:00');
+        $this->seedComment('Комментарий на проверке', false, $this->secondAuthor, '2026-12-20 12:10:00');
+
+        $response = $this->actingAs($this->admin)->get(route('admin.comments.published'));
+
+        $response->assertOk()
+            ->assertSee('Опубликованный комментарий')
+            ->assertDontSee('Комментарий на проверке')
+            ->assertSeeInOrder([
+                'href="' . route('admin.comments.published') . '"',
+                'admin-tabs__item is-active',
+            ], false)
+            ->assertSee('1–1 из 1');
+
+        $this->actingAs($this->admin)->get(route('admin.comments'))
+            ->assertOk()
+            ->assertSee('href="' . route('admin.comments.published') . '"', false);
+    }
+
     public function test_comments_index_paginates_and_keeps_prev_link_on_first_page(): void
     {
         config(['pagination.comments_per_page' => 1]);

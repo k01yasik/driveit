@@ -3,11 +3,20 @@
 @section('admin-title', 'Обзор')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--secondary admin-period-btn" aria-label="Период: за 7 дней">
-        <x-admin.icon name="calendar" :size="20"/>
-        <span>За 7 дней</span>
-        <x-admin.icon name="chevron-down" :size="16" class="admin-btn__chevron"/>
-    </button>
+    <form method="GET" action="{{ route('admin.index') }}" class="admin-period-form">
+        <div class="admin-select admin-select--lead admin-period-select">
+            <span class="admin-select__lead" aria-hidden="true">
+                <x-admin.icon name="calendar" :size="20"/>
+            </span>
+            <select name="period" aria-label="Период отчёта" onchange="this.form.submit()">
+                @foreach ($periods as $days => $label)
+                    <option value="{{ $days }}" @selected($period['days'] === $days)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <x-admin.icon name="chevron-down" :size="18"/>
+        </div>
+        <noscript><button type="submit" class="admin-btn admin-btn--secondary">Показать</button></noscript>
+    </form>
     <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
         <x-admin.icon name="plus" :size="20"/>
         <span>Создать пост</span>
@@ -40,11 +49,11 @@
                     <div class="admin-chart-legend">
                         <span class="admin-chart-legend__item">
                             <span class="admin-chart-legend__dot admin-chart-legend__dot--current" aria-hidden="true"></span>
-                            Эта неделя
+                            {{ $period['days'] <= 7 ? 'Эта неделя' : 'Текущий период' }}
                         </span>
                         <span class="admin-chart-legend__item">
                             <span class="admin-chart-legend__dot" aria-hidden="true"></span>
-                            Прошлая
+                            {{ $period['days'] <= 7 ? 'Прошлая' : 'Предыдущий период' }}
                         </span>
                     </div>
                 </div>
@@ -109,12 +118,12 @@
                 </div>
 
                 <ul class="admin-post-list">
-                    @foreach ($recentPosts as $post)
+                    @forelse ($recentPosts as $post)
                         <li class="admin-post-row">
-                            <img class="admin-post-row__thumb" src="{{ asset('images/admin/' . $post['image']) }}"
+                            <img class="admin-post-row__thumb" src="{{ $post['image'] }}"
                                  width="127" height="53" alt="" loading="lazy">
                             <div class="admin-post-row__main">
-                                <span class="admin-post-row__title">{{ $post['title'] }}</span>
+                                <a class="admin-post-row__title" href="{{ $post['url'] }}">{{ $post['title'] }}</a>
                                 <span class="admin-post-row__author">{{ $post['author'] }}</span>
                             </div>
                             <div class="admin-post-row__meta">
@@ -125,13 +134,15 @@
                                         <x-admin.icon name="more-horizontal" :size="20"/>
                                     </summary>
                                     <div class="admin-menu__panel">
-                                        <a class="admin-menu__item" href="{{ route('admin.posts') }}">Открыть в публикациях</a>
+                                        <a class="admin-menu__item" href="{{ $post['url'] }}">Открыть в публикациях</a>
                                         <a class="admin-menu__item" href="{{ route('admin.posts.create') }}">Создать похожий пост</a>
                                     </div>
                                 </details>
                             </div>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="admin-post-row"><span class="admin-empty-cell">Публикаций пока нет</span></li>
+                    @endforelse
                 </ul>
             </section>
 
@@ -145,19 +156,21 @@
                 </div>
 
                 <ul class="admin-comment-list">
-                    @foreach ($recentComments as $comment)
+                    @forelse ($recentComments as $comment)
                         <li class="admin-comment-row">
-                            <x-admin.avatar :src="asset('images/admin/' . $comment['avatar'])" :name="$comment['name']"
+                            <x-admin.avatar :src="$comment['avatar']" :name="$comment['name']"
                                             size="lg" class="admin-comment-row__avatar"/>
                             <div class="admin-comment-row__main">
                                 <div class="admin-comment-row__head">
-                                    <span class="admin-comment-row__name">{{ $comment['name'] }}</span>
+                                    <a class="admin-comment-row__name" href="{{ $comment['url'] }}">{{ $comment['name'] }}</a>
                                     <time class="admin-comment-row__time" datetime="{{ $comment['datetime'] }}">{{ $comment['time'] }}</time>
                                 </div>
-                                <p class="admin-comment-row__text">{{ $comment['text'] }}</p>
+                                <a class="admin-comment-row__text" href="{{ $comment['url'] }}">{{ $comment['text'] }}</a>
                             </div>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="admin-comment-row"><span class="admin-empty-cell">Комментариев пока нет</span></li>
+                    @endforelse
                 </ul>
             </section>
         </div>

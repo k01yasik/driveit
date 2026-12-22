@@ -39,6 +39,8 @@ class CommentsController extends Controller
 
         $tabs = $this->tabs(false, $commentsVerified + $unpublish_comments_count, $commentsVerified, $unpublish_comments_count);
         $postTypes = $this->postTypes($comments->getCollection()->pluck('post_id')->all());
+        $paginatePattern = str_replace('__PAGE__', '{page}', route('admin.comments.paginate', ['id' => '__PAGE__']));
+        $firstPageUrl = route('admin.comments');
 
         return view('admin.comments.index', compact(
             'seo',
@@ -49,6 +51,39 @@ class CommentsController extends Controller
             'activeItem',
             'tabs',
             'postTypes',
+            'paginatePattern',
+            'firstPageUrl',
+        ));
+    }
+
+    public function published(Request $request)
+    {
+        $page = max(1, (int) $request->query('page', 1));
+        $comments = $this->commentService->getPaginatedComments($page, true);
+        $this->paginatorService->ensurePageExists($comments);
+
+        $seo = $this->seoService->getSeoData($request);
+        $user = $this->userService->getCurrentUserWithProfile(Auth::id());
+        $unpublish_comments_count = $this->commentService->getCommentsNotVerifiedCount();
+        $commentsVerified = $this->commentService->getCommentsVerifiedCount();
+        $activeItem = 'admin.comments';
+
+        $tabs = $this->tabs(false, $commentsVerified + $unpublish_comments_count, $commentsVerified, $unpublish_comments_count, true);
+        $postTypes = $this->postTypes($comments->getCollection()->pluck('post_id')->all());
+        $paginatePattern = route('admin.comments.published') . '?page={page}';
+        $firstPageUrl = route('admin.comments.published');
+
+        return view('admin.comments.index', compact(
+            'seo',
+            'comments',
+            'user',
+            'unpublish_comments_count',
+            'commentsVerified',
+            'activeItem',
+            'tabs',
+            'postTypes',
+            'paginatePattern',
+            'firstPageUrl',
         ));
     }
 
@@ -91,19 +126,20 @@ class CommentsController extends Controller
      * Вкладки экрана комментариев. «Скрытые» и «Спам» пока без бэкенда —
      * показываем честный ноль и отключаем переход.
      */
-    private function tabs(bool $unpublished, int $total, int $verified, int $unverified): array
+    private function tabs(bool $unpublished, int $total, int $verified, int $unverified, bool $published = false): array
     {
         return [
             [
                 'label' => 'Все',
                 'count' => $total,
                 'href' => route('admin.comments'),
-                'active' => !$unpublished,
+                'active' => !$unpublished && !$published,
             ],
             [
                 'label' => 'Опубликовано',
                 'count' => $verified,
-                'disabled' => true,
+                'href' => route('admin.comments.published'),
+                'active' => $published,
             ],
             [
                 'label' => 'На проверке',

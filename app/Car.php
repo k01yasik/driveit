@@ -23,6 +23,19 @@ class Car extends Model
         return $this->hasMany(MaintenanceReminder::class);
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Записи бортжурнала — публикации, привязанные к автомобилю через posts.car_id.
+     */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
     public function album(): BelongsTo
     {
         return $this->belongsTo(Album::class);

@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Comment;
+use App\Post;
 use App\Services\GoogleAnalyticsService;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -19,12 +22,14 @@ class OverviewTest extends TestCase
     {
         parent::setUp();
 
+        Carbon::setTestNow('2026-12-20 15:00:00');
         (new \SeoTableSeeder())->run();
 
         $this->admin = User::factory()->create([
             'username' => 'm.orlov',
             'email' => 'orlov@example.com',
             'email_verified_at' => now(),
+            'created_at' => Carbon::parse('2026-12-10 10:00:00'),
         ]);
         DB::table('profiles')->insert([
             'user_id' => $this->admin->id,
@@ -36,135 +41,216 @@ class OverviewTest extends TestCase
         $this->admin->assignRole(Role::findOrCreate('admin', 'web'));
     }
 
-    public function test_overview_renders_kpi_attendance_moderation_and_lists(): void
+    protected function tearDown(): void
     {
-        $postId = DB::table('posts')->insertGetId([
-            'slug' => 'demo-post',
-            'title' => 'Демо-публикация',
-            'description' => 'Описание',
-            'name' => 'Демо-публикация',
-            'caption' => 'Описание',
-            'body' => '<p>Текст</p>',
-            'image_path' => '/images/admin/post-1.jpg',
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_overview_renders_real_kpi_attendance_moderation_and_lists(): void
+    {
+        $author = $this->makeAuthor('a.vetrova', 'Алина', 'Ветрова', '2026-12-18 09:00:00');
+        $commenter = $this->makeAuthor('p.morozov', 'Павел', 'Морозов', '2026-12-19 10:00:00');
+
+        $published = Post::factory()->for($this->admin)->create([
+            'name' => 'Обзор новых шин',
+            'title' => 'Обзор новых шин',
+            'image_path' => '/images/admin/real-cover.jpg',
             'is_published' => true,
-            'date_published' => now(),
-            'user_id' => $this->admin->id,
-            'views' => 10,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'date_published' => Carbon::parse('2026-12-18 14:32:00'),
+            'created_at' => Carbon::parse('2026-12-20 14:32:00'),
+        ]);
+        Post::factory()->for($author)->create([
+            'name' => 'Запланированная статья',
+            'title' => 'Запланированная статья',
+            'image_path' => '',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-25 11:00:00'),
+            'created_at' => Carbon::parse('2026-12-20 13:00:00'),
+        ]);
+        Post::factory()->for($this->admin)->create([
+            'name' => 'Новая заметка',
+            'title' => 'Новая заметка',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-19 10:00:00'),
+            'created_at' => Carbon::parse('2026-12-19 10:00:00'),
+        ]);
+        Post::factory()->for($this->admin)->create([
+            'name' => 'Прошлая публикация',
+            'title' => 'Прошлая публикация',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-10 12:00:00'),
+            'created_at' => Carbon::parse('2026-12-10 12:00:00'),
         ]);
 
-        $now = now();
-        foreach ([false, false, true] as $verified) {
-            DB::table('comments')->insert([
-                'user_id' => $this->admin->id,
-                'post_id' => $postId,
-                'message' => 'Комментарий',
+        $firstCommentId = null;
+        foreach ([false, false, true] as $index => $verified) {
+            $id = DB::table('comments')->insertGetId([
+                'user_id' => $commenter->id,
+                'post_id' => $published->id,
+                'message' => 'Какой расход по трассе?',
                 'is_verified' => $verified,
                 'level' => 0,
-                'created_at' => $now,
-                'updated_at' => $now,
+                'created_at' => Carbon::parse('2026-12-20 14:40:00'),
+                'updated_at' => Carbon::parse('2026-12-20 14:40:00'),
             ]);
+            if ($index === 0) {
+                $firstCommentId = $id;
+            }
         }
+        DB::table('comments')->insert([
+            'user_id' => $this->admin->id,
+            'post_id' => $published->id,
+            'message' => 'Прошлый комментарий',
+            'is_verified' => true,
+            'level' => 0,
+            'created_at' => Carbon::parse('2026-12-10 12:00:00'),
+            'updated_at' => Carbon::parse('2026-12-10 12:00:00'),
+        ]);
 
-        $this->actingAs($this->admin)->get(route('admin.index'))
-            ->assertOk()
+        $this->mock(GoogleAnalyticsService::class, function ($mock): void {
+            $mock->shouldReceive('getDashboardData')
+                ->once()
+                ->withArgs(fn ($start, $end) => $start->format('Y-m-d') === '2026-12-14'
+                    && $end->format('Y-m-d') === '2026-12-20')
+                ->andReturn([
+                    'datesQuery' => ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'],
+                    'usersQuery' => [40, 50, 60, 70, 80, 90, 100],
+                    'previousUsersQuery' => [10, 20, 30, 40, 50, 60, 70],
+                    'current' => ['users' => 300, 'views' => 1200, 'sessions' => 450, 'avgDuration' => 222],
+                    'previous' => ['users' => 200, 'views' => 1000, 'sessions' => 400, 'avgDuration' => 200],
+                ]);
+        });
+
+        $response = $this->actingAs($this->admin)->get(route('admin.index'));
+
+        $response->assertOk()
             ->assertSeeInOrder(['href="' . route('admin.index') . '"', 'admin-nav__link is-active'], false)
             ->assertSee('За 7 дней')
             ->assertSee('Создать пост')
             ->assertSee('href="' . route('admin.posts.create') . '"', false)
             ->assertSee('Посетители')
-            ->assertSee('24 860')
-            ->assertSee('+12%')
+            ->assertSee('300')
+            ->assertSee('+50%')
             ->assertSee('Новые участники')
-            ->assertSee('348')
-            ->assertSee('+8%')
             ->assertSee('Публикации')
-            ->assertSee('126')
-            ->assertSee('+15%')
             ->assertSee('Комментарии')
-            ->assertSee('1 284')
-            ->assertSee('+9%')
             ->assertSee('Посещаемость')
             ->assertSee('Эта неделя')
             ->assertSee('Прошлая')
             ->assertSee('14 дек')
             ->assertSee('20 дек')
-            ->assertSee('6 000')
+            ->assertSee('100')
             ->assertSee('role="img"', false)
-            ->assertSee('<desc', false)
             ->assertSee('На модерации')
-            ->assertSee('Всего на модерации: 9')
+            ->assertSee('Всего на модерации: 2')
             ->assertSee('Перейти к модерации')
             ->assertSee('href="' . route('admin.comments.unpublished') . '"', false)
             ->assertSee('href="' . route('admin.posts') . '"', false)
             ->assertSee('href="' . route('admin.reports') . '"', false)
             ->assertSee('Последние публикации')
             ->assertSee('Все публикации')
-            ->assertSee('BMW E46: на что смотреть')
-            ->assertSee('Михаил Орлов')
-            ->assertSee('Опубликовано')
-            ->assertSee('На проверке')
+            ->assertSee('Обзор новых шин')
+            ->assertSee('Запланированная статья')
             ->assertSee('Запланировано')
-            ->assertSee('14:32')
-            ->assertSee('images/admin/post-1.jpg', false)
+            ->assertSee('Опубликовано')
+            ->assertSee('images/admin/real-cover.jpg', false)
+            ->assertSee('images/admin/post-placeholder.svg', false)
+            ->assertSee('href="' . route('admin.posts.show', ['id' => $published->id]) . '"', false)
             ->assertSee('Новые комментарии')
             ->assertSee('Павел Морозов')
             ->assertSee('Какой расход по трассе?')
-            ->assertSee('Мария Белова')
-            ->assertSee('Спасибо за маршрут!')
-            ->assertSee('Денис Котов')
-            ->assertSee('На какой резине ездите?')
             ->assertSee('14:40')
             ->assertSee('images/admin/avatar-morozov.jpg', false)
+            ->assertSee('href="' . route('admin.comment.edit', ['comment' => $firstCommentId]) . '"', false)
             ->assertSee('aria-label="Действия с публикацией', false)
+            ->assertDontSee('24 860')
+            ->assertDontSee('1 284')
+            ->assertDontSee('BMW E46: на что смотреть')
+            ->assertDontSee('Мария Белова')
+            ->assertDontSee('Денис Котов')
             ->assertViewHas('moderation', function (array $moderation): bool {
                 return $moderation['comments'] === 2
-                    && $moderation['posts'] === 4
-                    && $moderation['reports'] === 3
-                    && $moderation['total'] === 9;
+                    && $moderation['posts'] === 0
+                    && $moderation['reports'] === 0
+                    && $moderation['total'] === 2;
+            })
+            ->assertViewHas('kpi', function (array $kpi): bool {
+                $byLabel = collect($kpi)->keyBy('label');
+
+                return $byLabel['Посетители']['value'] === '300'
+                    && $byLabel['Посетители']['delta'] === '+50%'
+                    && $byLabel['Новые участники']['value'] === '2'
+                    && $byLabel['Новые участники']['delta'] === '+100%'
+                    && $byLabel['Публикации']['value'] === '2'
+                    && $byLabel['Публикации']['delta'] === '+100%'
+                    && $byLabel['Комментарии']['value'] === '3'
+                    && $byLabel['Комментарии']['delta'] === '+200%';
+            })
+            ->assertViewHas('attendance', function (array $attendance): bool {
+                return $attendance['current'] === [40, 50, 60, 70, 80, 90, 100]
+                    && $attendance['previous'] === [10, 20, 30, 40, 50, 60, 70]
+                    && $attendance['labels'][0] === '14 дек'
+                    && $attendance['labels'][6] === '20 дек';
             });
     }
 
-    public function test_overview_builds_attendance_chart_from_analytics(): void
+    public function test_overview_period_selector_changes_the_reporting_period(): void
     {
-        $dates = [];
-        $users = [];
-        for ($i = 0; $i < 14; $i++) {
-            $dates[] = now()->subDays(13 - $i)->toFormattedDateString();
-            $users[] = 100 + $i;
-        }
-
-        $this->mock(GoogleAnalyticsService::class, function ($mock) use ($dates, $users): void {
-            $mock->shouldReceive('getDashboardData')->once()->andReturn([
-                'datesQuery' => $dates,
-                'usersQuery' => $users,
-            ]);
+        $this->mock(GoogleAnalyticsService::class, function ($mock): void {
+            $mock->shouldReceive('getDashboardData')
+                ->once()
+                ->withArgs(fn ($start, $end) => $start->format('Y-m-d') === '2026-11-21'
+                    && $end->format('Y-m-d') === '2026-12-20')
+                ->andReturn([]);
         });
 
-        $this->actingAs($this->admin)->get(route('admin.index'))
+        $this->actingAs($this->admin)->get(route('admin.index', ['period' => 30]))
             ->assertOk()
-            ->assertViewHas('attendance', function (array $attendance): bool {
-                return $attendance['current'] === [107, 108, 109, 110, 111, 112, 113]
-                    && $attendance['previous'] === [100, 101, 102, 103, 104, 105, 106]
-                    && count($attendance['labels']) === 7;
-            })
-            ->assertSee('113');
+            ->assertSee('За 30 дней')
+            ->assertViewHas('period', fn (array $period): bool => $period['days'] === 30);
     }
 
-    public function test_overview_falls_back_to_demo_data_when_analytics_is_empty(): void
+    public function test_overview_shows_empty_state_without_google_analytics_and_no_demo_numbers(): void
     {
         config(['analytics.property_id' => null]);
 
         $this->actingAs($this->admin)->get(route('admin.index'))
             ->assertOk()
             ->assertViewHas('analytics', [])
-            ->assertViewHas('attendance', function (array $attendance): bool {
-                return $attendance['current'] === [2600, 2850, 2520, 3650, 3350, 4100, 4870]
-                    && $attendance['previous'] === [1950, 2080, 2180, 2380, 2520, 2920, 3480]
-                    && $attendance['labels'] === ['14 дек', '15 дек', '16 дек', '17 дек', '18 дек', '19 дек', '20 дек'];
-            })
-            ->assertSee('2 600')
-            ->assertSee('4 870');
+            ->assertViewHas('attendance', fn (array $attendance): bool => $attendance['current'] === []
+                && $attendance['previous'] === []
+                && $attendance['labels'] === [])
+            ->assertSee('Нет данных Google Analytics')
+            ->assertDontSee('2 600')
+            ->assertDontSee('4 870')
+            ->assertDontSee('24 860')
+            ->assertViewHas('kpi', function (array $kpi): bool {
+                $byLabel = collect($kpi)->keyBy('label');
+
+                return $byLabel['Посетители']['value'] === '—'
+                    && $byLabel['Посетители']['delta'] === '—';
+            });
+    }
+
+    private function makeAuthor(string $username, string $firstName, string $lastName, string $createdAt): User
+    {
+        $id = DB::table('users')->insertGetId([
+            'username' => $username,
+            'email' => $username . '@example.test',
+            'email_verified_at' => now(),
+            'password' => bcrypt('secret'),
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ]);
+        DB::table('profiles')->insert([
+            'user_id' => $id,
+            'avatar' => '/images/admin/avatar-morozov.jpg',
+            'public' => true,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+        ]);
+
+        return User::findOrFail($id);
     }
 }

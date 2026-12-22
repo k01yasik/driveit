@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="268" height="110" viewBox="0 0 268 110" role="img" aria-label="Нет фотографии автомобиля">
+  <rect width="268" height="110" fill="#EEF0F6"/>
+  <g fill="none" stroke="#B8BFCE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 67h84l-8-18a8 8 0 0 0-7-5h-54a8 8 0 0 0-7 5l-8 18Z"/>
+    <path d="M92 67v8h12v-8M164 67v8h12v-8"/>
+    <circle cx="107" cy="67" r="5" fill="#EEF0F6"/>
+    <circle cx="161" cy="67" r="5" fill="#EEF0F6"/>
+  </g>
+</svg>

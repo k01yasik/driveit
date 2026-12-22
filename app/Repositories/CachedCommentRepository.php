@@ -93,9 +93,9 @@ final class CachedCommentRepository implements CommentRepositoryInterface, Cache
         );
     }
 
-    public function getPaginated(?int $page = null): LengthAwarePaginator
+    public function getPaginated(?int $page = null, ?bool $verified = null): LengthAwarePaginator
     {
-        return $this->commentRepository->getPaginated($page);
+        return $this->commentRepository->getPaginated($page, $verified);
     }
 
     public function getUnverified(): array

@@ -63,8 +63,9 @@ interface CommentRepositoryInterface
      * Get paginated comments list
      * 
      * @param int|null $page Page number for pagination
+     * @param bool|null $verified Filter by verification state
      */
-    public function getPaginated(?int $page = null): LengthAwarePaginator;
+    public function getPaginated(?int $page = null, ?bool $verified = null): LengthAwarePaginator;
 
     /**
      * Get all unverified comments

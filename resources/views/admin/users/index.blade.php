@@ -172,7 +172,7 @@
                             $postsCount = (int) (data_get($userRow, 'posts_count') ?? 0);
                             $commentsCount = (int) (data_get($userRow, 'comments_count') ?? 0);
                             $registered = $formatRuDate(data_get($userRow, 'created_at'));
-                            $activityInfo = $formatActivity(data_get($userRow, 'updated_at'));
+                            $activityInfo = $formatActivity(data_get($userRow, 'last_seen_at') ?? data_get($userRow, 'updated_at'));
                         @endphp
                         <tr>
                             <td class="admin-table__check">

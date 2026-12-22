@@ -59,6 +59,11 @@ class Post extends Model
     use HasFactory;
     use Searchable;
 
+    /**
+     * Нейтральная заглушка вместо случайного демо-снимка, когда автор не загрузил обложку.
+     */
+    public const PLACEHOLDER_IMAGE = '/images/admin/post-placeholder.svg';
+
 
     protected $casts = [
         'is_verified' => 'boolean',

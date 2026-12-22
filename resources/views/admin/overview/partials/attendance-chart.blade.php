@@ -2,7 +2,14 @@
     $labels = $attendance['labels'] ?? [];
     $current = array_values($attendance['current'] ?? []);
     $previous = array_values($attendance['previous'] ?? []);
+@endphp
 
+@if (empty($current) && empty($previous))
+<div class="admin-chart admin-chart--empty">
+    <p class="admin-empty-cell">Нет данных Google Analytics за выбранный период</p>
+</div>
+@else
+@php
     $count = max(count($labels), count($current), count($previous), 1);
     $width = 640;
     $height = 196;
@@ -14,8 +21,9 @@
     $plotHeight = $height - $padTop - $padBottom;
 
     $maxSeries = max(array_merge([0], $current, $previous));
-    $maxY = max(6000, (int) ceil($maxSeries / 2000) * 2000);
-    $steps = (int) round($maxY / 2000);
+    $stepSize = $maxSeries <= 100 ? 25 : ($maxSeries <= 1000 ? 100 : ($maxSeries <= 10000 ? 1000 : 5000));
+    $maxY = max($stepSize * 2, (int) ceil($maxSeries / $stepSize) * $stepSize);
+    $steps = (int) round($maxY / $stepSize);
 
     $pointX = static function (int $index) use ($count, $padLeft, $plotWidth): float {
         if ($count <= 1) {
@@ -63,8 +71,8 @@
     foreach ($previous as $index => $value) {
         $previousSummary[] = ($labels[$index] ?? ($index + 1)) . ' — ' . $formatValue($value);
     }
-    $summary = 'Посещаемость. Эта неделя: ' . implode(', ', $currentSummary)
-        . '. Прошлая неделя: ' . implode(', ', $previousSummary) . '.';
+    $summary = 'Посещаемость. Текущий период: ' . implode(', ', $currentSummary)
+        . '. Предыдущий период: ' . implode(', ', $previousSummary) . '.';
 
     $gradientId = 'admin-attendance-gradient';
 @endphp
@@ -84,7 +92,7 @@
 
         @for ($step = 0; $step <= $steps; $step++)
             @php
-                $axisValue = $step * 2000;
+                $axisValue = $step * $stepSize;
                 $axisY = $pointY((float) $axisValue);
             @endphp
             <line class="admin-chart__grid" x1="{{ $padLeft }}" y1="{{ sprintf('%.1f', $axisY) }}"
@@ -119,3 +127,4 @@
         @endif
     </svg>
 </div>
+@endif

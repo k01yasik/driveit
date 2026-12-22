@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Category;
+use App\Post;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -18,6 +21,7 @@ class RoutesTest extends TestCase
     {
         parent::setUp();
 
+        Carbon::setTestNow('2026-12-21 10:00:00');
         (new \SeoTableSeeder())->run();
 
         $this->admin = User::factory()->create([
@@ -27,7 +31,7 @@ class RoutesTest extends TestCase
         ]);
         DB::table('profiles')->insert([
             'user_id' => $this->admin->id,
-            'avatar' => '/avatar.png',
+            'avatar' => '/images/admin/avatar-orlov.jpg',
             'public' => true,
             'first_name' => 'Михаил',
             'last_name' => 'Орлов',
@@ -35,20 +39,60 @@ class RoutesTest extends TestCase
         $this->admin->assignRole(Role::findOrCreate('admin', 'web'));
     }
 
-    public function test_routes_index_renders_demo_routes_with_view_toggle_filters_and_pagination(): void
+    protected function tearDown(): void
     {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_routes_index_renders_real_posts_from_routes_category(): void
+    {
+        $routes = Category::where('name', 'routes')->firstOrFail();
+        $articles = Category::where('name', 'articles')->firstOrFail();
+
+        $published = Post::factory()->for($this->admin)->create([
+            'name' => 'По Карелии',
+            'title' => 'По Карелии',
+            'image_path' => '/images/admin/route-1.jpg',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 12:00:00'),
+            'updated_at' => Carbon::parse('2026-12-20 12:00:00'),
+        ]);
+        $published->categories()->attach($routes);
+
+        $draft = Post::factory()->for($this->admin)->create([
+            'name' => 'Золотое кольцо',
+            'title' => 'Золотое кольцо',
+            'image_path' => '',
+            'is_published' => false,
+            'date_published' => null,
+            'updated_at' => Carbon::parse('2026-12-18 09:00:00'),
+        ]);
+        $draft->categories()->attach($routes);
+
+        $archived = Post::factory()->for($this->admin)->create([
+            'name' => 'Балтийский берег',
+            'title' => 'Балтийский берег',
+            'is_published' => false,
+            'date_published' => null,
+            'archived_at' => Carbon::parse('2026-12-12 09:00:00'),
+        ]);
+        $archived->categories()->attach($routes);
+
+        $article = Post::factory()->for($this->admin)->create([
+            'name' => 'Не маршрут',
+            'title' => 'Не маршрут',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-19 12:00:00'),
+        ]);
+        $article->categories()->attach($articles);
+
         $response = $this->actingAs($this->admin)->get(route('admin.routes'));
 
         $response->assertOk()
             ->assertSee('Маршруты')
-            ->assertSee('Создать маршрут')
-            ->assertSee('admin-nav__link is-active', false)
-            ->assertSee('href="' . route('admin.routes') . '"', false)
             ->assertSee('Поиск по названию или городу')
             ->assertSee('Все регионы')
-            ->assertSee('Расстояние')
-            ->assertSee('Тип дороги')
-            ->assertSee('Фильтры')
             ->assertSee('Маршрут')
             ->assertSee('Автор')
             ->assertSee('Длина')
@@ -56,57 +100,80 @@ class RoutesTest extends TestCase
             ->assertSee('Обновлён')
             ->assertSee('Статус')
             ->assertSee('По Карелии')
-            ->assertSee('Сортавала — Лахденпохья')
-            ->assertSee('Алина Ветрова')
-            ->assertSee('43 км')
-            ->assertSee('50 мин')
-            ->assertSee('20 дек 2026')
-            ->assertSee('На проверке')
-            ->assertSee('Чуйский тракт')
-            ->assertSee('Бийск — Кош-Агач')
-            ->assertSee('9 ч 20 мин')
+            ->assertSee('Михаил Орлов')
             ->assertSee('Опубликовано')
+            ->assertSee('20 дек 2026')
             ->assertSee('Золотое кольцо')
             ->assertSee('Черновик')
             ->assertSee('Балтийский берег')
-            ->assertSee('Калининград — Балтийск')
-            ->assertSee('Денис Котов')
-            ->assertSee('48 км')
-            ->assertSee('55 мин')
-            ->assertSee('12 дек 2026')
             ->assertSee('В архиве')
             ->assertSee('images/admin/route-1.jpg', false)
-            ->assertSee('images/admin/route-8.jpg', false)
-            ->assertSee('images/admin/avatar-vetrova.jpg', false)
-            ->assertSee('images/admin/avatar-kotov.jpg', false)
-            ->assertSee('data-admin-check-all', false)
-            ->assertSee('data-admin-row-check', false)
-            ->assertSee('aria-disabled="true"', false)
-            ->assertSee('aria-label="Список"', false)
-            ->assertSee('aria-label="Карта"', false)
-            ->assertSee('aria-pressed="true"', false)
-            ->assertSee('aria-pressed="false"', false)
-            ->assertSee('aria-label="Редактировать маршрут По Карелии"', false)
-            ->assertSee('1–8 из 64')
-            ->assertSee('>64<', false)
-            ->assertSee('>48<', false)
-            ->assertSee('>6<', false)
-            ->assertSee('>7<', false)
-            ->assertSee('>3<', false);
+            ->assertSee('images/admin/post-placeholder.svg', false)
+            ->assertDontSee('Чуйский тракт')
+            ->assertDontSee('Не маршрут')
+            ->assertDontSee('1–8 из 64')
+            ->assertSee('1–3 из 3');
 
-        $response->assertViewHas('routes', fn (array $routes): bool => count($routes) === 8);
+        $response->assertViewHas('routes', function ($routes): bool {
+            $byName = collect($routes->items())->keyBy('name');
+
+            return count($routes->items()) === 3
+                && $byName['По Карелии']['status'] === 'Опубликовано'
+                && $byName['По Карелии']['length'] === '—'
+                && $byName['По Карелии']['cities'] === '—'
+                && $byName['По Карелии']['updated'] === '20 дек 2026'
+                && $byName['Золотое кольцо']['status'] === 'Черновик'
+                && $byName['Балтийский берег']['status'] === 'В архиве';
+        });
+
         $response->assertViewHas('tabs', function (array $tabs): bool {
             $byLabel = collect($tabs)->keyBy('label');
 
-            return $byLabel['Все']['count'] === 64
+            return $byLabel['Все']['count'] === 3
                 && $byLabel['Все']['active'] === true
-                && $byLabel['Все']['href'] === route('admin.routes')
-                && $byLabel['Опубликовано']['count'] === 48
-                && $byLabel['На проверке']['count'] === 6
-                && $byLabel['Черновики']['count'] === 7
-                && $byLabel['В архиве']['count'] === 3
-                && empty($byLabel['Опубликовано']['href'])
-                && empty($byLabel['В архиве']['href']);
+                && $byLabel['Опубликовано']['count'] === 1
+                && $byLabel['Опубликовано']['href'] === route('admin.routes', ['status' => 'published'])
+                && $byLabel['На проверке']['count'] === 0
+                && !empty($byLabel['На проверке']['disabled'])
+                && $byLabel['Черновики']['count'] === 1
+                && $byLabel['Черновики']['href'] === route('admin.routes', ['status' => 'draft'])
+                && $byLabel['В архиве']['count'] === 1
+                && $byLabel['В архиве']['href'] === route('admin.routes', ['status' => 'archive']);
         });
+    }
+
+    public function test_routes_tabs_filter_by_status_and_show_empty_state(): void
+    {
+        $routes = Category::where('name', 'routes')->firstOrFail();
+
+        $this->actingAs($this->admin)->get(route('admin.routes'))
+            ->assertOk()
+            ->assertSee('Маршрутов пока нет');
+
+        $published = Post::factory()->for($this->admin)->create([
+            'name' => 'По Карелии',
+            'title' => 'По Карелии',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 12:00:00'),
+        ]);
+        $published->categories()->attach($routes);
+
+        $draft = Post::factory()->for($this->admin)->create([
+            'name' => 'Золотое кольцо',
+            'title' => 'Золотое кольцо',
+            'is_published' => false,
+            'date_published' => null,
+        ]);
+        $draft->categories()->attach($routes);
+
+        $this->actingAs($this->admin)->get(route('admin.routes', ['status' => 'published']))
+            ->assertOk()
+            ->assertSee('По Карелии')
+            ->assertDontSee('Золотое кольцо');
+
+        $this->actingAs($this->admin)->get(route('admin.routes', ['status' => 'draft']))
+            ->assertOk()
+            ->assertSee('Золотое кольцо')
+            ->assertDontSee('По Карелии');
     }
 }

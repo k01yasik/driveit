@@ -45,7 +45,7 @@ class UsersController extends Controller
 
         $query = User::with(['profile', 'rip', 'roles'])->withCount(['posts', 'comments']);
         $query = match ($method) {
-            'getVerifiedUsers' => $query->whereNotNull('email_verified_at'),
+            'getVerifiedUsers' => $query->whereNotNull('email_verified_at')->whereDoesntHave('rip'),
             'getUnverifiedUsers' => $query->whereNull('email_verified_at'),
             'getBannedUsers' => $query->whereHas('rip'),
             default => $query,

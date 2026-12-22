@@ -4,24 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Comment;
 use App\Http\Controllers\Controller;
+use App\Post;
 use App\Services\CommentService;
 use App\Services\GoogleAnalyticsService;
 use App\Services\PostDashboardService;
 use App\Services\SeoService;
 use App\Services\UserService;
+use App\Support\AnalyticsPeriod;
+use App\Support\AttendanceChart;
+use App\Support\PostStatus;
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class OverviewController extends Controller
 {
-    private const DEMO_LABELS = ['14 дек', '15 дек', '16 дек', '17 дек', '18 дек', '19 дек', '20 дек'];
-
-    private const DEMO_CURRENT = [2600, 2850, 2520, 3650, 3350, 4100, 4870];
-
-    private const DEMO_PREVIOUS = [1950, 2080, 2180, 2380, 2520, 2920, 3480];
-
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
@@ -38,86 +39,40 @@ class OverviewController extends Controller
         $commentsAll = $commentsVerified + $commentsNotVerified;
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
         $activeItem = $this->seoService->getRouteName($request);
-        $analytics = $googleAnalyticsService->getDashboardData();
 
-        $attendance = $this->buildAttendance($analytics);
+        $period = AnalyticsPeriod::resolve($request->query('period'));
+        $analytics = $googleAnalyticsService->getDashboardData($period['start'], $period['end']);
+        $attendance = AttendanceChart::build($analytics);
+
+        $gaCurrent = $analytics['current'] ?? null;
+        $gaPrevious = $analytics['previous'] ?? null;
+
+        $newUsers = User::query()->whereBetween('created_at', [$period['start'], $period['end']])->count();
+        $previousNewUsers = User::query()->whereBetween('created_at', [$period['previousStart'], $period['previousEnd']])->count();
+        $publishedPosts = Post::query()->whereBetween('date_published', [$period['start'], $period['end']])->count();
+        $previousPosts = Post::query()->whereBetween('date_published', [$period['previousStart'], $period['previousEnd']])->count();
+        $periodComments = Comment::query()->whereBetween('created_at', [$period['start'], $period['end']])->count();
+        $previousComments = Comment::query()->whereBetween('created_at', [$period['previousStart'], $period['previousEnd']])->count();
 
         $kpi = [
-            ['label' => 'Посетители', 'value' => '24 860', 'delta' => '+12%', 'icon' => 'users', 'tone' => 'purple'],
-            ['label' => 'Новые участники', 'value' => '348', 'delta' => '+8%', 'icon' => 'user-plus', 'tone' => 'green'],
-            ['label' => 'Публикации', 'value' => '126', 'delta' => '+15%', 'icon' => 'file-text', 'tone' => 'orange'],
-            ['label' => 'Комментарии', 'value' => '1 284', 'delta' => '+9%', 'icon' => 'message-square', 'tone' => 'blue'],
+            $this->kpiItem('Посетители', $gaCurrent['users'] ?? null, $gaPrevious['users'] ?? null, 'users', 'purple'),
+            $this->kpiItem('Новые участники', $newUsers, $previousNewUsers, 'user-plus', 'green'),
+            $this->kpiItem('Публикации', $publishedPosts, $previousPosts, 'file-text', 'orange'),
+            $this->kpiItem('Комментарии', $periodComments, $previousComments, 'message-square', 'blue'),
         ];
 
+        // Публикации и жалобы на модерации появятся вместе со статусами модерации
+        // (этап 3), поэтому сейчас честные нули вместо фиксированных чисел макета.
         $moderation = [
             'comments' => $commentsNotVerified,
-            'posts' => 4,
-            'reports' => 3,
+            'posts' => 0,
+            'reports' => 0,
         ];
         $moderation['total'] = array_sum($moderation);
 
-        $recentPosts = [
-            [
-                'title' => 'BMW E46: на что смотреть',
-                'author' => 'Михаил Орлов',
-                'status' => 'Опубликовано',
-                'tone' => 'success',
-                'time' => '14:32',
-                'datetime' => '2026-12-20T14:32:00+03:00',
-                'image' => 'post-1.jpg',
-            ],
-            [
-                'title' => 'По Карелии на машине',
-                'author' => 'Алина Ветрова',
-                'status' => 'На проверке',
-                'tone' => 'warning',
-                'time' => '13:48',
-                'datetime' => '2026-12-20T13:48:00+03:00',
-                'image' => 'post-2.jpg',
-            ],
-            [
-                'title' => 'Выбор зимних шин',
-                'author' => 'Антон Соколов',
-                'status' => 'Опубликовано',
-                'tone' => 'success',
-                'time' => '12:15',
-                'datetime' => '2026-12-20T12:15:00+03:00',
-                'image' => 'post-3.jpg',
-            ],
-            [
-                'title' => 'Первый сезон на MX-5',
-                'author' => 'Иван Крылов',
-                'status' => 'Запланировано',
-                'tone' => 'scheduled',
-                'time' => '11:06',
-                'datetime' => '2026-12-20T11:06:00+03:00',
-                'image' => 'post-4.jpg',
-            ],
-        ];
-
-        $recentComments = [
-            [
-                'name' => 'Павел Морозов',
-                'avatar' => 'avatar-morozov.jpg',
-                'time' => '14:40',
-                'datetime' => '2026-12-20T14:40:00+03:00',
-                'text' => 'Какой расход по трассе?',
-            ],
-            [
-                'name' => 'Мария Белова',
-                'avatar' => 'avatar-belova.jpg',
-                'time' => '14:26',
-                'datetime' => '2026-12-20T14:26:00+03:00',
-                'text' => 'Спасибо за маршрут!',
-            ],
-            [
-                'name' => 'Денис Котов',
-                'avatar' => 'avatar-kotov.jpg',
-                'time' => '13:54',
-                'datetime' => '2026-12-20T13:54:00+03:00',
-                'text' => 'На какой резине ездите?',
-            ],
-        ];
+        $recentPosts = $this->recentPosts();
+        $recentComments = $this->recentComments();
+        $periods = AnalyticsPeriod::options();
 
         return view('admin.overview.index', compact(
             'seo',
@@ -133,49 +88,90 @@ class OverviewController extends Controller
             'moderation',
             'recentPosts',
             'recentComments',
+            'period',
+            'periods',
         ));
     }
 
     /**
-     * @param array<string, mixed> $analytics
-     * @return array{labels: list<string>, current: list<int>, previous: list<int>}
+     * @return array{label:string,value:string,delta:string,icon:string,tone:string}
      */
-    private function buildAttendance(array $analytics): array
+    private function kpiItem(string $label, int|float|null $current, int|float|null $previous, string $icon, string $tone): array
     {
-        $dates = $analytics['datesQuery'] ?? null;
-        $users = $analytics['usersQuery'] ?? null;
-
-        if (is_array($dates) && is_array($users) && min(count($dates), count($users)) >= 14) {
-            $dates = array_values($dates);
-            $users = array_values($users);
-
-            return [
-                'labels' => array_map(fn ($date): string => $this->formatChartDate((string) $date), array_slice($dates, -7)),
-                'current' => array_map('intval', array_slice($users, -7)),
-                'previous' => array_map('intval', array_slice($users, -14, 7)),
-            ];
-        }
-
         return [
-            'labels' => self::DEMO_LABELS,
-            'current' => self::DEMO_CURRENT,
-            'previous' => self::DEMO_PREVIOUS,
+            'label' => $label,
+            'value' => AnalyticsPeriod::number($current),
+            'delta' => AnalyticsPeriod::delta($current, $previous),
+            'icon' => $icon,
+            'tone' => $tone,
         ];
     }
 
-    private function formatChartDate(string $value): string
+    /**
+     * @return list<array<string, string>>
+     */
+    private function recentPosts(): array
     {
-        $months = [
-            1 => 'янв', 2 => 'фев', 3 => 'мар', 4 => 'апр', 5 => 'мая', 6 => 'июн',
-            7 => 'июл', 8 => 'авг', 9 => 'сен', 10 => 'окт', 11 => 'ноя', 12 => 'дек',
-        ];
+        return Post::query()
+            ->with(['user.profile'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get()
+            ->map(function (Post $post): array {
+                $statusKey = PostStatus::key($post);
+                [$statusLabel, $statusTone] = PostStatus::meta($statusKey);
+                $created = $post->getRawOriginal('created_at');
 
-        try {
-            $date = Carbon::parse($value);
+                $profile = $post->user?->profile;
+                $author = trim(((string) ($profile?->first_name ?? '')) . ' ' . ((string) ($profile?->last_name ?? '')));
+                if ($author === '') {
+                    $author = $post->user?->username ?? '—';
+                }
 
-            return $date->day . ' ' . $months[$date->month];
-        } catch (\Throwable) {
-            return $value;
-        }
+                return [
+                    'title' => (string) ($post->name ?: $post->title),
+                    'author' => $author,
+                    'status' => $statusLabel,
+                    'tone' => $statusTone,
+                    'time' => $created ? Carbon::parse($created)->format('H:i') : '',
+                    'datetime' => $created ? Carbon::parse($created)->toIso8601String() : '',
+                    'image' => $post->image_path ? asset($post->image_path) : asset(Post::PLACEHOLDER_IMAGE),
+                    'url' => route('admin.posts.show', ['id' => $post->id]),
+                ];
+            })
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, ?string>>
+     */
+    private function recentComments(): array
+    {
+        return Comment::query()
+            ->with(['user.profile'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get()
+            ->map(function (Comment $comment): array {
+                $profile = $comment->user?->profile;
+                $name = trim(((string) ($profile?->first_name ?? '')) . ' ' . ((string) ($profile?->last_name ?? '')));
+                if ($name === '') {
+                    $name = $comment->user?->username ?? 'Без имени';
+                }
+                $avatar = $profile?->avatar ? asset($profile->avatar) : null;
+                $created = $comment->getRawOriginal('created_at');
+
+                return [
+                    'name' => $name,
+                    'avatar' => $avatar,
+                    'time' => $created ? Carbon::parse($created)->format('H:i') : '',
+                    'datetime' => $created ? Carbon::parse($created)->toIso8601String() : '',
+                    'text' => Str::limit(trim(html_entity_decode(strip_tags((string) $comment->message), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 120),
+                    'url' => route('admin.comment.edit', ['comment' => $comment->id]),
+                ];
+            })
+            ->all();
     }
 }

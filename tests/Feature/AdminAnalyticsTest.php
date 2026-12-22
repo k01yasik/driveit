@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Services\GoogleAnalyticsService;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Spatie\Analytics\Facades\Analytics;
@@ -26,87 +28,132 @@ class AdminAnalyticsTest extends TestCase
         Analytics::swap(\Mockery::mock(\Spatie\Analytics\Analytics::class));
     }
 
-    public function test_dashboard_renders_attendance_chart_from_ga4_and_uses_active_users_for_geography(): void
+    public function test_service_queries_ga4_for_the_requested_period_and_previous_period(): void
     {
-        $this->travelTo(now()->setDate(2026, 11, 29));
+        $this->travelTo(Carbon::parse('2026-12-20 15:00:00'));
         $this->configureAnalytics();
 
-        $dailyRows = collect();
-        for ($i = 0; $i < 14; $i++) {
-            $dailyRows->push([
-                'date' => now()->subDays(13 - $i),
-                'activeUsers' => (string) (10 + $i),
-                'sessions' => (string) (20 + $i),
-                'eventCount' => (string) (30 + $i),
-            ]);
-        }
+        $this->mockGaQueries([
+            'current_daily' => collect([
+                ['date' => Carbon::parse('2026-12-14'), 'activeUsers' => 40, 'screenPageViews' => 140, 'sessions' => 60],
+                ['date' => Carbon::parse('2026-12-20'), 'activeUsers' => 100, 'screenPageViews' => 400, 'sessions' => 150],
+            ]),
+            'previous_daily' => collect([
+                ['date' => Carbon::parse('2026-12-07'), 'activeUsers' => 10],
+                ['date' => Carbon::parse('2026-12-13'), 'activeUsers' => 70],
+            ]),
+            'current_totals' => collect([[ 'activeUsers' => 300, 'screenPageViews' => 1200, 'sessions' => 450, 'averageSessionDuration' => 222.4 ]]),
+            'previous_totals' => collect([[ 'activeUsers' => 200, 'screenPageViews' => 1000, 'sessions' => 400, 'averageSessionDuration' => 200.0 ]]),
+            'sources' => collect([
+                ['sessionDefaultChannelGroup' => 'Organic Search', 'sessions' => 460],
+                ['sessionDefaultChannelGroup' => 'Direct', 'sessions' => 260],
+            ]),
+            'devices' => collect([
+                ['deviceCategory' => 'mobile', 'sessions' => 680],
+                ['deviceCategory' => 'desktop', 'sessions' => 270],
+            ]),
+            'pages' => collect([
+                ['pagePath' => '/posts/bmw-e46', 'screenPageViews' => 500],
+            ]),
+        ]);
 
-        Analytics::shouldReceive('get')->once()
-            ->withArgs(function ($period, $metrics, $dimensions, $limit, $orders) {
-                return $period->startDate->format('Y-m-d') === '2026-11-01'
-                    && $period->endDate->format('Y-m-d') === '2026-11-29'
-                    && $metrics === ['activeUsers', 'sessions', 'eventCount']
-                    && $dimensions === ['date']
-                    && $limit === 31 && !$orders[0]->getDesc();
-            })->andReturn($dailyRows);
-        Analytics::shouldReceive('get')->once()
-            ->withArgs(fn ($period, $metrics, $dimensions) => $metrics === ['activeUsers'] && $dimensions === ['country'])
-            ->andReturn(collect([['country' => 'Test country', 'activeUsers' => '4']]));
-        Analytics::shouldReceive('get')->once()
-            ->withArgs(function ($period, $metrics, $dimensions, $limit, $orders, $offset, $filter) {
-                return $metrics === ['activeUsers'] && $dimensions === ['city']
-                    && $filter->getFilter()->getFieldName() === 'country'
-                    && $filter->getFilter()->getStringFilter()->getValue() === 'Russia';
-            })->andReturn(collect([['city' => 'Test city', 'activeUsers' => '3']]));
+        $data = app(GoogleAnalyticsService::class)->getDashboardData(
+            Carbon::parse('2026-12-14 00:00:00'),
+            Carbon::parse('2026-12-20 23:59:59'),
+        );
 
-        $this->get(route('admin.index'))->assertOk()
-            ->assertViewHas('analytics', [
-                'datesQuery' => $dailyRows->pluck('date')->map(fn ($date) => $date->toFormattedDateString())->all(),
-                'usersQuery' => $dailyRows->pluck('activeUsers')->map(fn ($count): int => (int) $count)->all(),
-                'sessionQuery' => $dailyRows->pluck('sessions')->map(fn ($count): int => (int) $count)->all(),
-                'hitsQuery' => $dailyRows->pluck('eventCount')->map(fn ($count): int => (int) $count)->all(),
-                'countryQueryLabels' => ['Test country'], 'countryQueryData' => [4],
-                'cityQueryLabels' => ['Test city'], 'cityQueryData' => [3],
-            ])
-            ->assertViewHas('attendance', function (array $attendance): bool {
-                return $attendance['current'] === [17, 18, 19, 20, 21, 22, 23]
-                    && $attendance['previous'] === [10, 11, 12, 13, 14, 15, 16]
-                    && $attendance['labels'][6] === '29 ноя';
-            })
-            ->assertSee('Посещаемость')
-            ->assertSee('На модерации')
-            ->assertSee('Последние публикации')
-            ->assertSee('Новые комментарии')
-            ->assertSee('29 ноя')
-            ->assertDontSee('id="usersChart"', false)
-            ->assertDontSee('id="postChart"', false)
-            ->assertDontSee('id="countryChart"', false)
-            ->assertDontSee('id="cityChart"', false);
+        $this->assertSame(['2026-12-14', '2026-12-20'], $data['datesQuery']);
+        $this->assertSame([40, 100], $data['usersQuery']);
+        $this->assertSame([140, 400], $data['viewsQuery']);
+        $this->assertSame([60, 150], $data['sessionsQuery']);
+        $this->assertSame([10, 70], $data['previousUsersQuery']);
+        $this->assertSame(['users' => 300, 'views' => 1200, 'sessions' => 450, 'avgDuration' => 222.4], $data['current']);
+        $this->assertSame(['users' => 200, 'views' => 1000, 'sessions' => 400, 'avgDuration' => 200.0], $data['previous']);
+        $this->assertSame([
+            ['label' => 'Organic Search', 'value' => 460],
+            ['label' => 'Direct', 'value' => 260],
+        ], $data['sourcesQuery']);
+        $this->assertSame([
+            ['label' => 'mobile', 'value' => 680],
+            ['label' => 'desktop', 'value' => 270],
+        ], $data['devicesQuery']);
+        $this->assertSame([['path' => '/posts/bmw-e46', 'value' => 500]], $data['pagesQuery']);
     }
 
-    public function test_one_failed_report_does_not_break_the_dashboard_or_other_reports(): void
+    public function test_one_failed_report_does_not_break_the_other_reports(): void
     {
+        $this->travelTo(Carbon::parse('2026-12-20 15:00:00'));
         $this->configureAnalytics();
         Log::spy();
+
         Analytics::shouldReceive('get')->once()
-            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['date'])
+            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['date']
+                && $metrics === ['activeUsers', 'screenPageViews', 'sessions'])
             ->andThrow(new \RuntimeException('API unavailable'));
         Analytics::shouldReceive('get')->once()
-            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['country'])
-            ->andReturn(collect([['country' => 'Test country', 'activeUsers' => 2]]));
-        Analytics::shouldReceive('get')->once()
-            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['city'])
+            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['date']
+                && $metrics === ['activeUsers'])
+            ->andReturn(collect([['date' => Carbon::parse('2026-12-07'), 'activeUsers' => 5]]));
+        Analytics::shouldReceive('get')
+            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === [])
+            ->andReturn(collect([[ 'activeUsers' => 300, 'screenPageViews' => 1200, 'sessions' => 450, 'averageSessionDuration' => 222.0 ]]));
+        Analytics::shouldReceive('get')
+            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['sessionDefaultChannelGroup'])
+            ->andReturn(collect());
+        Analytics::shouldReceive('get')
+            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['deviceCategory'])
+            ->andReturn(collect());
+        Analytics::shouldReceive('get')
+            ->withArgs(fn ($period, $metrics, $dimensions) => $dimensions === ['pagePath'])
             ->andReturn(collect());
 
+        $data = app(GoogleAnalyticsService::class)->getDashboardData(
+            Carbon::parse('2026-12-14 00:00:00'),
+            Carbon::parse('2026-12-20 23:59:59'),
+        );
+
+        $this->assertSame([], $data['datesQuery']);
+        $this->assertSame(300, $data['current']['users']);
+        $this->assertSame(1200, $data['current']['views']);
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_dashboard_renders_attendance_chart_from_ga4_without_demo_fallback(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-20 15:00:00'));
+        $this->configureAnalytics();
+
+        $this->mockGaQueries([
+            'current_daily' => collect([
+                ['date' => Carbon::parse('2026-12-14'), 'activeUsers' => 40, 'screenPageViews' => 140, 'sessions' => 60],
+                ['date' => Carbon::parse('2026-12-20'), 'activeUsers' => 100, 'screenPageViews' => 400, 'sessions' => 150],
+            ]),
+            'previous_daily' => collect([
+                ['date' => Carbon::parse('2026-12-07'), 'activeUsers' => 10],
+                ['date' => Carbon::parse('2026-12-13'), 'activeUsers' => 70],
+            ]),
+            'current_totals' => collect([[ 'activeUsers' => 300, 'screenPageViews' => 1200, 'sessions' => 450, 'averageSessionDuration' => 222.0 ]]),
+            'previous_totals' => collect([[ 'activeUsers' => 200, 'screenPageViews' => 1000, 'sessions' => 400, 'averageSessionDuration' => 200.0 ]]),
+            'sources' => collect(),
+            'devices' => collect(),
+            'pages' => collect(),
+        ]);
+
         $this->get(route('admin.index'))->assertOk()
+            ->assertViewHas('analytics', function (array $analytics): bool {
+                return ($analytics['datesQuery'] ?? null) === ['2026-12-14', '2026-12-20']
+                    && ($analytics['usersQuery'] ?? null) === [40, 100];
+            })
             ->assertViewHas('attendance', function (array $attendance): bool {
-                return $attendance['current'] === [2600, 2850, 2520, 3650, 3350, 4100, 4870];
+                return $attendance['current'] === [40, 100]
+                    && $attendance['previous'] === [10, 70]
+                    && $attendance['labels'] === ['14 дек', '20 дек'];
             })
             ->assertSee('Посещаемость')
-            ->assertSee('На модерации')
-            ->assertSee('2 600')
-            ->assertSee('14 дек');
-        Log::shouldHaveReceived('warning')->once();
+            ->assertSee('14 дек')
+            ->assertSee('20 дек')
+            ->assertDontSee('2 600')
+            ->assertDontSee('4 870');
     }
 
     public function test_dashboard_works_without_a_configured_property_or_credentials_file(): void
@@ -116,7 +163,8 @@ class AdminAnalyticsTest extends TestCase
         $this->get(route('admin.index'))->assertOk()
             ->assertViewHas('analytics', [])
             ->assertSee('Посещаемость')
-            ->assertSee('2 600');
+            ->assertSee('Нет данных Google Analytics')
+            ->assertDontSee('2 600');
 
         config([
             'analytics.property_id' => '123456789',
@@ -125,7 +173,64 @@ class AdminAnalyticsTest extends TestCase
         $this->get(route('admin.index'))->assertOk()
             ->assertViewHas('analytics', [])
             ->assertSee('Посещаемость')
-            ->assertSee('2 600');
+            ->assertSee('Нет данных Google Analytics')
+            ->assertDontSee('2 600');
+    }
+
+    /**
+     * @param array<string, \Illuminate\Support\Collection> $rows
+     */
+    private function mockGaQueries(array $rows): void
+    {
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(function ($period, $metrics, $dimensions, $limit, $orders) {
+                return $period->startDate->format('Y-m-d') === '2026-12-14'
+                    && $period->endDate->format('Y-m-d') === '2026-12-20'
+                    && $metrics === ['activeUsers', 'screenPageViews', 'sessions']
+                    && $dimensions === ['date']
+                    && $limit === 100 && !$orders[0]->getDesc();
+            })->andReturn($rows['current_daily']);
+
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(function ($period, $metrics, $dimensions, $limit, $orders) {
+                return $period->startDate->format('Y-m-d') === '2026-12-07'
+                    && $period->endDate->format('Y-m-d') === '2026-12-13'
+                    && $metrics === ['activeUsers']
+                    && $dimensions === ['date']
+                    && $limit === 100 && !$orders[0]->getDesc();
+            })->andReturn($rows['previous_daily']);
+
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(function ($period, $metrics, $dimensions, $limit, $orders) {
+                return $period->startDate->format('Y-m-d') === '2026-12-14'
+                    && $metrics === ['activeUsers', 'screenPageViews', 'sessions', 'averageSessionDuration']
+                    && $dimensions === [];
+            })->andReturn($rows['current_totals']);
+
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(function ($period, $metrics, $dimensions, $limit, $orders) {
+                return $period->startDate->format('Y-m-d') === '2026-12-07'
+                    && $metrics === ['activeUsers', 'screenPageViews', 'sessions', 'averageSessionDuration']
+                    && $dimensions === [];
+            })->andReturn($rows['previous_totals']);
+
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(fn ($period, $metrics, $dimensions, $limit, $orders) => $metrics === ['sessions']
+                && $dimensions === ['sessionDefaultChannelGroup']
+                && $orders[0]->getDesc())
+            ->andReturn($rows['sources']);
+
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(fn ($period, $metrics, $dimensions, $limit, $orders) => $metrics === ['sessions']
+                && $dimensions === ['deviceCategory']
+                && $orders[0]->getDesc())
+            ->andReturn($rows['devices']);
+
+        Analytics::shouldReceive('get')->once()
+            ->withArgs(fn ($period, $metrics, $dimensions, $limit, $orders) => $metrics === ['screenPageViews']
+                && $dimensions === ['pagePath']
+                && $orders[0]->getDesc())
+            ->andReturn($rows['pages']);
     }
 
     private function configureAnalytics(): void

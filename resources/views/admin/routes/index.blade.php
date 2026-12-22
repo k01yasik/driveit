@@ -72,7 +72,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($routes as $route)
+                    @forelse ($routes as $route)
                         <tr>
                             <td class="admin-content-check">
                                 <input type="checkbox" class="admin-check" data-admin-row-check
@@ -80,7 +80,7 @@
                             </td>
                             <td>
                                 <div class="admin-cell-main">
-                                    <img class="admin-thumb admin-content-thumb" src="{{ asset($route['image']) }}" alt=""
+                                    <img class="admin-thumb admin-content-thumb" src="{{ $route['image'] }}" alt=""
                                          width="134" height="55" loading="lazy">
                                     <div class="admin-cell-text">
                                         <span class="admin-cell-title">{{ $route['name'] }}</span>
@@ -90,7 +90,7 @@
                             </td>
                             <td>
                                 <div class="admin-content-owner">
-                                    <x-admin.avatar :src="asset($route['avatar'])" :name="$route['author']"/>
+                                    <x-admin.avatar :src="$route['avatar']" :name="$route['author']"/>
                                     <span>{{ $route['author'] }}</span>
                                 </div>
                             </td>
@@ -125,18 +125,23 @@
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="8" class="admin-empty-cell">Маршрутов пока нет</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
         <x-admin.pagination
-            :from="1"
-            :to="8"
-            :total="64"
-            :current="1"
-            :last="8"
+            :from="$routes->firstItem() ?? 0"
+            :to="$routes->lastItem() ?? 0"
+            :total="$routes->total()"
+            :current="$routes->currentPage()"
+            :last="$routes->lastPage()"
             :url-pattern="route('admin.routes') . '?page={page}'"
+            :urls="[1 => route('admin.routes')]"
         />
     </section>
 @endsection

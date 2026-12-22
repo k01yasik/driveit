@@ -124,6 +124,37 @@ class UsersTest extends TestCase
             ->assertSeeInOrder(['href="' . route('admin.banned') . '"', 'admin-tabs__item is-active'], false);
     }
 
+    public function test_verified_tab_excludes_banned_users(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.verified'))
+            ->assertOk()
+            ->assertSee('Павел Морозов')
+            ->assertDontSee('Олег Волков');
+    }
+
+    public function test_activity_uses_last_seen_at_when_available(): void
+    {
+        DB::table('users')->where('id', $this->participant->id)->update([
+            'updated_at' => '2026-12-19 10:00:00',
+            'last_seen_at' => '2026-12-20 14:29:30',
+        ]);
+
+        $this->actingAs($this->admin)->get(route('admin.users'))
+            ->assertOk()
+            ->assertSee('В сети');
+    }
+
+    public function test_last_seen_at_is_updated_on_user_activity(): void
+    {
+        $this->assertNull($this->participant->fresh()->last_seen_at);
+
+        $this->actingAs($this->participant)->get('/')->assertOk();
+
+        $lastSeen = $this->participant->fresh()->last_seen_at;
+        $this->assertNotNull($lastSeen);
+        $this->assertSame('2026-12-20 14:30:00', $lastSeen->format('Y-m-d H:i:s'));
+    }
+
     public function test_active_tab_count_excludes_banned_users_and_online_status_is_shown(): void
     {
         DB::table('users')->where('id', $this->participant->id)->update(['updated_at' => '2026-12-20 14:29:30']);

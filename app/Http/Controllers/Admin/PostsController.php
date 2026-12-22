@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Category;
 use App\Http\Controllers\Controller;
 use App\Post;
 use App\Services\PaginatorService;
-use App\Services\PostService;
 use App\Services\SeoService;
 use App\Services\UserService;
+use App\Support\PostStatus;
+use App\Support\PostType;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class PostsController extends Controller
@@ -37,22 +36,31 @@ class PostsController extends Controller
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
-        private PostService $postService,
         private PaginatorService $paginatorService,
     ) {}
 
     public function index(Request $request, int $id = 1)
     {
-        $posts = $this->postService->getPaginatedPostsOrderedById($id);
+        $status = PostStatus::normalize($request->query('status'));
+
+        $query = Post::query()
+            ->with(['user.profile', 'categories', 'car'])
+            ->withCount(['comments as verified_comments_count' => fn ($comments) => $comments->verified()]);
+        PostStatus::apply($query, $status);
+        $posts = $query->orderByDesc('id')->paginate(config('pagination.postsPerPage'), page: max(1, $id));
         $this->paginatorService->ensurePageExists($posts);
 
         $posts = $this->enrichPosts($posts);
-        $tabs = $this->buildTabs();
+        $tabs = $this->buildTabs($status);
         $pageUrlPattern = str_replace(
             '__PAGE__',
             '{page}',
             route('admin.posts.paginate', ['id' => '__PAGE__'])
         );
+        if ($status !== '') {
+            $pageUrlPattern .= '?status=' . $status;
+        }
+        $firstPageUrl = route('admin.posts', $status !== '' ? ['status' => $status] : []);
 
         $title = "Все статьи. Страница - {$id}.";
         $seo = $request->routeIs('admin.posts')
@@ -61,7 +69,7 @@ class PostsController extends Controller
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
         $activeItem = 'admin.posts';
 
-        return view('admin.posts.index', compact('seo', 'user', 'posts', 'activeItem', 'tabs', 'pageUrlPattern'));
+        return view('admin.posts.index', compact('seo', 'user', 'posts', 'activeItem', 'tabs', 'pageUrlPattern', 'firstPageUrl', 'status'));
     }
 
     /**
@@ -83,12 +91,10 @@ class PostsController extends Controller
             ->get()
             ->keyBy('id');
 
-        $categoryMap = Category::query()->get(['id', 'name', 'parent_id'])->keyBy('id');
+        $categoryMap = \Illuminate\Support\Collection::make(PostType::categoryMap());
         $now = now();
-        $position = 0;
 
-        $enriched = collect($items)->map(function ($item) use ($models, $categoryMap, $now, &$position): array {
-            $position++;
+        $enriched = collect($items)->map(function ($item) use ($models, $categoryMap, $now): array {
             $id = (int) (is_array($item) ? ($item['id'] ?? 0) : $item->id);
             $model = $models->get($id);
 
@@ -100,19 +106,8 @@ class PostsController extends Controller
             $publishedAt = $rawPublished !== null ? Carbon::parse($rawPublished) : null;
             $archivedAt = $model->getRawOriginal('archived_at');
 
-            $statusKey = match (true) {
-                $archivedAt !== null => 'archive',
-                $publishedAt !== null && $publishedAt->gt($now) => 'scheduled',
-                (bool) $model->is_published => 'published',
-                default => 'draft',
-            };
-
-            [$statusLabel, $statusTone] = match ($statusKey) {
-                'archive' => ['В архиве', 'archive'],
-                'scheduled' => ['Запланировано', 'scheduled'],
-                'published' => ['Опубликовано', 'success'],
-                default => ['Черновик', 'neutral'],
-            };
+            $statusKey = PostStatus::key($model, $now);
+            [$statusLabel, $statusTone] = PostStatus::meta($statusKey);
 
             $displayDate = $publishedAt ?? $model->created_at ?? $now;
             $profile = $model->user?->profile;
@@ -132,7 +127,7 @@ class PostsController extends Controller
                 'id' => $model->id,
                 'name' => $model->name ?: $model->title,
                 'title' => $model->title,
-                'image_path' => $model->image_path ?: '/images/admin/post-' . (($position - 1) % 8 + 1) . '.jpg',
+                'image_path' => $model->image_path ?: Post::PLACEHOLDER_IMAGE,
                 'is_published' => (bool) $model->is_published,
                 'date_published' => $publishedAt?->toDateTimeString(),
                 'archived_at' => $archivedAt,
@@ -149,7 +144,7 @@ class PostsController extends Controller
                     ] : null,
                 ] : null,
                 'author_name' => $authorName,
-                'type_label' => $this->resolveType($model, $categoryMap),
+                'type_label' => PostType::label($model, $categoryMap),
                 'status_key' => $statusKey,
                 'status_label' => $statusLabel,
                 'status_tone' => $statusTone,
@@ -161,75 +156,20 @@ class PostsController extends Controller
         return $posts->setCollection($enriched);
     }
 
-    private function resolveType(Post $post, Collection $categoryMap): string
-    {
-        if ($post->car_id !== null) {
-            return 'Бортжурнал';
-        }
-
-        foreach ($post->categories as $category) {
-            $root = $categoryMap->get($category->id);
-            $guard = 0;
-
-            while ($root && $root->parent_id !== null && $guard++ < 10) {
-                $parent = $categoryMap->get($root->parent_id);
-                if (! $parent instanceof Category) {
-                    break;
-                }
-                $root = $parent;
-            }
-
-            $label = match ($root?->name) {
-                'journal' => 'Бортжурнал',
-                'routes' => 'Маршрут',
-                'articles' => 'Статья',
-                default => null,
-            };
-
-            if ($label !== null) {
-                return $label;
-            }
-        }
-
-        return 'Статья';
-    }
-
     /**
      * @return list<array{label:string,count:int,href?:string,active?:bool,disabled?:bool}>
      */
-    private function buildTabs(): array
+    private function buildTabs(string $activeStatus = ''): array
     {
-        $now = now();
-
-        $all = Post::query()->count();
-        $archive = Post::query()->whereNotNull('archived_at')->count();
-        $scheduled = Post::query()
-            ->whereNull('archived_at')
-            ->whereNotNull('date_published')
-            ->where('date_published', '>', $now)
-            ->count();
-        $published = Post::query()
-            ->whereNull('archived_at')
-            ->where('is_published', true)
-            ->where(function ($query) use ($now): void {
-                $query->whereNull('date_published')->orWhere('date_published', '<=', $now);
-            })
-            ->count();
-        $draft = Post::query()
-            ->whereNull('archived_at')
-            ->where('is_published', false)
-            ->where(function ($query) use ($now): void {
-                $query->whereNull('date_published')->orWhere('date_published', '<=', $now);
-            })
-            ->count();
+        $counts = PostStatus::counts();
 
         return [
-            ['label' => 'Все', 'count' => $all, 'href' => route('admin.posts'), 'active' => true],
-            ['label' => 'Опубликовано', 'count' => $published, 'disabled' => true],
+            ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.posts'), 'active' => $activeStatus === ''],
+            ['label' => 'Опубликовано', 'count' => $counts['published'], 'href' => route('admin.posts', ['status' => 'published']), 'active' => $activeStatus === 'published'],
             ['label' => 'На проверке', 'count' => 0, 'disabled' => true],
-            ['label' => 'Черновики', 'count' => $draft, 'disabled' => true],
-            ['label' => 'Запланировано', 'count' => $scheduled, 'disabled' => true],
-            ['label' => 'Архив', 'count' => $archive, 'disabled' => true],
+            ['label' => 'Черновики', 'count' => $counts['draft'], 'href' => route('admin.posts', ['status' => 'draft']), 'active' => $activeStatus === 'draft'],
+            ['label' => 'Запланировано', 'count' => $counts['scheduled'], 'href' => route('admin.posts', ['status' => 'scheduled']), 'active' => $activeStatus === 'scheduled'],
+            ['label' => 'Архив', 'count' => $counts['archive'], 'href' => route('admin.posts', ['status' => 'archive']), 'active' => $activeStatus === 'archive'],
         ];
     }
 

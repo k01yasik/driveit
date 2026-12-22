@@ -17,6 +17,20 @@ final class AdminNav
      */
     public static function items(): array
     {
+        $reports = [
+            'key' => 'reports',
+            'label' => 'Жалобы',
+            'icon' => 'flag',
+            'route' => 'admin.reports',
+            'active' => ['admin.reports*'],
+            'divider_before' => true,
+        ];
+        $reportsCount = self::newReports();
+        if ($reportsCount > 0) {
+            $reports['count'] = $reportsCount;
+            $reports['alert'] = true;
+        }
+
         return [
             ['key' => 'overview', 'label' => 'Обзор', 'icon' => 'grid', 'route' => 'admin.index', 'active' => ['admin.index']],
             ['key' => 'posts', 'label' => 'Публикации', 'icon' => 'file-text', 'route' => 'admin.posts', 'active' => ['admin.posts', 'admin.posts.*']],
@@ -37,16 +51,7 @@ final class AdminNav
                 'route' => 'admin.users',
                 'active' => ['admin.users', 'admin.users.*', 'admin.verified', 'admin.unverified', 'admin.banned', 'admin.user.*'],
             ],
-            [
-                'key' => 'reports',
-                'label' => 'Жалобы',
-                'icon' => 'flag',
-                'route' => 'admin.reports',
-                'active' => ['admin.reports*'],
-                'count' => self::newReports(),
-                'alert' => true,
-                'divider_before' => true,
-            ],
+            $reports,
             ['key' => 'statistics', 'label' => 'Статистика', 'icon' => 'bar-chart', 'route' => 'admin.statistics', 'active' => ['admin.statistics*']],
             ['key' => 'seo', 'label' => 'SEO', 'icon' => 'globe', 'route' => 'admin.seo', 'active' => ['admin.seo', 'seo.*']],
             ['key' => 'settings', 'label' => 'Настройки', 'icon' => 'settings', 'route' => 'admin.settings', 'active' => ['admin.settings*']],
@@ -63,10 +68,10 @@ final class AdminNav
     }
 
     /**
-     * Раздел жалоб пока без бэкенда — счётчик новых обращений из тестовых данных.
+     * Системы жалоб пока нет (этап 3) — не показываем фиксированный счётчик-макет.
      */
     public static function newReports(): int
     {
-        return 3;
+        return 0;
     }
 }

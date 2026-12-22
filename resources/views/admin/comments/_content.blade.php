@@ -37,8 +37,8 @@
             :total="$paginator->total()"
             :current="$paginator->currentPage()"
             :last="$paginator->lastPage()"
-            :url-pattern="str_replace('__PAGE__', '{page}', route('admin.comments.paginate', ['id' => '__PAGE__']))"
-            :urls="[1 => route('admin.comments')]"
+            :url-pattern="str_replace('__PAGE__', '{page}', $paginatePattern ?? route('admin.comments.paginate', ['id' => '__PAGE__']))"
+            :urls="[1 => $firstPageUrl ?? route('admin.comments')]"
         />
     @endif
 </section>
