@@ -3,15 +3,22 @@
 @section('admin-title', 'Статистика')
 
 @section('admin-actions')
-    <div class="admin-select admin-select--lead admin-period-select">
-        <span class="admin-select__lead" aria-hidden="true">
-            <x-admin.icon name="calendar" :size="20"/>
-        </span>
-        <select aria-label="Период отчёта">
-            <option selected>14–20 дек 2026</option>
-        </select>
-        <x-admin.icon name="chevron-down" :size="18"/>
-    </div>
+    <form method="GET" action="{{ route('admin.statistics') }}" class="admin-period-form">
+        <div class="admin-select admin-select--lead admin-period-select">
+            <span class="admin-select__lead" aria-hidden="true">
+                <x-admin.icon name="calendar" :size="20"/>
+            </span>
+            <select name="period" aria-label="Период отчёта" onchange="this.form.submit()">
+                @foreach ($periods as $days => $label)
+                    <option value="{{ $days }}" @selected($period['days'] === $days)>
+                        {{ $days === $period['days'] ? $periodLabel : $label }}
+                    </option>
+                @endforeach
+            </select>
+            <x-admin.icon name="chevron-down" :size="18"/>
+        </div>
+        <noscript><button type="submit" class="admin-btn admin-btn--secondary">Показать</button></noscript>
+    </form>
     <button type="button" class="admin-btn admin-btn--primary">
         <x-admin.icon name="download" :size="20"/>
         <span>Скачать отчёт</span>
@@ -64,11 +71,11 @@
                     <div class="admin-chart-legend">
                         <span class="admin-chart-legend__item">
                             <span class="admin-chart-legend__dot admin-chart-legend__dot--current" aria-hidden="true"></span>
-                            Эта неделя
+                            {{ $period['days'] <= 7 ? 'Эта неделя' : 'Текущий период' }}
                         </span>
                         <span class="admin-chart-legend__item">
                             <span class="admin-chart-legend__dot" aria-hidden="true"></span>
-                            Прошлая
+                            {{ $period['days'] <= 7 ? 'Прошлая' : 'Предыдущий период' }}
                         </span>
                     </div>
                 </div>
@@ -81,6 +88,9 @@
                 </div>
 
                 <div class="admin-traffic__body">
+                    @if ($trafficSources === [])
+                        <p class="admin-empty-cell">Нет данных Google Analytics</p>
+                    @else
                     <svg class="admin-donut" viewBox="0 0 140 140" role="img"
                          aria-labelledby="traffic-chart-title traffic-chart-desc">
                         <title id="traffic-chart-title">Источники трафика</title>
@@ -104,6 +114,7 @@
                             </li>
                         @endforeach
                     </ul>
+                    @endif
                 </div>
                 <p class="admin-sr">Источники трафика: {{ $trafficSummary }}.</p>
             </section>
@@ -120,12 +131,12 @@
                 </div>
 
                 <ul class="admin-popular-list">
-                    @foreach ($popularPosts as $post)
+                    @forelse ($popularPosts as $post)
                         <li class="admin-popular-row">
-                            <img class="admin-post-row__thumb" src="{{ asset('images/admin/' . $post['image']) }}"
+                            <img class="admin-post-row__thumb" src="{{ $post['image'] }}"
                                  width="127" height="53" alt="" loading="lazy">
                             <div class="admin-post-row__main">
-                                <span class="admin-post-row__title">{{ $post['title'] }}</span>
+                                <a class="admin-post-row__title" href="{{ $post['url'] }}">{{ $post['title'] }}</a>
                                 <span class="admin-post-row__author">{{ $post['type'] }}</span>
                             </div>
                             <div class="admin-popular-row__metrics">
@@ -146,7 +157,9 @@
                                 </span>
                             </div>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="admin-popular-row"><span class="admin-empty-cell">Публикаций пока нет</span></li>
+                    @endforelse
                 </ul>
             </section>
 
@@ -156,7 +169,7 @@
                 </div>
 
                 <ul class="admin-device-list">
-                    @foreach ($devices as $device)
+                    @forelse ($devices as $device)
                         <li class="admin-device-row">
                             <div class="admin-device-row__head">
                                 <span class="admin-device-row__icon" aria-hidden="true">
@@ -171,7 +184,9 @@
                                       style="width: {{ $device['percent'] }}%"></span>
                             </div>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="admin-device-row"><span class="admin-empty-cell">Нет данных Google Analytics</span></li>
+                    @endforelse
                 </ul>
             </section>
         </div>

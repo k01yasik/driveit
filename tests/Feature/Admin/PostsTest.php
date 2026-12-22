@@ -183,9 +183,67 @@ class PostsTest extends TestCase
                 && $byLabel['Черновики']['count'] === 1
                 && $byLabel['Запланировано']['count'] === 1
                 && $byLabel['Архив']['count'] === 1
-                && empty($byLabel['Опубликовано']['href'])
-                && empty($byLabel['Архив']['href']);
+                && $byLabel['Опубликовано']['href'] === route('admin.posts', ['status' => 'published'])
+                && $byLabel['Черновики']['href'] === route('admin.posts', ['status' => 'draft'])
+                && $byLabel['Запланировано']['href'] === route('admin.posts', ['status' => 'scheduled'])
+                && $byLabel['Архив']['href'] === route('admin.posts', ['status' => 'archive'])
+                && !empty($byLabel['На проверке']['disabled']);
         });
+    }
+
+    public function test_posts_tabs_filter_the_list_by_status(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-21 10:00:00'));
+
+        $published = Post::factory()->for($this->admin)->create([
+            'name' => 'Опубликованная запись',
+            'title' => 'Опубликованная запись',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 14:32:00'),
+        ]);
+        $draft = Post::factory()->for($this->admin)->create([
+            'name' => 'Черновик записи',
+            'title' => 'Черновик записи',
+            'is_published' => false,
+            'date_published' => null,
+        ]);
+        $scheduled = Post::factory()->for($this->admin)->create([
+            'name' => 'Запланированная запись',
+            'title' => 'Запланированная запись',
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-25 11:00:00'),
+        ]);
+        $archived = Post::factory()->for($this->admin)->create([
+            'name' => 'Архивная запись',
+            'title' => 'Архивная запись',
+            'is_published' => false,
+            'date_published' => null,
+            'archived_at' => Carbon::parse('2026-12-18 09:30:00'),
+        ]);
+
+        $this->actingAs($this->admin)->get(route('admin.posts', ['status' => 'published']))
+            ->assertOk()
+            ->assertSee('Опубликованная запись')
+            ->assertDontSee('Черновик записи')
+            ->assertDontSee('Запланированная запись')
+            ->assertDontSee('Архивная запись')
+            ->assertSee('1–1 из 1');
+
+        $this->get(route('admin.posts', ['status' => 'draft']))
+            ->assertOk()
+            ->assertSee('Черновик записи')
+            ->assertDontSee('Опубликованная запись')
+            ->assertSee('1–1 из 1');
+
+        $this->get(route('admin.posts', ['status' => 'scheduled']))
+            ->assertOk()
+            ->assertSee('Запланированная запись')
+            ->assertDontSee('Черновик записи');
+
+        $this->get(route('admin.posts', ['status' => 'archive']))
+            ->assertOk()
+            ->assertSee('Архивная запись')
+            ->assertDontSee('Опубликованная запись');
     }
 
     public function test_posts_index_uses_fallback_preview_and_comments_count(): void
@@ -218,7 +276,8 @@ class PostsTest extends TestCase
             ->assertOk()
             ->assertSee('Выбор зимних шин')
             ->assertSee('Антон Соколов')
-            ->assertSee('images/admin/post-1.jpg', false)
+            ->assertSee('images/admin/post-placeholder.svg', false)
+            ->assertDontSee('images/admin/post-1.jpg', false)
             ->assertSee('512')
             ->assertSee('1–1 из 1');
     }

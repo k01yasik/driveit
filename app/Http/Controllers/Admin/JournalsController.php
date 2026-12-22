@@ -4,128 +4,103 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Car;
 use App\Http\Controllers\Controller;
+use App\Post;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class JournalsController extends Controller
 {
-    public function index(): View
+    private const PER_PAGE = 8;
+
+    private const MONTHS = [
+        1 => 'янв', 2 => 'фев', 3 => 'мар', 4 => 'апр', 5 => 'мая', 6 => 'июн',
+        7 => 'июл', 8 => 'авг', 9 => 'сен', 10 => 'окт', 11 => 'ноя', 12 => 'дек',
+    ];
+
+    private const PLACEHOLDER_IMAGE = '/images/admin/journal-placeholder.svg';
+
+    public function index(Request $request): View
     {
-        $journals = [
-            [
-                'name' => 'BMW 330i E46',
-                'meta' => '2003 · 3.0 л',
-                'owner' => 'Михаил Орлов',
-                'avatar' => '/images/admin/avatar-orlov.jpg',
-                'mileage' => '218 400 км',
-                'entries' => 37,
-                'last_title' => 'Замена масла',
-                'last_date' => '20 дек 2026',
-                'status' => 'Активен',
-                'tone' => 'success',
-                'image' => '/images/admin/journal-1.jpg',
-            ],
-            [
-                'name' => 'Mazda MX-5',
-                'meta' => '2019 · 2.0 л',
-                'owner' => 'Иван Крылов',
-                'avatar' => '/images/admin/avatar-krylov.jpg',
-                'mileage' => '42 850 км',
-                'entries' => 12,
-                'last_title' => 'Итоги сезона',
-                'last_date' => '19 дек 2026',
-                'status' => 'Активен',
-                'tone' => 'success',
-                'image' => '/images/admin/journal-2.jpg',
-            ],
-            [
-                'name' => 'Toyota Prado',
-                'meta' => '2018 · 2.8 л',
-                'owner' => 'Олег Волков',
-                'avatar' => '/images/admin/avatar-volkov.jpg',
-                'mileage' => '124 600 км',
-                'entries' => 24,
-                'last_title' => 'Подготовка к поездке',
-                'last_date' => '18 дек 2026',
-                'status' => 'На проверке',
-                'tone' => 'warning',
-                'image' => '/images/admin/journal-3.jpg',
-            ],
-            [
-                'name' => 'Skoda Octavia',
-                'meta' => '2021 · 1.4 л',
-                'owner' => 'Алина Ветрова',
-                'avatar' => '/images/admin/avatar-vetrova.jpg',
-                'mileage' => '68 200 км',
-                'entries' => 16,
-                'last_title' => 'Зимняя резина',
-                'last_date' => '17 дек 2026',
-                'status' => 'Активен',
-                'tone' => 'success',
-                'image' => '/images/admin/journal-4.jpg',
-            ],
-            [
-                'name' => 'Volkswagen Golf',
-                'meta' => '2017 · 2.0 л',
-                'owner' => 'Павел Морозов',
-                'avatar' => '/images/admin/avatar-morozov.jpg',
-                'mileage' => '96 320 км',
-                'entries' => 21,
-                'last_title' => 'Замена дисков',
-                'last_date' => '16 дек 2026',
-                'status' => 'Активен',
-                'tone' => 'success',
-                'image' => '/images/admin/journal-5.jpg',
-            ],
-            [
-                'name' => 'Subaru Forester',
-                'meta' => '2020 · 2.5 л',
-                'owner' => 'Мария Белова',
-                'avatar' => '/images/admin/avatar-belova.jpg',
-                'mileage' => '83 700 км',
-                'entries' => 9,
-                'last_title' => 'Новый аккумулятор',
-                'last_date' => '15 дек 2026',
-                'status' => 'Скрыт',
-                'tone' => 'neutral',
-                'image' => '/images/admin/journal-6.jpg',
-            ],
-            [
-                'name' => 'Porsche 911',
-                'meta' => '1987 · 3.2 л',
-                'owner' => 'Денис Котов',
-                'avatar' => '/images/admin/avatar-kotov.jpg',
-                'mileage' => '142 300 км',
-                'entries' => 48,
-                'last_title' => 'Реставрация салона',
-                'last_date' => '14 дек 2026',
-                'status' => 'Активен',
-                'tone' => 'success',
-                'image' => '/images/admin/journal-7.jpg',
-            ],
-            [
-                'name' => 'Audi A4 Avant',
-                'meta' => '2016 · 2.0 л',
-                'owner' => 'Антон Соколов',
-                'avatar' => '/images/admin/avatar-sokolov.jpg',
-                'mileage' => '156 900 км',
-                'entries' => 32,
-                'last_title' => 'Продажа машины',
-                'last_date' => '12 дек 2026',
-                'status' => 'В архиве',
-                'tone' => 'archive',
-                'image' => '/images/admin/journal-8.jpg',
-            ],
-        ];
+        $page = max(1, (int) $request->query('page', 1));
+
+        $journals = Car::query()
+            ->with([
+                'user.profile',
+                'album',
+                'posts' => fn ($query) => $query->orderByDesc('date_published')->orderByDesc('id')->limit(1),
+            ])
+            ->withCount('posts as entries_count')
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE, page: $page);
+
+        if ($journals->total() > 0 && $journals->currentPage() > $journals->lastPage()) {
+            abort(404);
+        }
+
+        $journals->setCollection(
+            $journals->getCollection()->map(fn (Car $car): array => $this->present($car))
+        );
+
+        $activeCars = Car::query()->whereHas('posts')->count();
 
         $tabs = [
-            ['label' => 'Все', 'count' => 86, 'href' => route('admin.journals'), 'active' => true],
-            ['label' => 'Активные', 'count' => 72, 'disabled' => true],
-            ['label' => 'На проверке', 'count' => 4, 'disabled' => true],
-            ['label' => 'Скрытые', 'count' => 3, 'disabled' => true],
-            ['label' => 'В архиве', 'count' => 7, 'disabled' => true],
+            ['label' => 'Все', 'count' => $journals->total(), 'href' => route('admin.journals'), 'active' => true],
+            ['label' => 'Активные', 'count' => $activeCars, 'disabled' => true],
+            ['label' => 'На проверке', 'count' => 0, 'disabled' => true],
+            ['label' => 'Скрытые', 'count' => 0, 'disabled' => true],
+            ['label' => 'В архиве', 'count' => 0, 'disabled' => true],
         ];
 
         return view('admin.journals.index', compact('journals', 'tabs'));
+    }
+
+    /**
+     * @return array{name:string,meta:string,owner:string,avatar:?string,mileage:string,entries:int,last_title:string,last_date:string,status:string,tone:string,image:string}
+     */
+    private function present(Car $car): array
+    {
+        $profile = $car->user?->profile;
+        $owner = trim(((string) ($profile?->first_name ?? '')) . ' ' . ((string) ($profile?->last_name ?? '')));
+        if ($owner === '') {
+            $owner = $car->user?->username ?? '—';
+        }
+
+        $metaParts = [];
+        if ($car->year !== null) {
+            $metaParts[] = (string) $car->year;
+        }
+        if ($car->engine_volume !== null) {
+            $metaParts[] = number_format((float) $car->engine_volume, 1, '.', '') . ' л';
+        }
+
+        $entries = (int) ($car->entries_count ?? 0);
+        $lastPost = $car->posts->first();
+        $lastDate = $lastPost?->getRawOriginal('date_published') ?? $lastPost?->getRawOriginal('created_at');
+
+        $cover = $car->album?->cover;
+
+        return [
+            'name' => trim($car->make . ' ' . $car->model),
+            'meta' => $metaParts !== [] ? implode(' · ', $metaParts) : '—',
+            'owner' => $owner,
+            'avatar' => $profile?->avatar ? asset($profile->avatar) : null,
+            'mileage' => $car->odometer_km !== null
+                ? number_format((int) $car->odometer_km, 0, ',', ' ') . ' км'
+                : '—',
+            'entries' => $entries,
+            'last_title' => $lastPost ? (string) ($lastPost->name ?: $lastPost->title) : '—',
+            'last_date' => $lastDate ? $this->formatDate(Carbon::parse($lastDate)) : '—',
+            'status' => $entries > 0 ? 'Активен' : 'Без записей',
+            'tone' => $entries > 0 ? 'success' : 'neutral',
+            'image' => $cover ? asset($cover) : asset(self::PLACEHOLDER_IMAGE),
+        ];
+    }
+
+    private function formatDate(Carbon $date): string
+    {
+        return sprintf('%d %s %d', $date->day, self::MONTHS[$date->month] ?? '', $date->year);
     }
 }

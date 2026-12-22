@@ -167,7 +167,7 @@
             :current="$posts->currentPage()"
             :last="$posts->lastPage()"
             :url-pattern="$pageUrlPattern"
-            :urls="[1 => route('admin.posts')]"
+            :urls="[1 => $firstPageUrl ?? route('admin.posts')]"
         />
     </section>
 @endsection

@@ -3,9 +3,11 @@
 @section('admin-title', 'Жалобы')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--primary">
-        <x-admin.icon name="clipboard-check" :size="20"/>Начать проверку
-    </button>
+    @if ($reports !== [])
+        <button type="button" class="admin-btn admin-btn--primary">
+            <x-admin.icon name="clipboard-check" :size="20"/>Начать проверку
+        </button>
+    @endif
 @endsection
 
 @section('content')
@@ -59,7 +61,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($reports as $report)
+                    @forelse ($reports as $report)
                         <tr>
                             <td class="admin-table__check">
                                 <input type="checkbox" class="admin-check" aria-label="Выбрать жалобу №{{ $report['id'] }}">
@@ -116,17 +118,23 @@
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="7" class="admin-empty-cell">
+                                Жалоб пока нет: приём жалоб с сайта и модерация обращений появятся на следующем этапе.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
         <x-admin.pagination
-            :from="1"
-            :to="6"
-            :total="48"
+            :from="0"
+            :to="0"
+            :total="0"
             :current="1"
-            :last="8"
+            :last="1"
             :url-pattern="route('admin.reports') . '?page={page}'"
         />
     </section>

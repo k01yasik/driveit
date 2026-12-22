@@ -66,9 +66,9 @@ class CommentService
         return $this->commentRepository->getUnverifiedCount();
     }
 
-    public function getPaginatedComments(int $page): LengthAwarePaginator
+    public function getPaginatedComments(int $page, ?bool $verified = null): LengthAwarePaginator
     {
-        return $this->commentRepository->getPaginated($page);
+        return $this->commentRepository->getPaginated($page, $verified);
     }
 
     public function editMessage(Comment $comment, string $message): bool

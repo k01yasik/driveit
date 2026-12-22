@@ -244,6 +244,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::get('/', [CommentsController::class, 'index'])->name('admin.comments');
         Route::get('/page/{id}', [CommentsController::class, 'index'])->where('id', $pageNumberPattern)->name('admin.comments.paginate');
         Route::put('/publish', [AdminCommentController::class, 'publish'])->name('admin.comments.publish');
+        Route::get('/published', [CommentsController::class, 'published'])->name('admin.comments.published');
         Route::get('/unpublished', [CommentsController::class, 'unpublished'])->name('admin.comments.unpublished');
         Route::get('/{comment}/edit', [AdminCommentController::class, 'edit'])->whereNumber('comment')->name('admin.comment.edit');
         Route::patch('/{comment}', [AdminCommentController::class, 'update'])->whereNumber('comment')->name('admin.comment.update');

@@ -53,7 +53,7 @@
                     $postUrl = $postSlug ? route('posts.show', $postSlug) : '#';
                     $postImage = data_get($post, 'image_path');
                     if (!$postImage) {
-                        $postImage = asset('images/admin/post-' . ((max(1, (int) $id) - 1) % 8 + 1) . '.jpg');
+                        $postImage = asset(\App\Post::PLACEHOLDER_IMAGE);
                     }
                     $postType = $postTypes[$postId] ?? (data_get($post, 'car_id') ? 'Бортжурнал' : 'Статья');
 

@@ -63,7 +63,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($journals as $journal)
+                    @forelse ($journals as $journal)
                         <tr>
                             <td class="admin-content-check">
                                 <input type="checkbox" class="admin-check" data-admin-row-check
@@ -71,7 +71,7 @@
                             </td>
                             <td>
                                 <div class="admin-cell-main">
-                                    <img class="admin-thumb admin-content-thumb" src="{{ asset($journal['image']) }}" alt=""
+                                    <img class="admin-thumb admin-content-thumb" src="{{ $journal['image'] }}" alt=""
                                          width="134" height="55" loading="lazy">
                                     <div class="admin-cell-text">
                                         <span class="admin-cell-title">{{ $journal['name'] }}</span>
@@ -81,7 +81,7 @@
                             </td>
                             <td>
                                 <div class="admin-content-owner">
-                                    <x-admin.avatar :src="asset($journal['avatar'])" :name="$journal['owner']"/>
+                                    <x-admin.avatar :src="$journal['avatar']" :name="$journal['owner']"/>
                                     <span>{{ $journal['owner'] }}</span>
                                 </div>
                             </td>
@@ -121,18 +121,23 @@
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="8" class="admin-empty-cell">Бортжурналов пока нет</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
         <x-admin.pagination
-            :from="1"
-            :to="8"
-            :total="86"
-            :current="1"
-            :last="11"
+            :from="$journals->firstItem() ?? 0"
+            :to="$journals->lastItem() ?? 0"
+            :total="$journals->total()"
+            :current="$journals->currentPage()"
+            :last="$journals->lastPage()"
             :url-pattern="route('admin.journals') . '?page={page}'"
+            :urls="[1 => route('admin.journals')]"
         />
     </section>
 @endsection

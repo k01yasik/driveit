@@ -75,6 +75,15 @@ class AdminShellTest extends TestCase
             ->assertSee('admin-nav__link is-active', false);
     }
 
+    public function test_sidebar_reports_badge_is_not_fixed_when_there_are_no_reports(): void
+    {
+        $this->assertSame(0, \App\Support\AdminNav::newReports());
+
+        $items = collect(\App\Support\AdminNav::items())->keyBy('key');
+        $this->assertArrayNotHasKey('count', $items['reports']);
+        $this->assertArrayNotHasKey('alert', $items['reports']);
+    }
+
     public function test_non_admin_cannot_open_admin_panel(): void
     {
         $reader = User::factory()->create(['email_verified_at' => now()]);

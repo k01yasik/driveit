@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Car;
+use App\Post;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -18,6 +21,7 @@ class JournalsTest extends TestCase
     {
         parent::setUp();
 
+        Carbon::setTestNow('2026-12-21 10:00:00');
         (new \SeoTableSeeder())->run();
 
         $this->admin = User::factory()->create([
@@ -27,7 +31,7 @@ class JournalsTest extends TestCase
         ]);
         DB::table('profiles')->insert([
             'user_id' => $this->admin->id,
-            'avatar' => '/avatar.png',
+            'avatar' => '/images/admin/avatar-orlov.jpg',
             'public' => true,
             'first_name' => 'Михаил',
             'last_name' => 'Орлов',
@@ -35,20 +39,51 @@ class JournalsTest extends TestCase
         $this->admin->assignRole(Role::findOrCreate('admin', 'web'));
     }
 
-    public function test_journals_index_renders_demo_journals_with_tabs_filters_and_pagination(): void
+    protected function tearDown(): void
     {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    public function test_journals_index_renders_real_cars_with_owner_mileage_entries_and_tabs(): void
+    {
+        $car = Car::forceCreate([
+            'user_id' => $this->admin->id,
+            'make' => 'BMW',
+            'model' => '330i E46',
+            'year' => 2003,
+            'engine_volume' => 3.0,
+            'odometer_km' => 218400,
+        ]);
+
+        Post::factory()->for($this->admin)->create([
+            'name' => 'Замена масла',
+            'title' => 'Замена масла',
+            'car_id' => $car->id,
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-20 14:00:00'),
+        ]);
+        Post::factory()->for($this->admin)->create([
+            'name' => 'Старая запись',
+            'title' => 'Старая запись',
+            'car_id' => $car->id,
+            'is_published' => true,
+            'date_published' => Carbon::parse('2026-12-10 12:00:00'),
+        ]);
+
+        Car::forceCreate([
+            'user_id' => $this->admin->id,
+            'make' => 'Skoda',
+            'model' => 'Octavia',
+            'year' => 2021,
+            'engine_volume' => 1.4,
+        ]);
+
         $response = $this->actingAs($this->admin)->get(route('admin.journals'));
 
         $response->assertOk()
             ->assertSee('Бортжурналы')
-            ->assertSee('Создать бортжурнал')
-            ->assertSee('admin-nav__link is-active', false)
-            ->assertSee('href="' . route('admin.journals') . '"', false)
             ->assertSee('Поиск по авто или владельцу')
-            ->assertSee('Все марки')
-            ->assertSee('Все модели')
-            ->assertSee('Год выпуска')
-            ->assertSee('Фильтры')
             ->assertSee('Автомобиль')
             ->assertSee('Владелец')
             ->assertSee('Пробег')
@@ -59,48 +94,67 @@ class JournalsTest extends TestCase
             ->assertSee('2003 · 3.0 л')
             ->assertSee('Михаил Орлов')
             ->assertSee('218 400 км')
-            ->assertSee('37')
             ->assertSee('Замена масла')
             ->assertSee('20 дек 2026')
             ->assertSee('Активен')
-            ->assertSee('Audi A4 Avant')
-            ->assertSee('2016 · 2.0 л')
-            ->assertSee('Антон Соколов')
-            ->assertSee('156 900 км')
-            ->assertSee('32')
-            ->assertSee('Продажа машины')
-            ->assertSee('12 дек 2026')
-            ->assertSee('В архиве')
-            ->assertSee('На проверке')
-            ->assertSee('Скрыт')
-            ->assertSee('images/admin/journal-1.jpg', false)
-            ->assertSee('images/admin/journal-8.jpg', false)
-            ->assertSee('images/admin/avatar-orlov.jpg', false)
-            ->assertSee('images/admin/avatar-sokolov.jpg', false)
-            ->assertSee('data-admin-check-all', false)
-            ->assertSee('data-admin-row-check', false)
-            ->assertSee('aria-disabled="true"', false)
-            ->assertSee('aria-label="Редактировать бортжурнал BMW 330i E46"', false)
-            ->assertSee('1–8 из 86')
-            ->assertSee('>86<', false)
-            ->assertSee('>72<', false)
-            ->assertSee('>4<', false)
-            ->assertSee('>3<', false)
-            ->assertSee('>7<', false);
+            ->assertSee('Skoda Octavia')
+            ->assertSee('2021 · 1.4 л')
+            ->assertSee('Без записей')
+            ->assertSee('images/admin/journal-placeholder.svg', false)
+            ->assertDontSee('Audi A4 Avant')
+            ->assertDontSee('1–8 из 86')
+            ->assertSee('1–2 из 2');
 
-        $response->assertViewHas('journals', fn (array $journals): bool => count($journals) === 8);
+        $response->assertViewHas('journals', function ($journals): bool {
+            $byName = collect($journals->items())->keyBy('name');
+
+            return count($journals->items()) === 2
+                && $byName['BMW 330i E46']['entries'] === 2
+                && $byName['BMW 330i E46']['last_title'] === 'Замена масла'
+                && $byName['BMW 330i E46']['last_date'] === '20 дек 2026'
+                && $byName['Skoda Octavia']['entries'] === 0
+                && $byName['Skoda Octavia']['mileage'] === '—'
+                && $byName['Skoda Octavia']['status'] === 'Без записей';
+        });
+
         $response->assertViewHas('tabs', function (array $tabs): bool {
             $byLabel = collect($tabs)->keyBy('label');
 
-            return $byLabel['Все']['count'] === 86
+            return $byLabel['Все']['count'] === 2
                 && $byLabel['Все']['active'] === true
-                && $byLabel['Все']['href'] === route('admin.journals')
-                && $byLabel['Активные']['count'] === 72
-                && $byLabel['На проверке']['count'] === 4
-                && $byLabel['Скрытые']['count'] === 3
-                && $byLabel['В архиве']['count'] === 7
-                && empty($byLabel['Активные']['href'])
-                && empty($byLabel['В архиве']['href']);
+                && $byLabel['Активные']['count'] === 1
+                && $byLabel['На проверке']['count'] === 0
+                && $byLabel['Скрытые']['count'] === 0
+                && $byLabel['В архиве']['count'] === 0
+                && !empty($byLabel['На проверке']['disabled']);
         });
+    }
+
+    public function test_journals_index_paginates_and_shows_empty_state(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.journals'))
+            ->assertOk()
+            ->assertSee('Бортжурналов пока нет');
+
+        for ($i = 1; $i <= 9; $i++) {
+            Car::forceCreate([
+                'user_id' => $this->admin->id,
+                'make' => 'Car' . $i,
+                'model' => 'Model',
+                'year' => 2020,
+            ]);
+        }
+
+        $this->actingAs($this->admin)->get(route('admin.journals'))
+            ->assertOk()
+            ->assertSee('1–8 из 9')
+            ->assertSee(route('admin.journals') . '?page=2', false)
+            ->assertSee('Car9')
+            ->assertDontSee('Car1');
+
+        $this->actingAs($this->admin)->get(route('admin.journals', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('9–9 из 9')
+            ->assertSee('Car1');
     }
 }
