@@ -48,6 +48,7 @@ class LoginController extends Controller
     public function __construct(SeoService $seoService, private ProfileService $profileService)
     {
         $this->middleware('guest')->except('logout');
+        $this->middleware('captcha:suspicious')->only('login');
         $this->seoService = $seoService;
     }
 
@@ -77,6 +78,10 @@ class LoginController extends Controller
 
     protected function sendFailedLoginResponse(Request $request)
     {
+        if ($request->hasSession()) {
+            $request->session()->put('auth.suspicious', true);
+        }
+
         if (app(SettingsService::class)->get('security.log_failed', true)) {
             try {
                 ModerationLog::create([

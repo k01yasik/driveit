@@ -61,7 +61,11 @@
                     @foreach ($values['moderation.stop_words'] as $word)
                         <span class="admin-chip">
                             {{ $word }}
-                            <button type="button" aria-label="Удалить слово «{{ $word }}»"><x-admin.icon name="x" :size="14"/></button>
+                            <form method="POST" action="{{ route('admin.settings.stop-word.delete') }}" class="admin-chip__form">
+                                @csrf
+                                <input type="hidden" name="word" value="{{ $word }}">
+                                <button type="submit" name="stop_word" value="{{ $word }}" aria-label="Удалить слово «{{ $word }}»"><x-admin.icon name="x" :size="14"/></button>
+                            </form>
                         </span>
                     @endforeach
                 </div>

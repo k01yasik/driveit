@@ -63,6 +63,13 @@ final class PostStatus
                 ->where('date_published', '>', $now),
             'published' => $query->whereNull('archived_at')
                 ->where('is_published', true)
+                ->where('moderation_status', Post::MODERATION_APPROVED)
+                ->where(function (Builder $car): void {
+                    $car->whereNull('car_id')
+                        ->orWhereDoesntHave('car', function (Builder $journal): void {
+                            $journal->whereIn('journal_status', ['hidden', 'archived']);
+                        });
+                })
                 ->where(function (Builder $dates) use ($now): void {
                     $dates->whereNull('date_published')->orWhere('date_published', '<=', $now);
                 }),
@@ -76,7 +83,7 @@ final class PostStatus
     }
 
     /**
-     * @return array{all:int,published:int,draft:int,scheduled:int,archive:int}
+     * @return array{all:int,published:int,draft:int,scheduled:int,archive:int,rejected:int,revision:int}
      */
     public static function counts(?Builder $base = null): array
     {
@@ -88,6 +95,11 @@ final class PostStatus
 
             return $query->count();
         };
+        $moderationCount = static function (string $moderation) use ($base): int {
+            $query = $base !== null ? clone $base : Post::query();
+
+            return $query->where('moderation_status', $moderation)->count();
+        };
 
         return [
             'all' => $count(''),
@@ -95,6 +107,8 @@ final class PostStatus
             'draft' => $count('draft'),
             'scheduled' => $count('scheduled'),
             'archive' => $count('archive'),
+            'rejected' => $moderationCount(Post::MODERATION_REJECTED),
+            'revision' => $moderationCount(Post::MODERATION_REVISION),
         ];
     }
 }

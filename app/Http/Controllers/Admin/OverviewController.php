@@ -50,8 +50,14 @@ class OverviewController extends Controller
 
         $newUsers = User::query()->whereBetween('created_at', [$period['start'], $period['end']])->count();
         $previousNewUsers = User::query()->whereBetween('created_at', [$period['previousStart'], $period['previousEnd']])->count();
-        $publishedPosts = Post::query()->whereBetween('date_published', [$period['start'], $period['end']])->count();
-        $previousPosts = Post::query()->whereBetween('date_published', [$period['previousStart'], $period['previousEnd']])->count();
+        $publishedPosts = Post::query()
+            ->published()
+            ->whereBetween('date_published', [$period['start'], $period['end']])
+            ->count();
+        $previousPosts = Post::query()
+            ->published()
+            ->whereBetween('date_published', [$period['previousStart'], $period['previousEnd']])
+            ->count();
         $periodComments = Comment::query()->whereBetween('created_at', [$period['start'], $period['end']])->count();
         $previousComments = Comment::query()->whereBetween('created_at', [$period['previousStart'], $period['previousEnd']])->count();
 
@@ -134,6 +140,7 @@ class OverviewController extends Controller
                 }
 
                 return [
+                    'id' => $post->id,
                     'title' => (string) ($post->name ?: $post->title),
                     'author' => $author,
                     'status' => $statusLabel,

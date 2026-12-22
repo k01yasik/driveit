@@ -87,6 +87,19 @@ class SettingsController extends Controller
         }
     }
 
+    public function deleteStopWord(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'word' => ['required', 'string', 'max:100'],
+        ]);
+
+        $words = (array) $this->settings->get('moderation.stop_words', []);
+        $filtered = array_values(array_filter($words, static fn ($word): bool => (string) $word !== $data['word']));
+        $this->settings->setMany(['moderation.stop_words' => $filtered]);
+
+        return back()->with('admin_status', 'Стоп-слово удалено.');
+    }
+
     /**
      * @param array<string, mixed> $extra
      */

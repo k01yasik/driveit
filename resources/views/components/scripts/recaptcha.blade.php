@@ -1,3 +1,4 @@
+@props(['action' => 'registration'])
 @if (config('recaptcha.public_key'))
 <script src="https://www.google.com/recaptcha/api.js?render={{ config('recaptcha.public_key') }}"></script>
 <script>
@@ -22,7 +23,7 @@
 
         fetchingCaptcha = true;
         grecaptcha.ready(function () {
-            grecaptcha.execute(@json(config('recaptcha.public_key')), {action: 'registration'})
+            grecaptcha.execute(@json(config('recaptcha.public_key')), {action: @json($action)})
                 .then(function (token) {
                     registrationToken.value = token;
                     registrationForm.requestSubmit();

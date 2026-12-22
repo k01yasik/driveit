@@ -153,12 +153,15 @@
                 <input class="admin-input" id="notifications-sender-email" name="notifications_sender_email" type="email" value="{{ $values['notifications.sender_email'] }}">
             </div>
 
-            <div class="admin-settings-actions">
-                <button type="button" class="admin-btn admin-btn--ghost">
+            <form method="POST" action="{{ route('admin.settings.test-mail') }}" class="admin-settings-actions">
+                @csrf
+                <label class="admin-field__label" for="notifications-test-email">Тестовый адрес</label>
+                <input class="admin-input" id="notifications-test-email" name="test_email" type="email" value="{{ old('test_email', $values['general.contact_email'] ?? '') }}" required>
+                <button type="submit" class="admin-btn admin-btn--ghost">
                     <x-admin.icon name="send" :size="18"/>
                     Отправить тестовое письмо
                 </button>
-            </div>
+            </form>
         </section>
     </div>
 </div>

@@ -18,6 +18,7 @@ use App\Http\Controllers\{
     ReportController,
     AuthorPostController,
     Admin\OverviewController,
+    Admin\ModerationController,
     Admin\PostsController,
     Admin\CommentsController,
     Admin\UsersController,
@@ -203,6 +204,7 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
 // Админ панель
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () use ($pageNumberPattern) {
     Route::get('/', [OverviewController::class, 'index'])->name('admin.index');
+    Route::get('/moderation', [ModerationController::class, 'index'])->name('admin.moderation');
 
     // Управление пользователями
     Route::prefix('users')->group(function () {
@@ -313,6 +315,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::get('/security', [SettingsController::class, 'security'])->name('admin.settings.security');
         Route::get('/integrations', [SettingsController::class, 'integrations'])->name('admin.settings.integrations');
         Route::post('/test-mail', [SettingsController::class, 'testMail'])->name('admin.settings.test-mail');
+        Route::post('/stop-words/delete', [SettingsController::class, 'deleteStopWord'])->name('admin.settings.stop-word.delete');
         Route::post('/{tab}', [SettingsController::class, 'update'])
             ->whereIn('tab', ['general', 'publications', 'moderation', 'notifications', 'security', 'integrations'])
             ->name('admin.settings.update');

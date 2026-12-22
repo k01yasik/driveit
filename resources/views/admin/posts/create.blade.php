@@ -26,20 +26,20 @@
                 </form>
                 <form method="POST" action="{{ route('admin.posts.store') }}" id="create-post-form">
                     @csrf
-                    <input type="hidden" id="image" name="image">
+                    <input type="hidden" id="image" name="image" value="{{ old('image', $copy['image'] ?? '') }}">
                     <label for="slug" class="required">{{ __('Post slug')}}</label>
                     <input name="slug" id="slug" type="text" required>
                     <label for="title" class="required">{{ __('Post title')}}</label>
-                    <input name="title" id="title" type="text" required>
+                    <input name="title" id="title" type="text" value="{{ old('title', $copy['title'] ?? '') }}" required>
                     <label for="description" class="required">{{ __('Post description')}}</label>
-                    <input name="description" id="description" type="text" required>
+                    <input name="description" id="description" type="text" value="{{ old('description', $copy['description'] ?? '') }}" required>
                     <label for="name" class="required">{{ __('Post name')}}</label>
-                    <input name="name" id="name" type="text" required>
+                    <input name="name" id="name" type="text" value="{{ old('name', $copy['name'] ?? '') }}" required>
                     @include('admin.posts.partials.category-select')
                     <label for="caption" class="required">{{ __('Post caption')}}</label>
-                    <textarea name="caption" id="caption" type="text" required></textarea>
+                    <textarea name="caption" id="caption" type="text" required>{{ old('caption', $copy['caption'] ?? '') }}</textarea>
                     <label for="body" class="required">{{ __('Post body')}}</label>
-                    <textarea name="body" id="body" class="hidden-element" type="text" required></textarea>
+                    <textarea name="body" id="body" class="hidden-element" type="text" required>{{ old('body', $copy['body'] ?? '') }}</textarea>
                     <button type="submit" class="button btn-post-height hidden-element">{{ __('Save a post') }}</button>
                 </form>
                 @include('components.texteditor', ['type' => 'post'])

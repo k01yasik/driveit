@@ -319,7 +319,7 @@ class SeoStage6Test extends TestCase
 
         $xml = $this->get('http://localhost/sitemap.xml')->assertOk()->getContent();
         $this->assertStringContainsString('/posts/sitemap-post', $xml);
-        $this->assertStringContainsString('/category/auto', $xml);
+        $this->assertStringContainsString('/category/articles', $xml);
     }
 
     public function test_robots_editor_validation_history_and_restore(): void

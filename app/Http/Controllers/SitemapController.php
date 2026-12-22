@@ -25,13 +25,30 @@ class SitemapController extends Controller
         $links = [$siteUrl('page.home')];
 
         if ((bool) $this->settings->get('seo.sitemap_categories', true)) {
-            $categories = [
-                'auto', 'auto-reviews', 'auto-repairs', 'car-care', 'car-device', 'auto-tips-for-begining',
-                'moto', 'moto-reviews', 'moto-repairs', 'moto-care', 'law', 'helpful',
-            ];
+            $categories = [];
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('categories')) {
+                    $categories = \App\Category::query()
+                        ->orderBy('name')
+                        ->pluck('name')
+                        ->filter()
+                        ->unique()
+                        ->values()
+                        ->all();
+                } else {
+                    $categories = ['auto', 'auto-reviews', 'auto-repairs', 'car-care', 'car-device', 'auto-tips-for-begining',
+                        'moto', 'moto-reviews', 'moto-repairs', 'moto-care', 'law', 'helpful'];
+                }
+            } catch (\Throwable) {
+                $categories = [];
+            }
 
             foreach ($categories as $category) {
-                $links[] = $siteUrl('category.show', ['category' => $category]);
+                try {
+                    $links[] = $siteUrl('category.show', ['category' => $category]);
+                } catch (\Throwable) {
+                    // Категория без публичного маршрута не попадает в карту сайта.
+                }
             }
         }
 
