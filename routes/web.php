@@ -77,6 +77,10 @@ Route::prefix('category/{category}')->group(function () use ($pageNumberPattern)
     Route::get('/page/{id}', [CategoryController::class, 'show'])->where('id', $pageNumberPattern)->name('category.paginate');
 });
 
+// Публичные статические страницы
+Route::get('/pages/{slug}', [\App\Http\Controllers\PageShowController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')->name('pages.show');
+
 // Публичная страница бортжурнала автомобиля
 Route::get('/journals/{car}', [JournalPageController::class, 'show'])->whereNumber('car')->name('journals.show');
 
@@ -221,6 +225,26 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () use ($pageNumberPattern) {
     Route::get('/', [OverviewController::class, 'index'])->name('admin.index');
     Route::get('/moderation', [ModerationController::class, 'index'])->name('admin.moderation');
+
+    Route::prefix('categories')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\CategoriesController::class, 'index'])->name('admin.categories');
+        Route::post('/', [\App\Http\Controllers\Admin\CategoriesController::class, 'store'])->name('admin.categories.store');
+        Route::put('/{category}', [\App\Http\Controllers\Admin\CategoriesController::class, 'update'])->name('admin.categories.update');
+        Route::delete('/{category}', [\App\Http\Controllers\Admin\CategoriesController::class, 'destroy'])->name('admin.categories.destroy');
+    });
+
+    Route::prefix('pages')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\PagesController::class, 'index'])->name('admin.pages');
+        Route::post('/', [\App\Http\Controllers\Admin\PagesController::class, 'store'])->name('admin.pages.store');
+        Route::put('/{page}', [\App\Http\Controllers\Admin\PagesController::class, 'update'])->name('admin.pages.update');
+        Route::delete('/{page}', [\App\Http\Controllers\Admin\PagesController::class, 'destroy'])->name('admin.pages.destroy');
+    });
+
+    Route::prefix('media')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\MediaController::class, 'index'])->name('admin.media');
+        Route::post('/', [\App\Http\Controllers\Admin\MediaController::class, 'store'])->name('admin.media.store');
+        Route::delete('/', [\App\Http\Controllers\Admin\MediaController::class, 'destroy'])->name('admin.media.destroy');
+    });
 
     // Управление пользователями
     Route::prefix('users')->group(function () {

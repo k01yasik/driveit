@@ -49,7 +49,24 @@ class Category extends Model
         'name',
         'displayname',
         'has_child',
-        'parent_id'
+        'parent_id',
+        'description',
+        'image',
+        'icon',
+        'sort_order',
+    ];
+
+    /** Системные категории, задающие разделы сайта: их нельзя удалять. */
+    public const SYSTEM_NAMES = ['journal', 'routes', 'articles'];
+
+    public function isSystem(): bool
+    {
+        return in_array($this->name, self::SYSTEM_NAMES, true);
+    }
+
+    protected $attributes = [
+        'has_child' => false,
+        'sort_order' => 0,
     ];
 
     /**
@@ -59,6 +76,7 @@ class Category extends Model
      */
     protected $casts = [
         'has_child' => 'boolean',
+        'sort_order' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
