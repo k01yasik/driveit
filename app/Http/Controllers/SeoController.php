@@ -253,11 +253,86 @@ class SeoController extends Controller
         return back()->with('admin_status', $redirect->is_active ? 'Редирект включён.' : 'Редирект выключен.');
     }
 
+    public function updateRedirect(Request $request, int $id): \Illuminate\Http\RedirectResponse
+    {
+        $redirect = Redirect::query()->findOrFail($id);
+        $data = $request->validate([
+            'from_path' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('redirects', 'from_path')->ignore($redirect->id)],
+            'to_path' => ['required', 'string', 'max:255'],
+            'status_code' => ['required', 'integer', \Illuminate\Validation\Rule::in([301, 302])],
+        ]);
+
+        $from = $this->normalizePath((string) $data['from_path']);
+        $to = $this->normalizeTarget((string) $data['to_path']);
+        if ($from === $to) {
+            return back()->withErrors(['to_path' => 'Адрес назначения совпадает с исходным.']);
+        }
+        if ($this->redirectCreatesLoop($from, $to, $redirect->id)) {
+            return back()->withErrors(['to_path' => 'Обнаружен цикл перенаправлений.'])->withInput();
+        }
+
+        $redirect->update([
+            'from_path' => $from,
+            'to_path' => $to,
+            'status_code' => (int) $data['status_code'],
+        ]);
+
+        return redirect()->route('admin.seo.redirects')->with('admin_status', 'Редирект обновлён.');
+    }
+
     public function destroyRedirect(int $id)
     {
         Redirect::query()->findOrFail($id)->delete();
 
-        return back()->with('admin_status', 'Редирект удалён.');
+        return redirect()->route('admin.seo.redirects')->with('admin_status', 'Редирект удалён.');
+    }
+
+    public function checkSitemap()
+    {
+        try {
+            $xml = app(\App\Http\Controllers\SitemapController::class)->index()->getContent();
+            $dom = new \DOMDocument();
+            if (! @$dom->loadXML($xml)) {
+                return back()->withErrors(['sitemap' => 'XML карты сайта некорректен.']);
+            }
+            $locs = $dom->getElementsByTagName('loc');
+            $count = 0;
+            $broken = [];
+            foreach ($locs as $loc) {
+                $value = trim($loc->textContent);
+                $parts = parse_url($value);
+                if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host']) || empty($parts['path'])) {
+                    $broken[] = $value;
+                }
+                $count++;
+            }
+            if ($broken !== []) {
+                return back()->withErrors(['sitemap' => 'Некорректные URL в карте: ' . implode(', ', array_slice($broken, 0, 3))]);
+            }
+
+            return back()->with('admin_status', 'Sitemap проверен: ' . $count . ' URL, XML корректен.');
+        } catch (\Throwable $exception) {
+            return back()->withErrors(['sitemap' => 'Не удалось проверить карту сайта: ' . $exception->getMessage()]);
+        }
+    }
+
+    public function templatesPreview(Request $request): \Illuminate\View\View
+    {
+        $types = SeoTemplate::types();
+        $samples = [];
+        foreach ($types as $type => $meta) {
+            $samples[$type] = [
+                'label' => $meta['label'],
+                'sample' => $meta['sample'],
+                'preview' => $this->seoService->renderTemplate($type, $meta['sample']),
+            ];
+        }
+
+        return view('admin.seo.templates-preview', [
+            'samples' => $samples,
+            'seo' => $this->pageSeo($request),
+            'user' => $this->userService->getCurrentUserWithProfile(Auth::id()),
+        ]);
     }
 
     public function sitemap(Request $request)
@@ -283,13 +358,6 @@ class SeoController extends Controller
         ]);
 
         return back()->with('admin_status', 'Настройки карты сайта сохранены.');
-    }
-
-    public function checkSitemap()
-    {
-        $counts = $this->sitemapCounts();
-
-        return back()->with('admin_status', 'Sitemap доступен: ' . $counts['total'] . ' URL.');
     }
 
     public function robots(Request $request)
@@ -459,7 +527,7 @@ class SeoController extends Controller
         return $this->normalizePath($target);
     }
 
-    private function redirectCreatesLoop(string $from, string $to): bool
+    private function redirectCreatesLoop(string $from, string $to, ?int $ignoreId = null): bool
     {
         $current = $to;
         $visited = [];
@@ -477,7 +545,11 @@ class SeoController extends Controller
                 return false;
             }
 
-            $next = Redirect::query()->where('from_path', $current)->where('is_active', true)->value('to_path');
+            $nextQuery = Redirect::query()->where('from_path', $current)->where('is_active', true);
+            if ($ignoreId !== null) {
+                $nextQuery->where('id', '!=', $ignoreId);
+            }
+            $next = $nextQuery->value('to_path');
             if ($next === null) {
                 return false;
             }
@@ -531,6 +603,10 @@ class SeoController extends Controller
         $description = $data['description'];
 
         if ($this->seoService->update($id, $title, $description)) {
+            \App\Seo::query()->whereKey($id)->update([
+                'is_indexable' => $request->boolean('is_indexable'),
+                'is_followable' => $request->boolean('is_followable'),
+            ]);
             return redirect()->route('seo.show', ['id' => $id]);
         } else {
             return back()->withInput();
@@ -616,8 +692,10 @@ class SeoController extends Controller
                 }
             }
 
-            $isNoIndex = $routeName !== ''
-                && (str_contains($routeName, 'search') || str_starts_with($routeName, 'admin.'));
+            $isNoIndex = ! ((bool) ($item['is_indexable'] ?? true))
+                || ! ((bool) ($item['is_followable'] ?? true))
+                || ($routeName !== ''
+                && (str_contains($routeName, 'search') || str_starts_with($routeName, 'admin.')));
 
             $thumb = null;
             if (!$isNoIndex) {

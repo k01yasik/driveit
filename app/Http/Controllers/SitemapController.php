@@ -22,9 +22,24 @@ class SitemapController extends Controller
         $siteUrl = fn (string $name, array $parameters = []): string =>
             $baseUrl.route($name, $parameters, false);
 
-        $links = [$siteUrl('page.home')];
+        $noIndexRoutes = [];
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('seo')) {
+                $noIndexRoutes = \App\Seo::query()->where(function ($q): void {
+                    $q->where('is_indexable', false)->orWhere('is_followable', false);
+                })->pluck('route_name')->all();
+            }
+        } catch (\Throwable) {
+            $noIndexRoutes = [];
+        }
+        $allowed = fn (string $routeName): bool => ! in_array($routeName, $noIndexRoutes, true);
 
-        if ((bool) $this->settings->get('seo.sitemap_categories', true)) {
+        $links = [];
+        if ($allowed('page.home')) {
+            $links[] = $siteUrl('page.home');
+        }
+
+        if ((bool) $this->settings->get('seo.sitemap_categories', true) && $allowed('category.show')) {
             $categories = [];
             try {
                 if (\Illuminate\Support\Facades\Schema::hasTable('categories')) {
@@ -54,11 +69,13 @@ class SitemapController extends Controller
 
         if ((bool) $this->settings->get('seo.sitemap_static', true)) {
             foreach (['posts.rated', 'posts.views', 'posts.comments', 'page.about', 'page.rules', 'login', 'register', 'posts.index'] as $name) {
-                $links[] = $siteUrl($name);
+                if ($allowed($name)) {
+                    $links[] = $siteUrl($name);
+                }
             }
         }
 
-        if ((bool) $this->settings->get('seo.sitemap_posts', true)) {
+        if ((bool) $this->settings->get('seo.sitemap_posts', true) && $allowed('posts.show')) {
             $posts = $this->postService->getPostsForSitemap();
             $lastPage = (int) ceil(count($posts) / config('pagination.postsPerPage'));
 

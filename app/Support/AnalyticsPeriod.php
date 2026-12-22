@@ -23,14 +23,40 @@ final class AnalyticsPeriod
     /**
      * @return array{days:int,start:Carbon,end:Carbon,previousStart:Carbon,previousEnd:Carbon}
      */
-    public static function resolve(mixed $value, ?Carbon $now = null): array
+    public static function resolve(mixed $value, ?Carbon $now = null, mixed $from = null, mixed $to = null): array
     {
+        $today = ($now ?? now())->copy();
+
+        if (is_string($from) && is_string($to) && $from !== '' && $to !== '') {
+            try {
+                $start = Carbon::createFromFormat('Y-m-d', $from)->startOfDay();
+                $end = Carbon::createFromFormat('Y-m-d', $to)->endOfDay();
+                if ($start->lte($end) && $end->gte($start) && $start->diffInDays($end) <= 366) {
+                    $days = max(1, (int) $start->diffInDays($end) + 1);
+                    $previousEnd = $start->copy()->subSecond();
+                    $previousStart = $previousEnd->copy()->subDays($days - 1)->startOfDay();
+
+                    return [
+                        'days' => $days,
+                        'start' => $start,
+                        'end' => $end,
+                        'previousStart' => $previousStart,
+                        'previousEnd' => $previousEnd,
+                        'is_custom' => true,
+                        'from' => $start->toDateString(),
+                        'to' => $end->toDateString(),
+                    ];
+                }
+            } catch (\Throwable) {
+                // Некорректные даты — откатываемся к скользящему периоду.
+            }
+        }
+
         $days = (int) $value;
         if (! in_array($days, self::DAYS, true)) {
             $days = 7;
         }
 
-        $today = ($now ?? now())->copy();
         $end = $today->copy()->endOfDay();
         $start = $today->copy()->subDays($days - 1)->startOfDay();
         $previousEnd = $start->copy()->subSecond();
@@ -42,6 +68,9 @@ final class AnalyticsPeriod
             'end' => $end,
             'previousStart' => $previousStart,
             'previousEnd' => $previousEnd,
+            'is_custom' => false,
+            'from' => $start->toDateString(),
+            'to' => $end->toDateString(),
         ];
     }
 

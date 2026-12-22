@@ -67,6 +67,13 @@ class SeoStage6Test extends TestCase
             'views' => 4321,
         ]);
         $post->categories()->attach($category);
+        DB::table('post_views_daily')->insert([
+            'post_id' => $post->id,
+            'view_date' => now()->toDateString(),
+            'views' => 4321,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         $this->actingAs($this->admin)->get(route('admin.statistics', ['period' => 7]))
             ->assertOk()

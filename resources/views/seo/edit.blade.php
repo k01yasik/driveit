@@ -40,6 +40,10 @@
                                 <input name="title" id="title" type="text" value="{{ $result['title'] }}" required>
                                 <label for="description" class="required">{{ __('Header description:')}}</label>
                                 <input name="description" id="description" type="text" value="{{ $result['description'] }}" required>
+                                <input type="hidden" name="is_indexable" value="0">
+                                <label><input type="checkbox" name="is_indexable" value="1" @checked(old('is_indexable', $result['is_indexable'] ?? true))> Индексировать страницу (index)</label>
+                                <input type="hidden" name="is_followable" value="0">
+                                <label><input type="checkbox" name="is_followable" value="1" @checked(old('is_followable', $result['is_followable'] ?? true))> Переходить по ссылкам (follow)</label>
                                 <button type="submit" class="button btn-seo-update">{{ __('Update seo') }}</button>
                             </form>
                         </div>

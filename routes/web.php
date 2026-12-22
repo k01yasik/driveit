@@ -346,10 +346,12 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
         Route::get('/create', [SeoController::class, 'create'])->name('seo.create');
         Route::post('/', [SeoController::class, 'store'])->name('seo.store');
         Route::get('/templates', [SeoController::class, 'templates'])->name('admin.seo.templates');
+        Route::get('/templates/preview', [SeoController::class, 'templatesPreview'])->name('admin.seo.templates.preview');
         Route::post('/templates', [SeoController::class, 'updateTemplates'])->name('admin.seo.templates.update');
         Route::get('/redirects', [SeoController::class, 'redirects'])->name('admin.seo.redirects');
         Route::post('/redirects', [SeoController::class, 'storeRedirect'])->name('admin.seo.redirects.store');
         Route::post('/redirects/{id}/toggle', [SeoController::class, 'toggleRedirect'])->whereNumber('id')->name('admin.seo.redirects.toggle');
+        Route::put('/redirects/{id}', [SeoController::class, 'updateRedirect'])->whereNumber('id')->name('admin.seo.redirects.update');
         Route::delete('/redirects/{id}', [SeoController::class, 'destroyRedirect'])->whereNumber('id')->name('admin.seo.redirects.destroy');
         Route::get('/sitemap', [SeoController::class, 'sitemap'])->name('admin.seo.sitemap');
         Route::post('/sitemap', [SeoController::class, 'updateSitemap'])->name('admin.seo.sitemap.update');

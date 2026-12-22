@@ -76,6 +76,13 @@ class StatisticsTest extends TestCase
             'views' => 8420,
         ]);
         $popular->categories()->attach($journal);
+        DB::table('post_views_daily')->insert([
+            'post_id' => $popular->id,
+            'view_date' => now()->toDateString(),
+            'views' => 8420,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         DB::table('ratings')->insert([
             ['post_id' => $popular->id, 'user_id' => $this->admin->id, 'rating' => 1, 'created_at' => now(), 'updated_at' => now()],
         ]);
@@ -93,6 +100,13 @@ class StatisticsTest extends TestCase
             'views' => 6750,
         ]);
         $routePost->categories()->attach($routes);
+        DB::table('post_views_daily')->insert([
+            'post_id' => $routePost->id,
+            'view_date' => now()->toDateString(),
+            'views' => 6750,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         $this->mock(GoogleAnalyticsService::class, function ($mock): void {
             $mock->shouldReceive('getDashboardData')
