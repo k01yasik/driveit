@@ -284,6 +284,9 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
         Route::get('/sessions', [\App\Http\Controllers\Admin\SessionsController::class, 'index'])->name('admin.sessions');
         Route::delete('/sessions/{session}', [\App\Http\Controllers\Admin\SessionsController::class, 'destroy'])->name('admin.sessions.destroy');
         Route::get('/logs', [\App\Http\Controllers\Admin\LogsController::class, 'index'])->name('admin.logs');
+        Route::get('/system', [\App\Http\Controllers\Admin\SystemController::class, 'index'])->name('admin.system');
+        Route::post('/system/check', [\App\Http\Controllers\Admin\SystemController::class, 'check'])->name('admin.system.check');
+        Route::post('/system/clear-failed', [\App\Http\Controllers\Admin\SystemController::class, 'clearFailed'])->name('admin.system.clear-failed');
     });
 
     // Баны
