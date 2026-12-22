@@ -85,6 +85,29 @@
                 <x-rd.share :url="$shareUrl" :title="$post['name']" />
             </div>
 
+            @if (!empty($post['rd_route_cities']) || !empty($post['rd_route_length']) || !empty($post['rd_route_duration']) || !empty($post['rd_route_region']) || !empty($post['rd_route_road_type']))
+                <section class="rd-route-facts" aria-label="Характеристики маршрута">
+                    <h2 class="rd-route-facts__title">Характеристики маршрута</h2>
+                    <dl class="rd-route-facts__list">
+                        @if (!empty($post['rd_route_cities']))
+                            <div><dt>Точки</dt><dd>{{ $post['rd_route_cities'] }}</dd></div>
+                        @endif
+                        @if (!empty($post['rd_route_length']))
+                            <div><dt>Длина</dt><dd>{{ $post['rd_route_length'] }}</dd></div>
+                        @endif
+                        @if (!empty($post['rd_route_duration']))
+                            <div><dt>В пути</dt><dd>{{ $post['rd_route_duration'] }}</dd></div>
+                        @endif
+                        @if (!empty($post['rd_route_region']))
+                            <div><dt>Регион</dt><dd>{{ $post['rd_route_region'] }}</dd></div>
+                        @endif
+                        @if (!empty($post['rd_route_road_type']))
+                            <div><dt>Дорога</dt><dd>{{ $post['rd_route_road_type'] }}</dd></div>
+                        @endif
+                    </dl>
+                </section>
+            @endif
+
             <div class="rd-post-body">
                 {!! $post['body'] !!}
             </div>

@@ -3,9 +3,9 @@
 @section('admin-title', 'Маршруты')
 
 @section('admin-actions')
-    <button type="button" class="admin-btn admin-btn--primary">
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
         <x-admin.icon name="plus" :size="20"/>Создать маршрут
-    </button>
+    </a>
 @endsection
 
 @section('content')
@@ -25,26 +25,38 @@
             @if ($status !== '')
                 <input type="hidden" name="status" value="{{ $status }}">
             @endif
+            @if ($moderationFilter !== '')
+                <input type="hidden" name="moderation" value="{{ $moderationFilter }}">
+            @endif
             <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
                 <input type="search" name="q" value="{{ $q }}" placeholder="Поиск по названию или городу" aria-label="Поиск по названию или городу">
             </label>
-            <label class="admin-select" title="Фильтр по региону появится вместе с характеристиками маршрутов">
-                <select aria-label="Регион" disabled>
-                    <option>Все регионы</option>
+            <label class="admin-select">
+                <select name="region" aria-label="Регион" onchange="this.form.submit()">
+                    <option value="">Все регионы</option>
+                    @foreach ($regionOptions as $regionOption)
+                        <option value="{{ $regionOption }}" @selected($region === $regionOption)>{{ $regionOption }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <label class="admin-select" title="Фильтр по расстоянию появится вместе с характеристиками маршрутов">
-                <select aria-label="Расстояние" disabled>
-                    <option>Расстояние</option>
+            <label class="admin-select">
+                <select name="distance" aria-label="Расстояние" onchange="this.form.submit()">
+                    <option value="">Расстояние</option>
+                    @foreach ($distanceOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($distance === $value)>{{ $label }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
-            <label class="admin-select" title="Фильтр по типу дороги появится вместе с характеристиками маршрутов">
-                <select aria-label="Тип дороги" disabled>
-                    <option>Тип дороги</option>
+            <label class="admin-select">
+                <select name="road_type" aria-label="Тип дороги" onchange="this.form.submit()">
+                    <option value="">Тип дороги</option>
+                    @foreach ($roadTypeOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($roadType === $value)>{{ $label }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
             </label>
@@ -88,6 +100,9 @@
                                     <div class="admin-cell-text">
                                         <span class="admin-cell-title">{{ $route['name'] }}</span>
                                         <span class="admin-cell-meta">{{ $route['cities'] }}</span>
+                                        @if ($route['region'] !== '—' || $route['road_type'] !== '—')
+                                            <span class="admin-cell-meta">{{ $route['region'] }} · {{ $route['road_type'] }}</span>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
@@ -101,28 +116,52 @@
                             <td class="admin-table__num">{{ $route['duration'] }}</td>
                             <td class="admin-table__num">{{ $route['updated'] }}</td>
                             <td>
-                                <x-admin.badge :tone="$route['tone']">{{ $route['status'] }}</x-admin.badge>
+                                <div class="admin-meta-2">
+                                    <x-admin.badge :tone="$route['tone']">{{ $route['status'] }}</x-admin.badge>
+                                    @if (($route['moderation_status'] ?? 'approved') !== 'approved')
+                                        <x-admin.badge :tone="$route['moderation_tone']">{{ $route['moderation_label'] }}</x-admin.badge>
+                                    @endif
+                                </div>
                             </td>
                             <td class="admin-table__actions">
                                 <div class="admin-table__actions-inner">
-                                    <button type="button" class="admin-icon-btn"
-                                            aria-label="Редактировать маршрут {{ $route['name'] }}">
+                                    <a class="admin-icon-btn" href="{{ route('admin.routes.edit', ['id' => $route['id']]) }}"
+                                       aria-label="Редактировать маршрут {{ $route['name'] }}">
                                         <x-admin.icon name="pencil" :size="20"/>
-                                    </button>
+                                    </a>
                                     <details class="admin-menu">
                                         <summary aria-label="Действия с маршрутом {{ $route['name'] }}">
                                             <x-admin.icon name="more-horizontal" :size="20"/>
                                         </summary>
                                         <div class="admin-menu__panel">
-                                            <a class="admin-menu__item" href="#route-{{ $loop->iteration }}">
-                                                <x-admin.icon name="eye" :size="18"/>Просмотр
+                                            <a class="admin-menu__item" href="{{ route('admin.routes.edit', ['id' => $route['id']]) }}">
+                                                <x-admin.icon name="eye" :size="18"/>Просмотр и характеристики
                                             </a>
-                                            <a class="admin-menu__item" href="#route-{{ $loop->iteration }}">
-                                                <x-admin.icon name="pencil" :size="18"/>Редактировать
+                                            <a class="admin-menu__item" href="{{ route('admin.posts.edit', ['id' => $route['id']]) }}">
+                                                <x-admin.icon name="pencil" :size="18"/>Редактировать текст
                                             </a>
-                                            <button type="button" class="admin-menu__item">
-                                                <x-admin.icon name="archive" :size="18"/>В архив
-                                            </button>
+                                            <form method="POST" action="{{ route('admin.posts.moderation', ['id' => $route['id']]) }}">
+                                                @csrf
+                                                <input type="hidden" name="action" value="submit">
+                                                <button type="submit" class="admin-menu__item">Отправить на проверку</button>
+                                            </form>
+                                            @if ($route['status'] === 'В архиве')
+                                                <form method="POST" action="{{ route('admin.posts.restore', ['id' => $route['id']]) }}">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <button type="submit" class="admin-menu__item">
+                                                        <x-admin.icon name="refresh-cw" :size="18"/>Восстановить
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <form method="POST" action="{{ route('admin.posts.archive', ['id' => $route['id']]) }}">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <button type="submit" class="admin-menu__item">
+                                                        <x-admin.icon name="archive" :size="18"/>В архив
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </details>
                                 </div>

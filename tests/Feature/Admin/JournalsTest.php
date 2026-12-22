@@ -122,11 +122,12 @@ class JournalsTest extends TestCase
 
             return $byLabel['Все']['count'] === 2
                 && $byLabel['Все']['active'] === true
-                && $byLabel['Активные']['count'] === 1
+                && $byLabel['Активные']['count'] === 2
                 && $byLabel['На проверке']['count'] === 0
                 && $byLabel['Скрытые']['count'] === 0
                 && $byLabel['В архиве']['count'] === 0
-                && !empty($byLabel['На проверке']['disabled']);
+                && $byLabel['Скрытые']['href'] === route('admin.journals', ['status' => 'hidden'])
+                && empty($byLabel['Скрытые']['disabled']);
         });
     }
 
