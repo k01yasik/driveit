@@ -11,6 +11,7 @@
 
                 <form class="rd-auth-form" method="POST" action="{{ route('login') }}" aria-label="{{ __('Login') }}">
                     @csrf
+                    <input type="hidden" name="recaptcha_token" id="recaptcha_token">
 
                     <div class="rd-field">
                         <label for="username">{{ __('Username') }}</label>
@@ -60,4 +61,5 @@
             </section>
         </div>
     </div>
+    <x-scripts.recaptcha action="login" />
 @endsection

@@ -105,9 +105,7 @@
                 <label class="admin-field__label" for="security-2fa-method">Способ подтверждения</label>
                 <div class="admin-select">
                     <select id="security-2fa-method" name="security_2fa_method">
-                        <option value="app" @selected($values['security.2fa_method'] === 'app')>Код из приложения</option>
-                        <option value="sms" @selected($values['security.2fa_method'] === 'sms')>Код по SMS</option>
-                        <option value="email" @selected($values['security.2fa_method'] === 'email')>Код на почту</option>
+                        <option value="app" @selected($values['security.2fa_method'] === 'app')>Код из приложения (TOTP)</option>
                     </select>
                     <x-admin.icon name="chevron-down" :size="18"/>
                 </div>

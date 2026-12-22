@@ -13,6 +13,30 @@ class LocalImageStorage implements ImageStorageInterface
     {
         $extension = $file->guessExtension();
         $name = Str::random(40).($extension === null ? '' : '.'.$extension);
+
+        $compress = true;
+        try {
+            $compress = (bool) app(\App\Services\SettingsService::class)->get('publications.compress', true);
+        } catch (\Throwable) {
+            $compress = true;
+        }
+
+        if ($compress && in_array(strtolower((string) $extension), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            try {
+                $image = \Intervention\Image\ImageManager::gd()->read($file);
+                $encoded = match (strtolower((string) $extension)) {
+                    'png' => (string) $image->toPng(compression: 9),
+                    'webp' => (string) $image->toWebp(80),
+                    default => (string) $image->toJpeg(80),
+                };
+                if (Storage::disk('public')->put($directory.'/'.$name, $encoded)) {
+                    return $directory.'/'.$name;
+                }
+            } catch (\Throwable) {
+                // Не удалось пережать — сохраняем исходный файл.
+            }
+        }
+
         $path = Storage::disk('public')->putFileAs($directory, $file, $name);
         if ($path === false) {
             throw new \RuntimeException('Could not store the image.');

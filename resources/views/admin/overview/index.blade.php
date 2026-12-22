@@ -80,7 +80,7 @@
                         </a>
                     </li>
                     <li>
-                        <a class="admin-moderation__row" href="{{ route('admin.posts') }}">
+                        <a class="admin-moderation__row" href="{{ route('admin.posts', ['moderation' => 'pending']) }}">
                             <span class="admin-moderation__icon admin-moderation__icon--orange" aria-hidden="true">
                                 <x-admin.icon name="file-text" :size="22"/>
                             </span>
@@ -90,7 +90,7 @@
                         </a>
                     </li>
                     <li>
-                        <a class="admin-moderation__row" href="{{ route('admin.reports') }}">
+                        <a class="admin-moderation__row" href="{{ route('admin.reports', ['status' => 'new']) }}">
                             <span class="admin-moderation__icon admin-moderation__icon--red" aria-hidden="true">
                                 <x-admin.icon name="flag" :size="22"/>
                             </span>
@@ -101,7 +101,7 @@
                     </li>
                 </ul>
 
-                <a class="admin-btn admin-btn--tinted admin-moderation__all" href="{{ route('admin.comments.unpublished') }}">
+                <a class="admin-btn admin-btn--tinted admin-moderation__all" href="{{ route('admin.moderation') }}">
                     Перейти к модерации
                 </a>
             </section>
@@ -135,7 +135,7 @@
                                     </summary>
                                     <div class="admin-menu__panel">
                                         <a class="admin-menu__item" href="{{ $post['url'] }}">Открыть в публикациях</a>
-                                        <a class="admin-menu__item" href="{{ route('admin.posts.create') }}">Создать похожий пост</a>
+                                        <a class="admin-menu__item" href="{{ route('admin.posts.create', ['copy_from' => $post['id']]) }}">Создать похожий пост</a>
                                     </div>
                                 </details>
                             </div>

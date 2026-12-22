@@ -29,7 +29,9 @@ class LoginController extends Controller
     |
     */
 
-    use AuthenticatesUsers;
+    use AuthenticatesUsers {
+        sendLoginResponse as protected sendLoginResponseTrait;
+    }
 
     protected $seoService;
 
@@ -48,6 +50,7 @@ class LoginController extends Controller
     public function __construct(SeoService $seoService, private ProfileService $profileService)
     {
         $this->middleware('guest')->except('logout');
+        $this->middleware('captcha:suspicious')->only('login');
         $this->seoService = $seoService;
     }
 
@@ -77,6 +80,10 @@ class LoginController extends Controller
 
     protected function sendFailedLoginResponse(Request $request)
     {
+        if ($request->hasSession()) {
+            $request->session()->put('auth.suspicious', true);
+        }
+
         if (app(SettingsService::class)->get('security.log_failed', true)) {
             try {
                 ModerationLog::create([
@@ -126,6 +133,20 @@ class LoginController extends Controller
         Auth::login($authUser, true);
 
         return redirect()->route('user.profile', ['username' => $authUser->username]);
+    }
+
+    protected function sendLoginResponse(Request $request)
+    {
+        $user = Auth::user();
+        if ($user !== null && app(\App\Services\TwoFactorService::class)->isEnabled($user)) {
+            Auth::logout();
+            $request->session()->put('two_factor.user_id', $user->id);
+            $request->session()->put('two_factor.remember', $request->boolean('remember'));
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        return $this->sendLoginResponseTrait($request);
     }
 
     public function showLoginForm(Request $request)

@@ -87,6 +87,19 @@ class SettingsController extends Controller
         }
     }
 
+    public function deleteStopWord(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'word' => ['required', 'string', 'max:100'],
+        ]);
+
+        $words = (array) $this->settings->get('moderation.stop_words', []);
+        $filtered = array_values(array_filter($words, static fn ($word): bool => (string) $word !== $data['word']));
+        $this->settings->setMany(['moderation.stop_words' => $filtered]);
+
+        return back()->with('admin_status', 'Стоп-слово удалено.');
+    }
+
     /**
      * @param array<string, mixed> $extra
      */
@@ -253,7 +266,7 @@ class SettingsController extends Controller
             'security_lockout_time' => ['required', Rule::in(['15', '30', '60'])],
             'security_idle_timeout' => ['required', Rule::in(['15', '30', '60'])],
             'security_2fa_roles' => ['required', Rule::in(['staff', 'admins', 'all'])],
-            'security_2fa_method' => ['required', Rule::in(['app', 'sms', 'email'])],
+            'security_2fa_method' => ['required', Rule::in(['app'])],
             'security_log_retention' => ['required', Rule::in(['30', '90', '365'])],
         ]);
 

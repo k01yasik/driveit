@@ -38,8 +38,21 @@ class ImageUploadService
      */
     public function uploadAlbumPhotos(int $userId, string $albumName, array $files): array
     {
-        return DB::transaction(function () use ($userId, $albumName, $files): array {
+        $limit = 20;
+        try {
+            $limit = max(1, (int) app(\App\Services\SettingsService::class)->get('publications.photos_limit', 20));
+        } catch (\Throwable) {
+            $limit = 20;
+        }
+
+        return DB::transaction(function () use ($userId, $albumName, $files, $limit): array {
             $album = $this->albums->getForOwner($userId, $albumName);
+            $existing = Image::query()->where('album_id', $album->id)->count();
+            if ($existing + count($files) > $limit) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'images_upload' => 'Превышен лимит фотографий в альбоме: ' . $limit . '.',
+                ]);
+            }
             $created = [];
             foreach ($files as $file) {
                 $created[] = $this->storeAlbumImage($album, $file);

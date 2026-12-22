@@ -18,6 +18,7 @@ use App\Http\Controllers\{
     ReportController,
     AuthorPostController,
     Admin\OverviewController,
+    Admin\ModerationController,
     Admin\PostsController,
     Admin\CommentsController,
     Admin\UsersController,
@@ -26,6 +27,7 @@ use App\Http\Controllers\{
     Admin\ReportsController,
     Admin\StatisticsController,
     Admin\SettingsController,
+    JournalPageController,
     RipController,
     AdminCommentController,
     PostController,
@@ -79,6 +81,9 @@ Route::prefix('category/{category}')->group(function () use ($pageNumberPattern)
 Route::get('/pages/{slug}', [\App\Http\Controllers\PageShowController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')->name('pages.show');
 
+// Публичная страница бортжурнала автомобиля
+Route::get('/journals/{car}', [JournalPageController::class, 'show'])->whereNumber('car')->name('journals.show');
+
 // Аутентификация пользователей
 Route::prefix('login')->group(function () {
     Route::get('/facebook', [LoginController::class, 'redirectToProviderFacebook'])->name('login.facebook');
@@ -89,11 +94,23 @@ Route::prefix('login')->group(function () {
 
 Auth::routes(['verify' => true]);
 
+// Двухфакторная аутентификация: шаг входа
+Route::get('/two-factor/challenge', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+Route::post('/two-factor/challenge', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'verify'])->name('two-factor.challenge.verify');
+Route::post('/two-factor/cancel', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'cancel'])->name('two-factor.cancel');
+
 // Пользовательские маршруты
 Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
     // Профиль пользователя
     Route::get('/{username}', [UserPageController::class, 'index'])->middleware('public')->name('user.profile');
     Route::get('/{username}/settings', [UserPageController::class, 'settings'])->middleware('current')->name('user.settings');
+    Route::middleware('current')->prefix('{username}/two-factor')->name('user.two-factor')->group(function () {
+        Route::get('/', [\App\Http\Controllers\TwoFactorController::class, 'show'])->name('');
+        Route::post('/setup', [\App\Http\Controllers\TwoFactorController::class, 'setup'])->name('.setup');
+        Route::post('/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])->name('.confirm');
+        Route::post('/disable', [\App\Http\Controllers\TwoFactorController::class, 'disable'])->name('.disable');
+        Route::post('/recovery-codes', [\App\Http\Controllers\TwoFactorController::class, 'recoveryCodes'])->name('.recovery-codes');
+    });
     Route::patch('/{username}/settings', [UserPageController::class, 'updateSettings'])
         ->middleware('current')->name('user.settings.update');
     Route::patch('/{username}/profile', [UserPageController::class, 'updateProfile'])
@@ -207,6 +224,7 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
 // Админ панель
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () use ($pageNumberPattern) {
     Route::get('/', [OverviewController::class, 'index'])->name('admin.index');
+    Route::get('/moderation', [ModerationController::class, 'index'])->name('admin.moderation');
 
     Route::prefix('categories')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\CategoriesController::class, 'index'])->name('admin.categories');
@@ -293,6 +311,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
     Route::patch('/journals/{car}', [JournalsController::class, 'update'])->whereNumber('car')->name('admin.journals.update');
     Route::post('/journals/{car}/status', [JournalsController::class, 'status'])->whereNumber('car')->name('admin.journals.status');
     Route::get('/routes', [RoutesController::class, 'index'])->name('admin.routes');
+    Route::get('/routes/create', [RoutesController::class, 'create'])->name('admin.routes.create');
+    Route::post('/routes', [RoutesController::class, 'store'])->name('admin.routes.store');
+    Route::post('/routes/bulk', [RoutesController::class, 'bulk'])->name('admin.routes.bulk');
     Route::get('/routes/{id}/edit', [RoutesController::class, 'edit'])->whereNumber('id')->name('admin.routes.edit');
     Route::post('/routes/{id}', [RoutesController::class, 'update'])->whereNumber('id')->name('admin.routes.update');
     Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
@@ -337,6 +358,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
         Route::get('/security', [SettingsController::class, 'security'])->name('admin.settings.security');
         Route::get('/integrations', [SettingsController::class, 'integrations'])->name('admin.settings.integrations');
         Route::post('/test-mail', [SettingsController::class, 'testMail'])->name('admin.settings.test-mail');
+        Route::post('/stop-words/delete', [SettingsController::class, 'deleteStopWord'])->name('admin.settings.stop-word.delete');
         Route::post('/{tab}', [SettingsController::class, 'update'])
             ->whereIn('tab', ['general', 'publications', 'moderation', 'notifications', 'security', 'integrations'])
             ->name('admin.settings.update');

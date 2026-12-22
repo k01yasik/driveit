@@ -170,7 +170,11 @@ class Post extends Model
             ->where(function (Builder $car): void {
                 $car->whereNull('posts.car_id')
                     ->orWhereDoesntHave('car', function (Builder $journal): void {
-                        $journal->whereIn('journal_status', ['hidden', 'archived']);
+                        $journal->whereIn('journal_status', [
+                            \App\Car::JOURNAL_PENDING,
+                            \App\Car::JOURNAL_HIDDEN,
+                            \App\Car::JOURNAL_ARCHIVED,
+                        ]);
                     });
             });
     }
@@ -211,7 +215,7 @@ class Post extends Model
                 ? $this->car?->journal_status
                 : \App\Car::whereKey($this->car_id)->value('journal_status');
 
-            if (in_array($status, [\App\Car::JOURNAL_HIDDEN, \App\Car::JOURNAL_ARCHIVED], true)) {
+            if (in_array($status, [\App\Car::JOURNAL_PENDING, \App\Car::JOURNAL_HIDDEN, \App\Car::JOURNAL_ARCHIVED], true)) {
                 return false;
             }
         }
