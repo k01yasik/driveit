@@ -195,6 +195,49 @@ class OverviewTest extends TestCase
             });
     }
 
+    public function test_overview_header_splits_create_action_from_period_filters(): void
+    {
+        $this->mock(GoogleAnalyticsService::class, function ($mock): void {
+            $mock->shouldReceive('getDashboardData')->andReturn([]);
+        });
+
+        $html = $this->actingAs($this->admin)->get(route('admin.index'))->assertOk()->getContent();
+        $xpath = $this->xpath($html);
+
+        // Первая строка: заголовок «Обзор» и кнопка «Создать пост» в шапке страницы.
+        $head = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " admin-page-head ")]');
+        $this->assertSame(1, $head->length, 'Не найден блок заголовка страницы');
+        $headTitle = $xpath->query('.//h1[contains(@class,"admin-page-title")]', $head->item(0));
+        $this->assertSame('Обзор', trim($headTitle->item(0)->textContent));
+        $createLink = $xpath->query('.//a[contains(@class,"admin-btn--primary")]', $head->item(0));
+        $this->assertSame(1, $createLink->length, 'Кнопка «Создать пост» должна быть в строке заголовка');
+        $this->assertStringContainsString('Создать пост', $createLink->item(0)->textContent);
+        $this->assertSame(
+            0,
+            $xpath->query('.//form[contains(@class,"admin-period-form")]', $head->item(0))->length,
+            'Форма периода не должна оставаться в строке заголовка'
+        );
+
+        // Вторая строка: период, даты и «Применить» одной строкой под заголовком.
+        $toolbar = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " admin-page-toolbar ")]');
+        $this->assertSame(1, $toolbar->length, 'Не найдена отдельная строка фильтров под заголовком');
+        $form = $xpath->query('.//form[contains(@class,"admin-period-form")]', $toolbar->item(0));
+        $this->assertSame(1, $form->length, 'Форма периода должна быть внутри строки фильтров');
+        $this->assertSame(1, $xpath->query('.//select[@name="period"]', $form->item(0))->length);
+        $this->assertSame(1, $xpath->query('.//input[@type="date" and @name="from"]', $form->item(0))->length);
+        $this->assertSame(1, $xpath->query('.//input[@type="date" and @name="to"]', $form->item(0))->length);
+        $this->assertStringContainsString('Применить', $form->item(0)->textContent);
+        $this->assertLessThan(
+            strpos($html, 'class="admin-overview"'),
+            strpos($html, 'class="admin-page-toolbar"'),
+            'Строка фильтров должна идти до карточек обзора'
+        );
+
+        // На широком экране строка фильтров — один горизонтальный ряд без переноса.
+        $sass = (string) file_get_contents(resource_path('assets/sass/_admin.scss'));
+        $this->assertMatchesRegularExpression('/\.admin-period-form\s*\{[^}]*display:\s*flex;[^}]*\}/s', $sass);
+    }
+
     public function test_overview_period_selector_changes_the_reporting_period(): void
     {
         $this->mock(GoogleAnalyticsService::class, function ($mock): void {
@@ -231,6 +274,16 @@ class OverviewTest extends TestCase
                 return $byLabel['Посетители']['value'] === '—'
                     && $byLabel['Посетители']['delta'] === '—';
             });
+    }
+
+    private function xpath(string $html): \DOMXPath
+    {
+        $document = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+        libxml_clear_errors();
+
+        return new \DOMXPath($document);
     }
 
     private function makeAuthor(string $username, string $firstName, string $lastName, string $createdAt): User

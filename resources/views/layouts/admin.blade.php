@@ -83,6 +83,9 @@
                         <div class="admin-page-actions">@yield('admin-actions')</div>
                     @endif
                 </div>
+                @hasSection('admin-toolbar')
+                    <div class="admin-page-toolbar">@yield('admin-toolbar')</div>
+                @endif
                 @yield('content')
                 @if (session('admin_status'))
                     <div class="admin-bulk admin-flash" role="status">{{ session('admin_status') }}</div>

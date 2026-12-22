@@ -510,6 +510,28 @@
     flex-wrap: wrap;
 }
 
+// Второй ряд шапки раздела: фильтры под заголовком и действиями.
+.admin-page-toolbar {
+    margin-bottom: 20px;
+}
+
+// Период, даты и «Применить» — одной горизонтальной строкой.
+.admin-period-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    .admin-input {
+        width: auto;
+        flex: 0 0 auto;
+    }
+
+    > .admin-btn {
+        flex: 0 0 auto;
+    }
+}
+
 // ── Карточки и панели ────────────────────────────────────────────────────────
 
 .admin-card {
