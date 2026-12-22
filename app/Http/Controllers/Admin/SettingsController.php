@@ -266,7 +266,7 @@ class SettingsController extends Controller
             'security_lockout_time' => ['required', Rule::in(['15', '30', '60'])],
             'security_idle_timeout' => ['required', Rule::in(['15', '30', '60'])],
             'security_2fa_roles' => ['required', Rule::in(['staff', 'admins', 'all'])],
-            'security_2fa_method' => ['required', Rule::in(['app', 'sms', 'email'])],
+            'security_2fa_method' => ['required', Rule::in(['app'])],
             'security_log_retention' => ['required', Rule::in(['30', '90', '365'])],
         ]);
 

@@ -10,6 +10,7 @@
     "require": {
         "php": "^8.4",
         "ext-json": "*",
+        "bacon/bacon-qr-code": "^3.1",
         "doctrine/dbal": ">2.8",
         "google/recaptcha": ">1.2",
         "guzzlehttp/guzzle": ">7.0.1",
@@ -25,6 +26,7 @@
         "league/commonmark": ">1.5",
         "lireincore/ymlparser": ">3.2",
         "mews/purifier": ">2.1",
+        "pragmarx/google2fa": "^9.1",
         "predis/predis": ">1.1",
         "prewk/xml-string-streamer": ">0.11.0",
         "psr/event-dispatcher": ">0.6.0",

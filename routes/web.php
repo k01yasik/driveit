@@ -90,11 +90,23 @@ Route::prefix('login')->group(function () {
 
 Auth::routes(['verify' => true]);
 
+// Двухфакторная аутентификация: шаг входа
+Route::get('/two-factor/challenge', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+Route::post('/two-factor/challenge', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'verify'])->name('two-factor.challenge.verify');
+Route::post('/two-factor/cancel', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'cancel'])->name('two-factor.cancel');
+
 // Пользовательские маршруты
 Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
     // Профиль пользователя
     Route::get('/{username}', [UserPageController::class, 'index'])->middleware('public')->name('user.profile');
     Route::get('/{username}/settings', [UserPageController::class, 'settings'])->middleware('current')->name('user.settings');
+    Route::middleware('current')->prefix('{username}/two-factor')->name('user.two-factor')->group(function () {
+        Route::get('/', [\App\Http\Controllers\TwoFactorController::class, 'show'])->name('');
+        Route::post('/setup', [\App\Http\Controllers\TwoFactorController::class, 'setup'])->name('.setup');
+        Route::post('/confirm', [\App\Http\Controllers\TwoFactorController::class, 'confirm'])->name('.confirm');
+        Route::post('/disable', [\App\Http\Controllers\TwoFactorController::class, 'disable'])->name('.disable');
+        Route::post('/recovery-codes', [\App\Http\Controllers\TwoFactorController::class, 'recoveryCodes'])->name('.recovery-codes');
+    });
     Route::patch('/{username}/settings', [UserPageController::class, 'updateSettings'])
         ->middleware('current')->name('user.settings.update');
     Route::patch('/{username}/profile', [UserPageController::class, 'updateProfile'])
