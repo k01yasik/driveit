@@ -222,47 +222,62 @@ Route::middleware(['auth', 'verified'])->prefix('user')->group(function () {
 });
 
 // Админ панель
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () use ($pageNumberPattern) {
+Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(function () use ($pageNumberPattern) {
     Route::get('/', [OverviewController::class, 'index'])->name('admin.index');
     Route::get('/moderation', [ModerationController::class, 'index'])->name('admin.moderation');
 
-    Route::prefix('categories')->group(function () {
+    Route::middleware('admin.only')->prefix('categories')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\CategoriesController::class, 'index'])->name('admin.categories');
         Route::post('/', [\App\Http\Controllers\Admin\CategoriesController::class, 'store'])->name('admin.categories.store');
         Route::put('/{category}', [\App\Http\Controllers\Admin\CategoriesController::class, 'update'])->name('admin.categories.update');
         Route::delete('/{category}', [\App\Http\Controllers\Admin\CategoriesController::class, 'destroy'])->name('admin.categories.destroy');
     });
 
-    Route::prefix('pages')->group(function () {
+    Route::middleware('admin.only')->prefix('pages')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\PagesController::class, 'index'])->name('admin.pages');
         Route::post('/', [\App\Http\Controllers\Admin\PagesController::class, 'store'])->name('admin.pages.store');
         Route::put('/{page}', [\App\Http\Controllers\Admin\PagesController::class, 'update'])->name('admin.pages.update');
         Route::delete('/{page}', [\App\Http\Controllers\Admin\PagesController::class, 'destroy'])->name('admin.pages.destroy');
     });
 
-    Route::prefix('media')->group(function () {
+    Route::middleware('admin.only')->prefix('media')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\MediaController::class, 'index'])->name('admin.media');
         Route::post('/', [\App\Http\Controllers\Admin\MediaController::class, 'store'])->name('admin.media.store');
         Route::delete('/', [\App\Http\Controllers\Admin\MediaController::class, 'destroy'])->name('admin.media.destroy');
     });
 
-    // Управление пользователями
-    Route::prefix('users')->group(function () {
+    // Управление пользователями (только администратор)
+    Route::middleware('admin.only')->prefix('users')->group(function () {
         Route::get('/', [UsersController::class, 'index'])->name('admin.users');
+        Route::get('/create', [UsersController::class, 'create'])->name('admin.users.create');
+        Route::post('/', [UsersController::class, 'store'])->name('admin.users.store');
         Route::get('/verified', [UsersController::class, 'verified'])->name('admin.verified');
         Route::get('/unverified', [UsersController::class, 'unverified'])->name('admin.unverified');
         Route::get('/banned', [UsersController::class, 'banned'])->name('admin.banned');
+        Route::post('/bulk', [UsersController::class, 'bulk'])->name('admin.users.bulk');
         Route::get('/{username}', [UsersController::class, 'show'])->name('admin.user.show');
+        Route::get('/{username}/edit', [UsersController::class, 'edit'])->name('admin.user.edit');
+        Route::put('/{username}', [UsersController::class, 'update'])->name('admin.user.update');
+        Route::delete('/{username}', [UsersController::class, 'destroy'])->name('admin.user.destroy');
+        Route::post('/{username}/verify-email', [UsersController::class, 'verifyEmail'])->name('admin.user.verify');
+        Route::post('/{username}/resend-verification', [UsersController::class, 'resendVerification'])->name('admin.user.resend');
+        Route::post('/{username}/reset-password', [UsersController::class, 'resetPassword'])->name('admin.user.reset-password');
+        Route::delete('/{username}/sessions', [\App\Http\Controllers\Admin\SessionsController::class, 'destroyUser'])->name('admin.user.sessions.destroy');
         Route::get('/{username}/delete', [UsersController::class, 'delete'])->name('admin.user.delete');
     });
 
+    // Активные сеансы и журнал действий (только администратор)
+    Route::middleware('admin.only')->group(function () {
+        Route::get('/sessions', [\App\Http\Controllers\Admin\SessionsController::class, 'index'])->name('admin.sessions');
+        Route::delete('/sessions/{session}', [\App\Http\Controllers\Admin\SessionsController::class, 'destroy'])->name('admin.sessions.destroy');
+        Route::get('/logs', [\App\Http\Controllers\Admin\LogsController::class, 'index'])->name('admin.logs');
+    });
+
     // Баны
-    Route::prefix('rips')->group(function () {
+    Route::middleware('admin.only')->prefix('rips')->group(function () {
         Route::post('/', [RipController::class, 'store'])->name('admin.user.ban');
         Route::delete('/', [RipController::class, 'destroy'])->name('admin.user.unban');
     });
-
-    Route::post('users/bulk', [UsersController::class, 'bulk'])->name('admin.users.bulk');
 
     // Управление постами
     Route::prefix('posts')->group(function () use ($pageNumberPattern) {
@@ -322,11 +337,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
     Route::post('/reports/{report}/assign', [ReportsController::class, 'assign'])->whereNumber('report')->name('admin.reports.assign');
     Route::post('/reports/{report}/confirm', [ReportsController::class, 'confirm'])->whereNumber('report')->name('admin.reports.confirm');
     Route::post('/reports/{report}/reject', [ReportsController::class, 'reject'])->whereNumber('report')->name('admin.reports.reject');
-    Route::get('/statistics', [StatisticsController::class, 'index'])->name('admin.statistics');
-    Route::get('/statistics/export', [StatisticsController::class, 'export'])->name('admin.statistics.export');
+    Route::get('/statistics', [StatisticsController::class, 'index'])->middleware('admin.only')->name('admin.statistics');
+    Route::get('/statistics/export', [StatisticsController::class, 'export'])->middleware('admin.only')->name('admin.statistics.export');
 
     // SEO
-    Route::prefix('seo')->group(function () {
+    Route::middleware('admin.only')->prefix('seo')->group(function () {
         Route::get('/', [SeoController::class, 'index'])->name('admin.seo');
         Route::get('/create', [SeoController::class, 'create'])->name('seo.create');
         Route::post('/', [SeoController::class, 'store'])->name('seo.store');
@@ -350,7 +365,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
     });
 
     // Настройки (6 вкладок)
-    Route::prefix('settings')->group(function () {
+    Route::middleware('admin.only')->prefix('settings')->group(function () {
         Route::get('/', [SettingsController::class, 'general'])->name('admin.settings');
         Route::get('/publications', [SettingsController::class, 'publications'])->name('admin.settings.publications');
         Route::get('/moderation', [SettingsController::class, 'moderation'])->name('admin.settings.moderation');

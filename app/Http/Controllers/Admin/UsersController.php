@@ -5,14 +5,24 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\ModerationLogService;
+use App\Services\ProfileService;
 use App\Services\RipService;
 use App\Services\SeoService;
+use App\Services\SessionsService;
 use App\Services\UserService;
 use App\Support\AdminQuery;
 use App\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UsersController extends Controller
 {
@@ -34,6 +44,9 @@ class UsersController extends Controller
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
+        private ModerationLogService $logs,
+        private SessionsService $sessions,
+        private ProfileService $profiles,
     ) {}
 
     public function index(Request $request)
@@ -194,6 +207,196 @@ class UsersController extends Controller
             'posts_desc' => $query->orderByDesc('posts_count')->orderByDesc('id'),
             default => $query->orderBy('id'),
         };
+    }
+
+    public function create(Request $request)
+    {
+        return view('admin.users.create', [
+            'seo' => ['title' => 'Новый пользователь', 'description' => 'Создание пользователя'],
+            'user' => $this->userService->getCurrentUserWithProfile(Auth::id()),
+            'roleOptions' => self::ROLES,
+            'activeItem' => 'admin.users',
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'role' => ['required', Rule::in(array_keys(self::ROLES))],
+            'email_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $created = User::query()->create([
+            'username' => $data['username'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+        ]);
+        if ($request->boolean('email_verified')) {
+            $created->forceFill(['email_verified_at' => now()])->save();
+        }
+        $this->profiles->initialize($created);
+        if ($data['role'] !== 'user') {
+            $created->assignRole($data['role']);
+        }
+        $this->logs->log('user.created', $created, Auth::user(), ['role' => $data['role']]);
+
+        return redirect()->route('admin.users')->with('admin_status', 'Пользователь создан.');
+    }
+
+    public function edit(Request $request, string $username)
+    {
+        $target = User::query()->with(['profile', 'roles', 'rip'])->where('username', $username)->firstOrFail();
+        $history = \App\ModerationLog::query()->with('moderator')
+            ->where('subject_type', $target->getMorphClass())
+            ->where('subject_id', $target->id)
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get();
+
+        return view('admin.users.edit', [
+            'seo' => ['title' => 'Редактирование пользователя ' . $target->username, 'description' => ''],
+            'user' => $this->userService->getCurrentUserWithProfile(Auth::id()),
+            'target' => $target,
+            'roleOptions' => self::ROLES,
+            'sessions' => $this->sessions->forUser($target->id),
+            'history' => $history,
+            'activeItem' => 'admin.users',
+        ]);
+    }
+
+    public function update(Request $request, string $username): RedirectResponse
+    {
+        $target = User::query()->where('username', $username)->firstOrFail();
+
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($target->id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($target->id)],
+            'role' => ['required', Rule::in(array_keys(self::ROLES))],
+            'password' => ['nullable', 'string', 'min:8'],
+            'unban' => ['nullable', 'boolean'],
+            'email_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $target->fill([
+            'username' => $data['username'],
+            'email' => $data['email'],
+        ]);
+        if (! empty($data['password'])) {
+            $target->password = Hash::make($data['password']);
+        }
+        if ((bool) ($data['email_verified'] ?? false) && $target->email_verified_at === null) {
+            $target->email_verified_at = now();
+        }
+        $target->save();
+
+        $currentRole = $target->getRoleNames()->first() ?: 'user';
+        if ($currentRole !== $data['role']) {
+            if ((int) $target->id === (int) Auth::id() && $data['role'] !== 'admin') {
+                throw ValidationException::withMessages(['role' => 'Нельзя снять роль администратора с себя.']);
+            }
+            if ($currentRole === 'admin' && $data['role'] !== 'admin'
+                && User::query()->role('admin')->count() <= 1) {
+                throw ValidationException::withMessages(['role' => 'Нельзя снять роль с последнего администратора.']);
+            }
+            $target->syncRoles($data['role'] === 'user' ? [] : [$data['role']]);
+            $this->logs->log('user.role_changed', $target, Auth::user(), ['from' => $currentRole, 'to' => $data['role']]);
+        }
+
+        if (($data['unban'] ?? false) && $target->rip !== null) {
+            $target->rip()->delete();
+            $this->logs->log('user.unban', $target, Auth::user());
+        }
+
+        $this->logs->log('user.updated', $target, Auth::user(), ['email' => $target->email]);
+
+        return redirect()->route('admin.user.edit', ['username' => $target->username])
+            ->with('admin_status', 'Пользователь сохранён.');
+    }
+
+    public function destroy(string $username): RedirectResponse
+    {
+        $target = User::query()->where('username', $username)->firstOrFail();
+
+        if ((int) $target->id === (int) Auth::id()) {
+            return back()->withErrors(['user' => 'Нельзя удалить собственный аккаунт.']);
+        }
+        if ($target->hasRole('admin') && User::query()->role('admin')->count() <= 1) {
+            return back()->withErrors(['user' => 'Нельзя удалить последнего администратора.']);
+        }
+
+        DB::transaction(function () use ($target): void {
+            if (Schema::hasTable('friends')) {
+                DB::table('friends')->where('user_id', $target->id)->orWhere('friend_id', $target->id)->delete();
+            }
+            if (Schema::hasTable('messages')) {
+                DB::table('messages')->where('user_id', $target->id)->orWhere('friend_id', $target->id)->delete();
+            }
+            if (Schema::hasTable('favorites')) {
+                DB::table('favorites')->where('user_id', $target->id)->delete();
+            }
+            if (Schema::hasTable('comments')) {
+                $target->comments()->delete();
+            }
+            if (Schema::hasTable('ratings')) {
+                $target->rating()->delete();
+            }
+            if (Schema::hasTable('drafts')) {
+                DB::table('drafts')->where('user_id', $target->id)->delete();
+            }
+            if (Schema::hasTable('notifications')) {
+                DB::table('notifications')->where('notifiable_id', $target->id)
+                    ->where('notifiable_type', $target->getMorphClass())->delete();
+            }
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $target->id)->delete();
+            }
+            $target->syncRoles([]);
+            $target->delete();
+        });
+        $this->sessions->destroyUserSessions($target->id);
+        $this->logs->log('user.deleted', $target, Auth::user(), ['username' => $target->username]);
+
+        return redirect()->route('admin.users')->with('admin_status', 'Пользователь удалён.');
+    }
+
+    public function verifyEmail(string $username): RedirectResponse
+    {
+        $target = User::query()->where('username', $username)->firstOrFail();
+        if ($target->email_verified_at === null) {
+            $target->forceFill(['email_verified_at' => now()])->save();
+            $this->logs->log('user.email_verified', $target, Auth::user());
+        }
+
+        return back()->with('admin_status', 'Почта подтверждена.');
+    }
+
+    public function resendVerification(string $username): RedirectResponse
+    {
+        $target = User::query()->where('username', $username)->firstOrFail();
+        if ($target->email_verified_at !== null) {
+            return back()->with('admin_status', 'Почта уже подтверждена.');
+        }
+
+        $target->sendEmailVerificationNotification();
+        $this->logs->log('user.verification_resent', $target, Auth::user());
+
+        return back()->with('admin_status', 'Письмо подтверждения отправлено.');
+    }
+
+    public function resetPassword(string $username): RedirectResponse
+    {
+        $target = User::query()->where('username', $username)->firstOrFail();
+        $status = Password::broker()->sendResetLink(['email' => $target->email]);
+        $this->logs->log('user.password_reset_link', $target, Auth::user());
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with('admin_status', 'Ссылка на сброс пароля отправлена.');
+        }
+
+        return back()->withErrors(['password' => 'Не удалось отправить ссылку на сброс пароля.']);
     }
 
     public function show(Request $request, $username)

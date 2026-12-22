@@ -199,6 +199,11 @@ class ReportsController extends Controller
         ]);
         $model = Report::query()->findOrFail($report);
         $moderator = User::query()->findOrFail($data['moderator_id']);
+        if (! $moderator->hasAnyRole(['admin', 'moderator'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'moderator_id' => 'Ответственным можно назначить только администратора или модератора.',
+            ]);
+        }
         $reports->assign($model, $moderator);
 
         return redirect()->route('admin.reports.show', ['report' => $model->id])

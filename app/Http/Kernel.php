@@ -71,6 +71,7 @@ class Kernel extends HttpKernel
         'check.friendship' => \App\Http\Middleware\CheckFriendship::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+        'admin.only' => \App\Http\Middleware\EnsureAdmin::class,
         'public' => \App\Http\Middleware\PublicUser::class,
         'current' => \App\Http\Middleware\CurrentUser::class,
         'captcha' => \App\Http\Middleware\Captcha::class,

@@ -32,7 +32,7 @@ final class AdminNav
             $reports['alert'] = true;
         }
 
-        return [
+        $items = [
             ['key' => 'overview', 'label' => 'Обзор', 'icon' => 'grid', 'route' => 'admin.index', 'active' => ['admin.index']],
             ['key' => 'posts', 'label' => 'Публикации', 'icon' => 'file-text', 'route' => 'admin.posts', 'active' => ['admin.posts', 'admin.posts.*']],
             ['key' => 'journals', 'label' => 'Бортжурналы', 'icon' => 'car', 'route' => 'admin.journals', 'active' => ['admin.journals*']],
@@ -59,7 +59,20 @@ final class AdminNav
             ['key' => 'statistics', 'label' => 'Статистика', 'icon' => 'bar-chart', 'route' => 'admin.statistics', 'active' => ['admin.statistics*']],
             ['key' => 'seo', 'label' => 'SEO', 'icon' => 'globe', 'route' => 'admin.seo', 'active' => ['admin.seo', 'seo.*']],
             ['key' => 'settings', 'label' => 'Настройки', 'icon' => 'settings', 'route' => 'admin.settings', 'active' => ['admin.settings*']],
+            ['key' => 'sessions', 'label' => 'Сеансы', 'icon' => 'monitor', 'route' => 'admin.sessions', 'active' => ['admin.sessions*']],
+            ['key' => 'logs', 'label' => 'Журнал действий', 'icon' => 'file-check', 'route' => 'admin.logs', 'active' => ['admin.logs*']],
         ];
+
+        $authUser = auth()->user();
+        if ($authUser === null || ! $authUser->hasRole('admin')) {
+            $adminOnly = ['categories', 'pages', 'media', 'users', 'statistics', 'seo', 'settings', 'sessions', 'logs'];
+            $items = array_values(array_filter(
+                $items,
+                static fn (array $item): bool => ! in_array($item['key'], $adminOnly, true),
+            ));
+        }
+
+        return $items;
     }
 
     public static function pendingComments(): int
