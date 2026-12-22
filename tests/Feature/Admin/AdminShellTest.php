@@ -52,7 +52,8 @@ class AdminShellTest extends TestCase
     {
         $routes = [
             'admin.index', 'admin.posts', 'admin.journals', 'admin.routes', 'admin.comments',
-            'admin.comments.unpublished', 'admin.users', 'admin.verified', 'admin.unverified',
+            'admin.comments.unpublished', 'admin.comments.hidden', 'admin.comments.spam',
+            'admin.users', 'admin.verified', 'admin.unverified',
             'admin.banned', 'admin.reports', 'admin.statistics', 'admin.seo',
             'admin.settings', 'admin.settings.publications', 'admin.settings.moderation',
             'admin.settings.notifications', 'admin.settings.security', 'admin.settings.integrations',

@@ -402,3 +402,40 @@
     .rd-post-vote__hint { display: none; }
     .rd-comment-edit-form { padding: 16px 16px; border-radius: 16px; }
 }
+
+.rd-report {
+    display: inline-block;
+    font-size: 14px;
+
+    &__toggle {
+        cursor: pointer;
+        list-style: none;
+    }
+
+    &__form {
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 12px;
+        border: 1px solid rgba(0, 0, 0, .1);
+        border-radius: 12px;
+        background: #fff;
+        min-width: 260px;
+        text-align: left;
+    }
+
+    &__field {
+        display: grid;
+        gap: 4px;
+        font-size: 13px;
+
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid rgba(0, 0, 0, .15);
+            border-radius: 8px;
+            font: inherit;
+        }
+    }
+}

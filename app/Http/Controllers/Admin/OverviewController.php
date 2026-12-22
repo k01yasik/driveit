@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Comment;
 use App\Http\Controllers\Controller;
 use App\Post;
+use App\Report;
 use App\Services\CommentService;
 use App\Services\GoogleAnalyticsService;
 use App\Services\PostDashboardService;
@@ -64,9 +65,12 @@ class OverviewController extends Controller
         // Публикации и жалобы на модерации появятся вместе со статусами модерации
         // (этап 3), поэтому сейчас честные нули вместо фиксированных чисел макета.
         $moderation = [
-            'comments' => $commentsNotVerified,
-            'posts' => 0,
-            'reports' => 0,
+            'comments' => Comment::query()
+                ->where('status', Comment::STATUS_PENDING)
+                ->where('is_verified', false)
+                ->count(),
+            'posts' => Post::query()->where('moderation_status', Post::MODERATION_PENDING)->count(),
+            'reports' => Report::query()->where('status', Report::STATUS_NEW)->count(),
         ];
         $moderation['total'] = array_sum($moderation);
 

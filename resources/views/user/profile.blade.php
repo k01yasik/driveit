@@ -64,8 +64,15 @@
                             </form>
                         @else
                             <x-rd.friend-action :profile="$profile" :username="$username" />
+                            @auth
+                                <x-report-form type="user" :id="$member['id']"/>
+                            @endauth
                         @endif
                     </div>
+
+                    @if (session('report_status'))
+                        <p class="rd-post-flash" role="status">{{ session('report_status') }}</p>
+                    @endif
 
                     @if ($errors->any())
                         <ul class="rd-profile-hero__errors" role="alert">

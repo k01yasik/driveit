@@ -22,13 +22,16 @@
             <p>Комментарий отправлен на модерацию.</p>
         @endif
     </div>
-    @if ($isOwn || ($comment['level'] < 3 && $isVerified && $authenticated))
+    @if ($isOwn || ($comment['level'] < 3 && $isVerified && $authenticated) || (! $isOwn && $authenticated && $isVerified))
         <footer class="rd-comment__actions">
             @if ($isOwn)
                 <a class="rd-comment__action" href="{{ route('user.comment.edit', [$comment['user']['username'], $comment['id']]) }}">Редактировать</a>
             @endif
             @if ($comment['level'] < 3 && $isVerified && $authenticated)
                 <button type="button" class="rd-comment__action reply-button" data-level="{{ $comment['level'] }}" data-parent="{{ $comment['id'] }}">Ответить</button>
+            @endif
+            @if (! $isOwn && $authenticated && $isVerified)
+                <x-report-form type="comment" :id="$comment['id']"/>
             @endif
         </footer>
     @endif

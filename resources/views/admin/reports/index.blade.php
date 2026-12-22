@@ -3,10 +3,10 @@
 @section('admin-title', 'Жалобы')
 
 @section('admin-actions')
-    @if ($reports !== [])
-        <button type="button" class="admin-btn admin-btn--primary">
+    @if (! empty($firstNew))
+        <a class="admin-btn admin-btn--primary" href="{{ route('admin.reports.show', ['report' => $firstNew]) }}">
             <x-admin.icon name="clipboard-check" :size="20"/>Начать проверку
-        </button>
+        </a>
     @endif
 @endsection
 
@@ -14,34 +14,50 @@
     <section class="admin-card admin-moderation-card">
         <x-admin.tabs :tabs="$tabs" label="Разделы жалоб"/>
 
-        <div class="admin-filters" role="search" aria-label="Фильтры жалоб">
+        <form class="admin-filters" method="GET" action="{{ route('admin.reports') }}" role="search" aria-label="Фильтры жалоб">
+            @if ($status !== '')
+                <input type="hidden" name="status" value="{{ $status }}">
+            @endif
+            <input type="hidden" name="sort" value="{{ $sort }}">
             <label class="admin-search">
                 <x-admin.icon name="search" :size="20"/>
-                <input type="search" placeholder="Поиск по тексту жалобы" aria-label="Поиск по тексту жалобы">
+                <input type="search" name="q" value="{{ $q }}" placeholder="Поиск по тексту жалобы" aria-label="Поиск по тексту жалобы">
             </label>
-            <label class="admin-select">
-                <select aria-label="Причина">
-                    <option>Все причины</option>
+            <div class="admin-select">
+                <select name="reason" aria-label="Причина" onchange="this.form.submit()">
+                    <option value="">Все причины</option>
+                    @foreach ($reasonOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($reason === $value)>{{ $label }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
-            </label>
-            <label class="admin-select">
-                <select aria-label="Тип объекта">
-                    <option>Все типы</option>
+            </div>
+            <div class="admin-select">
+                <select name="type" aria-label="Тип объекта" onchange="this.form.submit()">
+                    <option value="">Все типы</option>
+                    @foreach ($typeOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($type === $value)>{{ $label }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
-            </label>
-            <label class="admin-select admin-select--lead">
+            </div>
+            <div class="admin-select admin-select--lead">
                 <span class="admin-select__lead"><x-admin.icon name="calendar" :size="18"/></span>
-                <select aria-label="Период">
-                    <option>За всё время</option>
+                <select name="period" aria-label="Период" onchange="this.form.submit()">
+                    <option value="">За всё время</option>
+                    @foreach ($periodOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($period === $value)>{{ $label }}</option>
+                    @endforeach
                 </select>
                 <x-admin.icon name="chevron-down" :size="18"/>
-            </label>
-            <button type="button" class="admin-btn admin-btn--secondary">
+            </div>
+            <button type="submit" class="admin-btn admin-btn--secondary">
                 <x-admin.icon name="sliders" :size="20"/>Фильтры
             </button>
-        </div>
+            @if ($hasFilters)
+                <a class="admin-btn admin-btn--secondary" href="{{ $resetUrl }}">Сбросить</a>
+            @endif
+        </form>
 
         <div class="admin-table-wrap">
             <table class="admin-table admin-table--detailed admin-moderation-table admin-reports-table">
@@ -54,7 +70,7 @@
                         <th scope="col">Объект жалобы</th>
                         <th scope="col">Отправитель</th>
                         <th scope="col">
-                            <span class="admin-table__sort">Дата <x-admin.icon name="arrow-down" :size="16"/></span>
+                            <a class="admin-table__sort" href="{{ $sortUrls['date'] }}">Дата <x-admin.icon name="arrow-down" :size="16"/></a>
                         </th>
                         <th scope="col">Статус</th>
                         <th scope="col" class="admin-table__actions"><span class="admin-visually-hidden">Действия</span></th>
@@ -75,20 +91,24 @@
                             <td>
                                 <div class="admin-report-object">
                                     <img class="admin-thumb admin-thumb--sm"
-                                         src="{{ asset($report['image']) }}"
+                                         src="{{ $report['image'] }}"
                                          alt=""
                                          width="104"
                                          height="65"
                                          loading="lazy">
                                     <div class="admin-cell-text">
-                                        <a class="admin-cell-title admin-cell-link" href="#report-{{ $report['id'] }}">{{ $report['object'] }}</a>
+                                        @if ($report['object_url'])
+                                            <a class="admin-cell-title admin-cell-link" href="{{ $report['object_url'] }}">{{ $report['object'] }}</a>
+                                        @else
+                                            <span class="admin-cell-title">{{ $report['object'] }}</span>
+                                        @endif
                                         <span class="admin-cell-meta">{{ $report['type'] }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <div class="admin-sender">
-                                    <x-admin.avatar :src="asset($report['avatar'])" :name="$report['sender']" size="lg"/>
+                                    <x-admin.avatar :src="$report['avatar']" :name="$report['sender']" size="lg"/>
                                     <span class="admin-sender__name">{{ $report['sender'] }}</span>
                                 </div>
                             </td>
@@ -103,16 +123,26 @@
                             </td>
                             <td class="admin-table__actions">
                                 <div class="admin-table__actions-inner">
-                                    <button type="button" class="admin-icon-btn" aria-label="Просмотреть обращение">
+                                    <a class="admin-icon-btn" href="{{ $report['url'] }}" aria-label="Просмотреть обращение">
                                         <x-admin.icon name="eye" :size="20"/>
-                                    </button>
+                                    </a>
                                     <details class="admin-menu">
                                         <summary aria-label="Действия с жалобой"><x-admin.icon name="more-horizontal" :size="20"/></summary>
                                         <div class="admin-menu__panel">
-                                            <a class="admin-menu__item" href="#report-{{ $report['id'] }}">Открыть обращение</a>
-                                            <button type="button" class="admin-menu__item">Взять на проверку</button>
-                                            <button type="button" class="admin-menu__item">Подтвердить жалобу</button>
-                                            <button type="button" class="admin-menu__item admin-menu__item--danger">Отклонить жалобу</button>
+                                            <a class="admin-menu__item" href="{{ $report['url'] }}">Открыть обращение</a>
+                                            @if ($report['object_url'])
+                                                <a class="admin-menu__item" href="{{ $report['object_url'] }}">Перейти к объекту</a>
+                                            @endif
+                                            @if ($report['status_key'] === \App\Report::STATUS_NEW)
+                                                <form method="POST" action="{{ route('admin.reports.take', ['report' => $report['id']]) }}">
+                                                    @csrf
+                                                    <button type="submit" class="admin-menu__item">Взять на проверку</button>
+                                                </form>
+                                            @endif
+                                            @if (in_array($report['status_key'], [\App\Report::STATUS_NEW, \App\Report::STATUS_REVIEWING], true))
+                                                <a class="admin-menu__item" href="{{ $report['url'] }}#decision">Подтвердить жалобу</a>
+                                                <a class="admin-menu__item admin-menu__item--danger" href="{{ $report['url'] }}#decision">Отклонить жалобу</a>
+                                            @endif
                                         </div>
                                     </details>
                                 </div>
@@ -121,7 +151,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="admin-empty-cell">
-                                Жалоб пока нет: приём жалоб с сайта и модерация обращений появятся на следующем этапе.
+                                Жалоб пока нет. Когда участники пожалуются на публикацию, комментарий или профиль, обращения появятся здесь.
                             </td>
                         </tr>
                     @endforelse
@@ -130,12 +160,13 @@
         </div>
 
         <x-admin.pagination
-            :from="0"
-            :to="0"
-            :total="0"
-            :current="1"
-            :last="1"
-            :url-pattern="route('admin.reports') . '?page={page}'"
+            :from="$paginator->firstItem() ?? 0"
+            :to="$paginator->lastItem() ?? 0"
+            :total="$paginator->total()"
+            :current="$paginator->currentPage()"
+            :last="$paginator->lastPage()"
+            :url-pattern="$pageUrlPattern"
+            :urls="[1 => $firstPageUrl]"
         />
     </section>
 @endsection

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Comment;
 use App\Http\Controllers\Controller;
 use App\Post;
-use App\Services\AdminCommentService;
+use App\Services\CommentModerationService;
 use App\Services\CommentService;
 use App\Services\PaginatorService;
 use App\Services\SeoService;
@@ -22,6 +22,14 @@ class CommentsController extends Controller
 {
     private const SORTS = ['date_desc', 'date_asc'];
 
+    private const BULK_ACTIONS = [
+        'publish' => Comment::STATUS_PUBLISHED,
+        'unpublish' => Comment::STATUS_HIDDEN,
+        'hide' => Comment::STATUS_HIDDEN,
+        'spam' => Comment::STATUS_SPAM,
+        'pending' => Comment::STATUS_PENDING,
+    ];
+
     public function __construct(
         private SeoService $seoService,
         private UserService $userService,
@@ -31,45 +39,62 @@ class CommentsController extends Controller
 
     public function index(Request $request, int $id = 1)
     {
-        return $this->renderList($request, null, max(1, $id), 'admin.comments', false, false);
+        return $this->renderList($request, null, max(1, $id), 'admin.comments');
     }
 
     public function published(Request $request)
     {
-        $page = max(1, (int) $request->query('page', 1));
-
-        return $this->renderList($request, true, $page, 'admin.comments.published', true, false);
+        return $this->renderList($request, Comment::STATUS_PUBLISHED, max(1, (int) $request->query('page', 1)), 'admin.comments.published');
     }
 
     public function unpublished(Request $request)
     {
-        $page = max(1, (int) $request->query('page', 1));
+        return $this->renderList($request, Comment::STATUS_PENDING, max(1, (int) $request->query('page', 1)), 'admin.comments.unpublished');
+    }
 
-        return $this->renderList($request, false, $page, 'admin.comments.unpublished', false, true);
+    public function hidden(Request $request)
+    {
+        return $this->renderList($request, Comment::STATUS_HIDDEN, max(1, (int) $request->query('page', 1)), 'admin.comments.hidden');
+    }
+
+    public function spam(Request $request)
+    {
+        return $this->renderList($request, Comment::STATUS_SPAM, max(1, (int) $request->query('page', 1)), 'admin.comments.spam');
     }
 
     /**
-     * Массовое одобрение и снятие с публикации выбранных комментариев.
+     * Смена статуса одного комментария (скрыть, спам, вернуть на проверку, опубликовать).
      */
-    public function bulk(Request $request, AdminCommentService $adminCommentService)
+    public function status(Request $request, int $comment, CommentModerationService $moderation)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'string', 'in:pending,published,hidden,spam'],
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $model = Comment::query()->findOrFail($comment);
+        $moderation->setStatus($model, $data['status'], Auth::user(), $data['reason'] ?? null);
+
+        return back()->with('admin_status', 'Статус комментария обновлён.');
+    }
+
+    /**
+     * Массовые действия над выбранными комментариями.
+     */
+    public function bulk(Request $request, CommentModerationService $moderation)
     {
         $data = $request->validate([
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['integer', 'min:1'],
-            'action' => ['required', 'string', 'in:publish,unpublish'],
+            'action' => ['required', 'string', 'in:' . implode(',', array_keys(self::BULK_ACTIONS))],
         ]);
 
+        $status = self::BULK_ACTIONS[$data['action']];
         $updated = 0;
         $comments = Comment::query()->whereIn('id', $data['ids'])->get();
 
         foreach ($comments as $comment) {
-            $isVerified = (bool) $comment->is_verified;
-
-            if ($data['action'] === 'publish' && ! $isVerified) {
-                $adminCommentService->publish($comment->id);
-                $updated++;
-            } elseif ($data['action'] === 'unpublish' && $isVerified) {
-                $adminCommentService->publish($comment->id);
+            if ($moderation->setStatus($comment, $status, Auth::user())) {
                 $updated++;
             }
         }
@@ -77,7 +102,7 @@ class CommentsController extends Controller
         return back()->with('admin_status', 'Обновлено комментариев: ' . $updated);
     }
 
-    private function renderList(Request $request, ?bool $verified, int $page, string $filterAction, bool $published, bool $unpublished)
+    private function renderList(Request $request, ?string $status, int $page, string $filterAction)
     {
         $filters = AdminQuery::only($request, ['q', 'post', 'period', 'sort']);
         $q = $filters['q'] ?? '';
@@ -86,9 +111,7 @@ class CommentsController extends Controller
         $sort = in_array($filters['sort'] ?? '', self::SORTS, true) ? $filters['sort'] : 'date_desc';
 
         $query = Comment::query()->with(['user.profile', 'post']);
-        if ($verified !== null) {
-            $query->where('is_verified', $verified);
-        }
+        $this->applyStatusFilter($query, $status);
         if ($q !== '') {
             $query->where(function (Builder $where) use ($q): void {
                 $where->where('message', 'like', '%' . $q . '%')
@@ -116,11 +139,12 @@ class CommentsController extends Controller
             ? $this->seoService->getSeoData($request)
             : ['title' => $title, 'description' => $title];
         $user = $this->userService->getCurrentUserWithProfile(Auth::id());
-        $unpublish_comments_count = $this->commentService->getCommentsNotVerifiedCount();
-        $commentsVerified = $this->commentService->getCommentsVerifiedCount();
+        $counts = $this->statusCounts();
+        $unpublish_comments_count = $counts[Comment::STATUS_PENDING];
+        $commentsVerified = $counts[Comment::STATUS_PUBLISHED];
         $activeItem = 'admin.comments';
 
-        $tabs = $this->tabs($unpublished, $commentsVerified + $unpublish_comments_count, $commentsVerified, $unpublish_comments_count, $published);
+        $tabs = $this->tabs($status, $counts);
         $postTypes = $this->postTypes($comments->getCollection()->pluck('post_id')->all());
 
         $params = array_filter([
@@ -157,6 +181,9 @@ class CommentsController extends Controller
         $hasFilters = $q !== '' || $postId > 0 || $period !== '';
         $resetUrl = route($filterAction);
         $paginator = $comments;
+        $unpublished = $status === Comment::STATUS_PENDING;
+        $published = $status === Comment::STATUS_PUBLISHED;
+        $currentStatus = $status;
 
         $view = $unpublished ? 'admin.comments.unpublished' : 'admin.comments.index';
 
@@ -182,47 +209,48 @@ class CommentsController extends Controller
             'periodOptions',
             'resetUrl',
             'hasFilters',
-        ) + [
-            'published' => $published,
-            'unpublished' => $unpublished,
-        ]);
+            'unpublished',
+            'published',
+            'currentStatus',
+        ));
+    }
+
+    private function applyStatusFilter(Builder $query, ?string $status): void
+    {
+        match ($status) {
+            Comment::STATUS_PUBLISHED => $query->where('is_verified', true),
+            Comment::STATUS_PENDING => $query->where('is_verified', false)->where('status', Comment::STATUS_PENDING),
+            Comment::STATUS_HIDDEN => $query->where('status', Comment::STATUS_HIDDEN),
+            Comment::STATUS_SPAM => $query->where('status', Comment::STATUS_SPAM),
+            default => null,
+        };
     }
 
     /**
-     * Вкладки экрана комментариев. «Скрытые» и «Спам» пока без бэкенда —
-     * показываем честный ноль и отключаем переход.
+     * @return array{all:int,published:int,pending:int,hidden:int,spam:int}
      */
-    private function tabs(bool $unpublished, int $total, int $verified, int $unverified, bool $published = false): array
+    private function statusCounts(): array
     {
         return [
-            [
-                'label' => 'Все',
-                'count' => $total,
-                'href' => route('admin.comments'),
-                'active' => ! $unpublished && ! $published,
-            ],
-            [
-                'label' => 'Опубликовано',
-                'count' => $verified,
-                'href' => route('admin.comments.published'),
-                'active' => $published,
-            ],
-            [
-                'label' => 'На проверке',
-                'count' => $unverified,
-                'href' => route('admin.comments.unpublished'),
-                'active' => $unpublished,
-            ],
-            [
-                'label' => 'Скрытые',
-                'count' => 0,
-                'disabled' => true,
-            ],
-            [
-                'label' => 'Спам',
-                'count' => 0,
-                'disabled' => true,
-            ],
+            'all' => Comment::query()->count(),
+            Comment::STATUS_PUBLISHED => Comment::query()->where('is_verified', true)->count(),
+            Comment::STATUS_PENDING => Comment::query()->where('is_verified', false)->where('status', Comment::STATUS_PENDING)->count(),
+            Comment::STATUS_HIDDEN => Comment::query()->where('status', Comment::STATUS_HIDDEN)->count(),
+            Comment::STATUS_SPAM => Comment::query()->where('status', Comment::STATUS_SPAM)->count(),
+        ];
+    }
+
+    /**
+     * @param array{all:int,published:int,pending:int,hidden:int,spam:int} $counts
+     */
+    private function tabs(?string $active, array $counts): array
+    {
+        return [
+            ['label' => 'Все', 'count' => $counts['all'], 'href' => route('admin.comments'), 'active' => $active === null],
+            ['label' => 'Опубликовано', 'count' => $counts[Comment::STATUS_PUBLISHED], 'href' => route('admin.comments.published'), 'active' => $active === Comment::STATUS_PUBLISHED],
+            ['label' => 'На проверке', 'count' => $counts[Comment::STATUS_PENDING], 'href' => route('admin.comments.unpublished'), 'active' => $active === Comment::STATUS_PENDING],
+            ['label' => 'Скрытые', 'count' => $counts[Comment::STATUS_HIDDEN], 'href' => route('admin.comments.hidden'), 'active' => $active === Comment::STATUS_HIDDEN],
+            ['label' => 'Спам', 'count' => $counts[Comment::STATUS_SPAM], 'href' => route('admin.comments.spam'), 'active' => $active === Comment::STATUS_SPAM],
         ];
     }
 

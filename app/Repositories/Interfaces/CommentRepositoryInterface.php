@@ -68,6 +68,11 @@ interface CommentRepositoryInterface
     public function getPaginated(?int $page = null, ?bool $verified = null): LengthAwarePaginator;
 
     /**
+     * Сменить статус модерации комментария (pending/published/hidden/spam).
+     */
+    public function updateStatus(int $id, string $status, ?int $moderatorId = null, ?string $reason = null): void;
+
+    /**
      * Get all unverified comments
      * 
      * @return array<array-key, array{

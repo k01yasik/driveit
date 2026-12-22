@@ -130,7 +130,7 @@ class PostsTest extends TestCase
             ->assertSee('aria-label="Комментарии"', false)
             ->assertSee('data-admin-check-all', false)
             ->assertSee('data-admin-row-check', false)
-            ->assertSee('aria-disabled="true"', false)
+            ->assertSee(route('admin.posts', ['moderation' => 'pending']), false)
             ->assertSee('Поиск по названию')
             ->assertSee('Все типы')
             ->assertSee('Все авторы')
@@ -187,7 +187,7 @@ class PostsTest extends TestCase
                 && $byLabel['Черновики']['href'] === route('admin.posts', ['status' => 'draft'])
                 && $byLabel['Запланировано']['href'] === route('admin.posts', ['status' => 'scheduled'])
                 && $byLabel['Архив']['href'] === route('admin.posts', ['status' => 'archive'])
-                && !empty($byLabel['На проверке']['disabled']);
+                && $byLabel['На проверке']['href'] === route('admin.posts', ['moderation' => 'pending']);
         });
     }
 
