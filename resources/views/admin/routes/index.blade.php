@@ -3,7 +3,7 @@
 @section('admin-title', 'Маршруты')
 
 @section('admin-actions')
-    <a class="admin-btn admin-btn--primary" href="{{ route('admin.posts.create') }}">
+    <a class="admin-btn admin-btn--primary" href="{{ route('admin.routes.create') }}">
         <x-admin.icon name="plus" :size="20"/>Создать маршрут
     </a>
 @endsection
@@ -12,10 +12,10 @@
     <section class="admin-card admin-content-card">
         <x-admin.tabs :tabs="$tabs" label="Статусы маршрутов">
             <div class="admin-content-view-toggle" role="group" aria-label="Вид списка">
-                <button type="button" class="admin-content-view-toggle__btn is-active" aria-label="Список" aria-pressed="true">
+                <button type="button" class="admin-content-view-toggle__btn is-active" data-routes-view="list" aria-label="Список" aria-pressed="true">
                     <x-admin.icon name="list" :size="20"/>
                 </button>
-                <button type="button" class="admin-content-view-toggle__btn" aria-label="Карта" aria-pressed="false">
+                <button type="button" class="admin-content-view-toggle__btn" data-routes-view="map" aria-label="Карта" aria-pressed="false">
                     <x-admin.icon name="map" :size="20"/>
                 </button>
             </div>
@@ -68,7 +68,19 @@
             @endif
         </form>
 
-        <div class="admin-table-wrap">
+        <form id="admin-routes-bulk-form" class="admin-bulk" method="POST" action="{{ route('admin.routes.bulk') }}" data-admin-bulk hidden>
+            @csrf
+            <select name="action" class="admin-input">
+                <option value="publish">Опубликовать</option>
+                <option value="unpublish">Снять с публикации</option>
+                <option value="archive">В архив</option>
+                <option value="restore">Восстановить</option>
+                <option value="submit">Отправить на проверку</option>
+            </select>
+            <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Применить</button>
+        </form>
+
+        <div class="admin-table-wrap" data-routes-list>
             <table class="admin-table admin-table--media admin-content-table admin-routes-table">
                 <thead>
                     <tr>
@@ -90,7 +102,7 @@
                     @forelse ($routes as $route)
                         <tr>
                             <td class="admin-content-check">
-                                <input type="checkbox" class="admin-check" data-admin-row-check
+                                <input type="checkbox" class="admin-check" data-admin-row-check form="admin-routes-bulk-form" name="ids[]" value="{{ $route['id'] }}"
                                        aria-label="Выбрать маршрут {{ $route['name'] }}">
                             </td>
                             <td>
@@ -185,5 +197,78 @@
             :url-pattern="$pageUrlPattern"
             :urls="[1 => $firstPageUrl]"
         />
+
+        <div id="admin-routes-map" class="admin-routes-map" data-routes-map hidden style="height: 480px;"></div>
+        <script>
+            window.__adminRoutesMapData = {!! json_encode($routes->getCollection()->map(fn ($r) => [
+                'id' => $r['id'],
+                'name' => $r['name'],
+                'cities' => $r['cities'],
+                'coordinates' => $r['coordinates'],
+                'editUrl' => route('admin.routes.edit', ['id' => $r['id']]),
+            ])->values()) !!};
+        </script>
     </section>
 @endsection
+
+@push('admin-scripts')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var list = document.querySelector('[data-routes-list]');
+            var mapEl = document.getElementById('admin-routes-map');
+            var buttons = document.querySelectorAll('[data-routes-view]');
+            var map = null;
+
+            function parseCoords(value) {
+                if (!value) return [];
+                return String(value).split(';').map(function (part) {
+                    var p = part.split(',').map(function (n) { return parseFloat(n.trim()); });
+                    return (p.length === 2 && !isNaN(p[0]) && !isNaN(p[1])) ? p : null;
+                }).filter(Boolean);
+            }
+
+            function showMap() {
+                if (!map) {
+                    map = L.map(mapEl).setView([55.75, 37.62], 5);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(map);
+                    (window.__adminRoutesMapData || []).forEach(function (route) {
+                        var points = parseCoords(route.coordinates);
+                        if (!points.length) return;
+                        if (points.length > 1) {
+                            L.polyline(points, {color: '#2563eb', weight: 4}).addTo(map);
+                        }
+                        points.forEach(function (point, index) {
+                            var marker = L.marker(point).addTo(map)
+                                .bindPopup('<a href="' + route.editUrl + '">' + route.name + '</a><br>' + (route.cities || ''));
+                            marker.on('click', function () {});
+                        });
+                    });
+                    var allPoints = (window.__adminRoutesMapData || []).flatMap(function (r) { return parseCoords(r.coordinates); });
+                    if (allPoints.length) {
+                        map.fitBounds(allPoints, {padding: [30, 30]});
+                    }
+                }
+                setTimeout(function () { map.invalidateSize(); }, 50);
+            }
+
+            buttons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var view = btn.getAttribute('data-routes-view');
+                    buttons.forEach(function (b) {
+                        var active = b === btn;
+                        b.classList.toggle('is-active', active);
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                    var isMap = view === 'map';
+                    list.hidden = isMap;
+                    mapEl.hidden = !isMap;
+                    if (isMap) showMap();
+                });
+            });
+        });
+    </script>
+@endpush

@@ -27,6 +27,7 @@ use App\Http\Controllers\{
     Admin\ReportsController,
     Admin\StatisticsController,
     Admin\SettingsController,
+    JournalPageController,
     RipController,
     AdminCommentController,
     PostController,
@@ -75,6 +76,9 @@ Route::prefix('category/{category}')->group(function () use ($pageNumberPattern)
     Route::get('/', [CategoryController::class, 'show'])->name('category.show');
     Route::get('/page/{id}', [CategoryController::class, 'show'])->where('id', $pageNumberPattern)->name('category.paginate');
 });
+
+// Публичная страница бортжурнала автомобиля
+Route::get('/journals/{car}', [JournalPageController::class, 'show'])->whereNumber('car')->name('journals.show');
 
 // Аутентификация пользователей
 Route::prefix('login')->group(function () {
@@ -271,6 +275,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () us
     Route::patch('/journals/{car}', [JournalsController::class, 'update'])->whereNumber('car')->name('admin.journals.update');
     Route::post('/journals/{car}/status', [JournalsController::class, 'status'])->whereNumber('car')->name('admin.journals.status');
     Route::get('/routes', [RoutesController::class, 'index'])->name('admin.routes');
+    Route::get('/routes/create', [RoutesController::class, 'create'])->name('admin.routes.create');
+    Route::post('/routes', [RoutesController::class, 'store'])->name('admin.routes.store');
+    Route::post('/routes/bulk', [RoutesController::class, 'bulk'])->name('admin.routes.bulk');
     Route::get('/routes/{id}/edit', [RoutesController::class, 'edit'])->whereNumber('id')->name('admin.routes.edit');
     Route::post('/routes/{id}', [RoutesController::class, 'update'])->whereNumber('id')->name('admin.routes.update');
     Route::get('/reports', [ReportsController::class, 'index'])->name('admin.reports');
