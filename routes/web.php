@@ -246,6 +246,17 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
         Route::delete('/', [\App\Http\Controllers\Admin\MediaController::class, 'destroy'])->name('admin.media.destroy');
     });
 
+    Route::middleware('admin.only')->prefix('content')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\ContentController::class, 'index'])->name('admin.content');
+        Route::post('/settings', [\App\Http\Controllers\Admin\ContentController::class, 'updateSettings'])->name('admin.content.settings');
+        Route::post('/navigation', [\App\Http\Controllers\Admin\ContentController::class, 'storeNavigation'])->name('admin.content.navigation.store');
+        Route::put('/navigation/{item}', [\App\Http\Controllers\Admin\ContentController::class, 'updateNavigation'])->name('admin.content.navigation.update');
+        Route::delete('/navigation/{item}', [\App\Http\Controllers\Admin\ContentController::class, 'destroyNavigation'])->name('admin.content.navigation.destroy');
+        Route::post('/social', [\App\Http\Controllers\Admin\ContentController::class, 'storeSocial'])->name('admin.content.social.store');
+        Route::put('/social/{social}', [\App\Http\Controllers\Admin\ContentController::class, 'updateSocial'])->name('admin.content.social.update');
+        Route::delete('/social/{social}', [\App\Http\Controllers\Admin\ContentController::class, 'destroySocial'])->name('admin.content.social.destroy');
+    });
+
     // Управление пользователями (только администратор)
     Route::middleware('admin.only')->prefix('users')->group(function () {
         Route::get('/', [UsersController::class, 'index'])->name('admin.users');
