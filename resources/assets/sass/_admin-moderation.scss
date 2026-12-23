@@ -250,3 +250,120 @@
         width: 144px;
     }
 }
+
+// Карточка формы пользователя (создание и редактирование): тот же образец, что у
+// .admin-category-form — шапка с иконкой в кружке, сетка полей с отступами 24px,
+// подвал с кнопками; секции «Действия», «Сеансы», «История» — отдельными блоками
+// внутри карточки (свои POST-формы, поэтому вне основной формы).
+.admin-user-form {
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 24px 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--admin-border);
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--admin-active-bg);
+        color: var(--admin-orange);
+    }
+
+    &__sub {
+        margin-top: 2px;
+        color: var(--admin-muted);
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    &__grid {
+        display: grid;
+        gap: 18px;
+        padding: 0 24px 20px;
+
+        .admin-row-2 {
+            gap: 24px;
+        }
+
+        .admin-field .admin-select {
+            display: flex;
+            width: 100%;
+        }
+
+        .admin-field .admin-select select {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+    .admin-field + .admin-field {
+        margin-top: 0;
+    }
+
+    &__checks {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+    }
+
+    &__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 16px 24px;
+        border-top: 1px solid var(--admin-border);
+    }
+
+    &__section {
+        display: grid;
+        gap: 16px;
+        padding: 24px;
+        border-top: 1px solid var(--admin-border);
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    &__section .admin-table th:first-child,
+    &__section .admin-table td:first-child {
+        padding-left: 12px;
+    }
+
+    &__section .admin-table th:last-child,
+    &__section .admin-table td:last-child {
+        padding-right: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+    .admin-user-form {
+        &__head,
+        &__grid,
+        &__footer,
+        &__section {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        &__footer {
+            flex-wrap: wrap;
+        }
+
+        &__footer .admin-btn {
+            width: 100%;
+        }
+    }
+}
