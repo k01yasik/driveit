@@ -11,6 +11,7 @@ use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class MediaController extends Controller
@@ -73,6 +74,56 @@ class MediaController extends Controller
         $request->file('file')->store('media', 'public');
 
         return redirect()->route('admin.media')->with('admin_status', 'Файл загружен.');
+    }
+
+    public function rename(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'path' => ['required', 'string'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[^\\\\\/\x00-\x1F\x7F]+$/u'],
+        ]);
+        $disk = Storage::disk('public');
+        $path = $data['path'];
+        $name = trim($data['name']);
+        if (str_starts_with($path, '/') || str_contains($path, '..') || ! $disk->fileExists($path)) {
+            return back()->withErrors(['path' => 'Файл не найден.']);
+        }
+        if ($name === '' || str_starts_with($name, '.') ||
+            strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+            return back()->withErrors(['name' => 'Укажите имя файла, сохранив его расширение.']);
+        }
+        $target = (dirname($path) === '.' ? '' : dirname($path) . '/') . $name;
+        if ($target === $path) {
+            return back()->with('admin_status', 'Имя файла не изменилось.');
+        }
+        if ($disk->exists($target)) {
+            return back()->withErrors(['name' => 'Файл с таким именем уже существует.']);
+        }
+
+        // Embedded links can occur in arbitrary content: keep them intact.
+        $url = $disk->url($path);
+        if (Post::query()->where('body', 'like', '%' . $path . '%')->exists()) {
+            return back()->withErrors(['name' => 'Файл вставлен в текст публикации. Сначала удалите ссылку из текста.']);
+        }
+        if (! $disk->move($path, $target)) {
+            return back()->withErrors(['name' => 'Не удалось переименовать файл.']);
+        }
+        try {
+            DB::transaction(function () use ($path, $target, $name, $url, $disk): void {
+                $newUrl = $disk->url($target);
+                Post::query()->where('image_path', $path)->update(['image_path' => $target]);
+                Post::query()->where('image_path', $url)->update(['image_path' => $newUrl]);
+                Image::query()->where('path', $path)->orWhere('url', $url)
+                    ->update(['path' => $target, 'url' => $newUrl, 'name' => $name]);
+                Image::query()->where('path_thumbnail', $path)->orWhere('url_thumbnail', $url)
+                    ->update(['path_thumbnail' => $target, 'url_thumbnail' => $newUrl]);
+            });
+        } catch (\Throwable $exception) {
+            $disk->move($target, $path);
+            throw $exception;
+        }
+
+        return redirect()->route('admin.media')->with('admin_status', 'Файл переименован.');
     }
 
     public function destroy(Request $request): RedirectResponse

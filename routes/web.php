@@ -245,6 +245,7 @@ Route::middleware(['auth', 'role:admin|moderator'])->prefix('admin')->group(func
     Route::middleware('admin.only')->prefix('media')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\MediaController::class, 'index'])->name('admin.media');
         Route::post('/', [\App\Http\Controllers\Admin\MediaController::class, 'store'])->name('admin.media.store');
+        Route::patch('/', [\App\Http\Controllers\Admin\MediaController::class, 'rename'])->name('admin.media.rename');
         Route::delete('/', [\App\Http\Controllers\Admin\MediaController::class, 'destroy'])->name('admin.media.destroy');
     });
 
