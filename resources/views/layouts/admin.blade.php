@@ -7,6 +7,7 @@
     <title>@yield('admin-title', 'Панель управления') · DriveIt</title>
     <link rel="icon" href="{{ asset('favicon-32x32.png') }}">
     @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.ts'])
+    @stack('admin-styles')
 </head>
 <body class="admin-page">
     @php

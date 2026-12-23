@@ -189,7 +189,7 @@ class CategoriesAdminTest extends TestCase
         $this->assertSame(1, $head->length, 'Не найден заголовок карточки категории');
         $this->assertSame(
             1,
-            $xpath->query('.//span[contains(@class,"admin-category-form__badge")]//svg[@data-icon="plus"]', $head->item(0))->length,
+            $xpath->query('.//span[contains(@class,"admin-category-form__badge")]//svg[@data-icon="folder-plus"]', $head->item(0))->length,
             'У заголовка карточки не найден плюс в кружке'
         );
         $this->assertSame('Новая категория', trim($xpath->query('.//h2', $head->item(0))->item(0)->textContent));
@@ -209,7 +209,7 @@ class CategoriesAdminTest extends TestCase
             }
             $rowLabels[] = $labels;
         }
-        $this->assertSame([['Slug (name)', 'Название'], ['Родитель', 'Порядок']], $rowLabels);
+        $this->assertSame([['Название', 'Slug'], ['Родительская категория', 'Порядок']], $rowLabels);
 
         $wideFields = $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " admin-field ")]', $grid->item(0));
         $this->assertSame(1, $wideFields->length, 'Описание должно быть отдельным полем вне двухколоночных рядов');
