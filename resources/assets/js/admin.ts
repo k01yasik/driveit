@@ -1,13 +1,31 @@
 const initAdminMenu = (): void => {
     const toggle = document.querySelector<HTMLButtonElement>('.admin-menu-toggle');
-    if (!toggle) {
-        return;
-    }
+    const sidebar = document.querySelector<HTMLElement>('#admin-sidebar');
+    const backdrop = document.querySelector<HTMLElement>('.admin-nav-backdrop');
+    const main = document.querySelector<HTMLElement>('#admin-content');
+    if (!toggle || !sidebar || !backdrop || !main) return;
 
-    toggle.addEventListener('click', () => {
-        const open = document.body.classList.toggle('admin-nav-open');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const mobile = window.matchMedia('(max-width: 1023px)');
+    const setOpen = (open: boolean): void => {
+        document.body.classList.toggle('admin-nav-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Закрыть меню разделов' : 'Открыть меню разделов');
+        main.inert = open;
+        sidebar.inert = mobile.matches && !open;
+        if (open) {
+            sidebar.querySelector<HTMLElement>('[aria-current="page"], a.is-active')?.focus();
+        } else if (mobile.matches) {
+            toggle.focus({ preventScroll: true });
+        }
+    };
+
+    sidebar.inert = mobile.matches;
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    backdrop.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') setOpen(false);
     });
+    mobile.addEventListener('change', () => setOpen(false));
 };
 
 const initAdminTables = (): void => {
