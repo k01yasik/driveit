@@ -913,6 +913,12 @@
     color: var(--admin-muted);
 }
 
+.admin-field__error {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--admin-danger-ink);
+}
+
 .admin-input-wrap {
     position: relative;
     display: flex;
