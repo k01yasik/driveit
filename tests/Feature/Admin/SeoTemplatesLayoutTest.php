@@ -140,6 +140,26 @@ class SeoTemplatesLayoutTest extends TestCase
         $this->assertSame($expectedTitles, $columnTitles);
     }
 
+    public function test_sidebar_marks_seo_section_active_on_templates_tab(): void
+    {
+        $html = $this->actingAs($this->admin)
+            ->get(route('admin.seo.templates'))
+            ->assertOk()
+            ->getContent();
+
+        $xpath = $this->xpath($html);
+        $active = $xpath->query(
+            '//a[contains(concat(" ", normalize-space(@class), " "), " admin-nav__link ")
+                and contains(concat(" ", normalize-space(@class), " "), " is-active ")]'
+        );
+        $labels = [];
+        foreach ($active as $link) {
+            $labels[] = trim(preg_replace('/\s+/u', ' ', $link->textContent));
+        }
+
+        $this->assertContains('SEO', $labels, 'На /admin/seo/templates пункт меню «SEO» должен быть активным');
+    }
+
     public function test_unknown_placeholder_error_is_shown_on_the_page(): void
     {
         $payload = [
