@@ -109,7 +109,9 @@ class CategoriesController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ]);
 
-        $data['parent_id'] = $data['parent_id'] ?? null;
+        if (! array_key_exists('parent_id', $data)) {
+            $data['parent_id'] = $category?->parent_id;
+        }
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         $data['has_child'] = $category?->has_child ?? false;
 

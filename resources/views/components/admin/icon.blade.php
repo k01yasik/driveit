@@ -4,6 +4,9 @@
      stroke="currentColor" stroke-width="{{ $stroke }}" stroke-linecap="round" stroke-linejoin="round"
      aria-hidden="true" focusable="false">
     @switch($name)
+        @case('folder-plus')
+            <path d="M13 20H3V4h7l2 3h9v5M18 14v8m-4-4h8"/>
+            @break
         @case('grid')
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
