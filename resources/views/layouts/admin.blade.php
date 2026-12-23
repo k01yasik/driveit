@@ -15,6 +15,9 @@
         $adminAvatar = $administrator?->profile?->avatar ?: null;
         $adminName = $administrator?->username ?? 'Admin';
         $adminNav = \App\Support\AdminNav::items();
+        $adminUnread = $administrator
+            ? app(\App\Services\NotificationService::class)->unreadCount($administrator)
+            : 0;
     @endphp
 
     <a class="admin-skip-link" href="#admin-content">К содержимому</a>
@@ -39,9 +42,11 @@
                 <x-admin.icon name="external" :size="20"/>
                 <span>Открыть сайт</span>
             </a>
-            <a class="admin-header__bell" href="{{ route('user.notifications', ['username' => $adminName]) }}" aria-label="Уведомления">
+            <a class="admin-header__bell" href="{{ route('user.notifications', ['username' => $adminName]) }}" aria-label="Уведомления{{ $adminUnread > 0 ? ' (непрочитанных: ' . $adminUnread . ')' : '' }}">
                 <x-admin.icon name="bell" :size="24"/>
-                <span class="admin-header__bell-dot" aria-hidden="true"></span>
+                @if ($adminUnread > 0)
+                    <span class="admin-header__bell-dot" aria-hidden="true"></span>
+                @endif
             </a>
             <a class="admin-header__profile" href="{{ route('user.profile', ['username' => $adminName]) }}" aria-label="Профиль администратора">
                 <x-admin.avatar :src="$adminAvatar" :name="$adminName"/>

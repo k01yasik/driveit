@@ -85,6 +85,34 @@ class AdminShellTest extends TestCase
         $this->assertArrayNotHasKey('alert', $items['reports']);
     }
 
+    public function test_bell_dot_is_hidden_when_the_administrator_has_no_unread_notifications(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.index'))
+            ->assertOk()
+            ->assertSee('admin-header__bell', false)
+            ->assertDontSee('admin-header__bell-dot', false);
+    }
+
+    public function test_bell_dot_shows_only_while_there_are_unread_notifications(): void
+    {
+        $this->admin->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => \App\Notifications\PostCommentPublished::class,
+            'data' => ['title' => 'Новый комментарий', 'body' => 'Текст', 'icon' => 'comment'],
+            'read_at' => null,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('admin.index'))
+            ->assertOk()
+            ->assertSee('admin-header__bell-dot', false);
+
+        $this->admin->unreadNotifications()->update(['read_at' => now()]);
+
+        $this->actingAs($this->admin)->get(route('admin.index'))
+            ->assertOk()
+            ->assertDontSee('admin-header__bell-dot', false);
+    }
+
     public function test_non_admin_cannot_open_admin_panel(): void
     {
         $reader = User::factory()->create(['email_verified_at' => now()]);
