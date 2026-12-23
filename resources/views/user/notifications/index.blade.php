@@ -9,6 +9,12 @@
                     <p class="rd-section-head__sub">Последние события вашего аккаунта.</p>
                 </div>
                 <div class="rd-section-head__sort">
+                    @if ($unread > 0)
+                        <form class="rd-notifications__read-all" method="POST" action="{{ route('user.notifications.read-all', ['username' => $username]) }}">
+                            @csrf
+                            <button class="rd-btn rd-btn--primary rd-btn--sm" type="submit">Прочитать все</button>
+                        </form>
+                    @endif
                     <a class="rd-btn rd-btn--ghost rd-btn--sm" href="{{ route('user.profile', ['username' => $username]) }}">
                         В профиль
                     </a>

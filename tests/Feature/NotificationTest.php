@@ -166,6 +166,38 @@ class NotificationTest extends TestCase
     }
 
 
+    public function test_the_list_page_offers_read_all_only_while_there_are_unread_notifications(): void
+    {
+        $user = $this->user('driver');
+        $this->notification($user, ['title' => 'Новое событие', 'body' => 'Текст события']);
+        $url = route('user.notifications', $user->username);
+        $action = route('user.notifications.read-all', $user->username);
+
+        $this->actingAs($user)->get($url)
+            ->assertOk()
+            ->assertSee('Прочитать все')
+            ->assertSee('action="' . $action . '"', false);
+
+        $this->actingAs($user)->from($url)->post($action)->assertRedirect($url);
+        $this->assertSame(0, $user->unreadNotifications()->count());
+
+        // прочитанные остаются в списке, но кнопки «Прочитать все» уже нет
+        $this->actingAs($user)->get($url)
+            ->assertOk()
+            ->assertDontSee('Прочитать все')
+            ->assertDontSee('action="' . $action . '"', false)
+            ->assertSee('Текст события');
+    }
+
+    public function test_the_list_page_without_notifications_has_no_read_all_button(): void
+    {
+        $user = $this->user('driver');
+
+        $this->actingAs($user)->get(route('user.notifications', $user->username))
+            ->assertOk()
+            ->assertDontSee('Прочитать все');
+    }
+
     public function test_opening_a_notification_shows_the_full_text_and_marks_it_read(): void
     {
         $user = $this->user('driver');

@@ -29,6 +29,7 @@ class NotificationController extends Controller
             'seo' => $seo,
             'username' => $username,
             'notifications' => $this->notifications->paginate($request->user()),
+            'unread' => $this->notifications->unreadCount($request->user()),
         ]);
     }
 

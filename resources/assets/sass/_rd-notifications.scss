@@ -74,3 +74,10 @@
 }
 
 .rd-notification-actions { margin-top: 16px; }
+
+// Кнопка «Прочитать все» и ссылка «В профиль» в шапке страницы уведомлений.
+.rd-notification-page .rd-section-head__sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
