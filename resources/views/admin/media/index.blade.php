@@ -60,6 +60,9 @@
                     @endif
                 </form>
 
+                @error('name')
+                    <p class="admin-media__error" role="alert">{{ $message }}</p>
+                @enderror
                 @error('path')
                     <p class="admin-media__error" role="alert">{{ $message }}</p>
                 @enderror
@@ -71,7 +74,9 @@
                         <li class="admin-media__row">
                             <div class="admin-media__preview">
                                 @if ($file['type'] === 'image')
-                                    <img src="{{ $file['url'] }}" alt="" width="64" height="48" loading="lazy" decoding="async">
+                                    <a href="{{ $file['url'] }}" data-media-preview data-name="{{ $file['name'] }}" aria-label="Просмотреть {{ $file['name'] }}">
+                                        <img src="{{ $file['url'] }}" alt="" width="64" height="48" loading="lazy" decoding="async">
+                                    </a>
                                 @else
                                     <x-admin.icon name="file-text" :size="24"/>
                                 @endif
@@ -79,6 +84,17 @@
                             <div class="admin-media__identity">
                                 <p class="admin-media__name">{{ $file['name'] }}</p>
                                 <p class="admin-media__path">{{ $file['path'] }}</p>
+                                <details class="admin-media__rename">
+                                    <summary>Переименовать</summary>
+                                    <form method="POST" action="{{ route('admin.media.rename') }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="path" value="{{ $file['path'] }}">
+                                        <label for="media-name-{{ $loop->index }}">Имя файла с расширением</label>
+                                        <input class="admin-input" id="media-name-{{ $loop->index }}" name="name" value="{{ old('path') === $file['path'] ? old('name', $file['name']) : $file['name'] }}" required maxlength="255">
+                                        <button class="admin-btn admin-btn--sm" type="submit">Сохранить</button>
+                                    </form>
+                                </details>
                             </div>
                             <div class="admin-media__details">
                                 <span class="admin-badge {{ $file['type'] === 'image' ? 'admin-media__image-badge' : '' }}">
@@ -110,5 +126,10 @@
                 </div>
             @endif
         </section>
+        <dialog class="admin-media__viewer" aria-labelledby="media-viewer-name">
+            <form method="dialog"><button class="admin-btn" autofocus>Закрыть</button></form>
+            <p id="media-viewer-name"></p>
+            <img alt="">
+        </dialog>
     </div>
 @endsection

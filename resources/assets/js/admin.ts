@@ -103,11 +103,36 @@ const initAdminMediaUpload = (): void => {
     sync();
 };
 
+const initAdminMediaPreview = (): void => {
+    const dialog = document.querySelector<HTMLDialogElement>('.admin-media__viewer');
+    const image = dialog?.querySelector('img');
+    const caption = dialog?.querySelector('#media-viewer-name');
+    if (!dialog || !image || !caption) return;
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-media-preview]').forEach(link => {
+        link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            image.src = link.href;
+            image.alt = link.dataset.name ?? '';
+            caption.textContent = image.alt;
+            dialog.showModal();
+        });
+    });
+    dialog.addEventListener('click', event => {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+    });
+    dialog.addEventListener('close', () => image.removeAttribute('src'));
+};
+
 const initAdmin = (): void => {
     initAdminMenu();
     initAdminTables();
     initAdminMenus();
     initAdminMediaUpload();
+    initAdminMediaPreview();
 };
 
 if (document.readyState === 'loading') {
