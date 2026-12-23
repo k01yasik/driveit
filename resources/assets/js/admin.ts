@@ -89,10 +89,25 @@ const initAdminMenus = (): void => {
     });
 };
 
+const initAdminMediaUpload = (): void => {
+    const input = document.querySelector<HTMLInputElement>('.admin-media #media-file');
+    const fileName = document.querySelector('#media-file-name');
+    if (!input || !fileName) return;
+
+    const emptyText = fileName.textContent;
+    const sync = (): void => {
+        fileName.textContent = input.files?.[0]?.name ?? emptyText;
+    };
+
+    input.addEventListener('change', sync);
+    sync();
+};
+
 const initAdmin = (): void => {
     initAdminMenu();
     initAdminTables();
     initAdminMenus();
+    initAdminMediaUpload();
 };
 
 if (document.readyState === 'loading') {
