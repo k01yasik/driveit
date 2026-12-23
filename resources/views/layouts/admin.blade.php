@@ -21,7 +21,7 @@
 
     <header class="admin-header">
         <div class="admin-header__left">
-            <button type="button" class="admin-menu-toggle" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Меню разделов">
+            <button type="button" class="admin-menu-toggle" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Открыть меню разделов">
                 <x-admin.icon name="menu" :size="22"/>
             </button>
             <a class="admin-header__brand" href="{{ route('admin.index') }}" aria-label="DriveIt — панель управления">
@@ -33,9 +33,9 @@
         <div class="admin-header__right">
             <form class="admin-header__search" action="{{ route('search.index') }}" method="get" role="search">
                 <x-admin.icon name="search" :size="20"/>
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Поиск" aria-label="Поиск по сайту">
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Поиск по публикациям" aria-label="Поиск по публикациям">
             </form>
-            <a class="admin-header__site" href="{{ route('page.home') }}">
+            <a aria-label="Открыть сайт" class="admin-header__site" href="{{ route('page.home') }}">
                 <x-admin.icon name="external" :size="20"/>
                 <span>Открыть сайт</span>
             </a>
@@ -51,8 +51,10 @@
     </header>
 
     <div class="admin-shell">
+        <div class="admin-nav-backdrop" aria-hidden="true"></div>
         <aside class="admin-sidebar" id="admin-sidebar">
             <nav class="admin-sidebar__nav" aria-label="Разделы админ-панели">
+                <div class="admin-nav-heading">Панель управления</div>
                 <div class="admin-nav">
                     @foreach ($adminNav as $item)
                         @if (!empty($item['divider_before']))

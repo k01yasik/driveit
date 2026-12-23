@@ -1734,32 +1734,82 @@
     }
 }
 
+.admin-nav-heading,
+.admin-nav-backdrop {
+    display: none;
+}
+
+@media (max-width: 1199px) {
+    .admin-header__search { display: none; }
+}
+
 @media (max-width: 1023px) {
+    .admin-page { --admin-header-height: 64px; }
+    .admin-header__left { gap: 10px; }
+    .admin-header__caption, .admin-header__divider, .admin-sidebar__art { display: none; }
+
     .admin-menu-toggle {
         display: inline-flex;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+
+        &[aria-expanded="true"] {
+            background: #fff;
+            color: var(--admin-header);
+
+            line:first-child { transform: translateY(6px) rotate(45deg); transform-origin: 12px 6px; }
+            line:nth-child(2) { opacity: 0; }
+            line:last-child { transform: translateY(-6px) rotate(-45deg); transform-origin: 12px 18px; }
+        }
     }
 
-    .admin-header__caption,
-    .admin-header__divider {
-        display: none;
+    .admin-nav-open {
+        overflow: hidden;
+
+        .admin-nav-backdrop {
+            display: block;
+            position: fixed;
+            inset: var(--admin-header-height) 0 0;
+            z-index: 54;
+            background: rgba(18, 9, 40, .46);
+        }
+
+        .admin-sidebar {
+            visibility: visible;
+            transform: none;
+            transition-delay: 0s;
+            box-shadow: 8px 0 32px rgba(19, 18, 34, .16);
+        }
     }
 
     .admin-sidebar {
         position: fixed;
-        top: var(--admin-header-height);
-        left: 0;
-        bottom: 0;
+        inset: var(--admin-header-height) auto 0 0;
+        height: auto;
+        width: min(328px, calc(100vw - 48px));
         z-index: 55;
-        width: var(--admin-sidebar-width);
-        flex-basis: var(--admin-sidebar-width);
+        overscroll-behavior: contain;
+        visibility: hidden;
         transform: translateX(-100%);
-        transition: transform .2s ease;
-        box-shadow: 0 18px 40px rgba(19, 18, 34, .2);
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: transform .2s ease, visibility 0s .2s;
+        }
     }
 
-    .admin-nav-open .admin-sidebar {
-        transform: none;
+    .admin-sidebar__nav { padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); }
+    .admin-nav-heading {
+        display: block;
+        margin: 0 14px 12px;
+        color: var(--admin-muted);
+        font-size: 13px;
+        font-weight: 600;
     }
+    .admin-nav__link { font-size: 16px; padding: 0 12px; gap: 12px; }
+    .admin-nav__label { white-space: normal; }
+    .admin-nav__icon svg { width: 21px; height: 21px; }
 
     .admin-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1771,9 +1821,7 @@
         grid-template-columns: 1fr;
     }
 
-    .admin-header__search {
-        width: 200px;
-    }
+
 }
 
 @media (max-width: 767px) {
@@ -1787,39 +1835,18 @@
         height: auto;
     }
 
-    .admin-header__right {
-        gap: 6px;
+    .admin-header__right { gap: 2px; flex: none; }
+    .admin-header__site, .admin-header__bell, .admin-header__profile {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 44px;
+        height: 44px;
+        gap: 0;
     }
-
-    .admin-header__search {
-        flex: 1 1 auto;
-        width: auto;
-        min-width: 0;
-        padding: 0 12px;
-        gap: 6px;
-    }
-
-    .admin-header__site {
-        display: none;
-    }
-
-    .admin-header__bell {
-        width: 36px;
-        height: 36px;
-    }
-
-    .admin-header__avatar {
-        width: 36px;
-        height: 36px;
-    }
-
-    .admin-header__profile {
-        gap: 2px;
-    }
-
-    .admin-header__profile > svg {
-        display: none;
-    }
+    .admin-header__site span, .admin-header__profile > svg { display: none; }
+    .admin-header__profile .admin-avatar { width: 34px; height: 34px; }
+    .admin-header__brand { flex: 0 1 104px; min-width: 0; }
 
     .admin-main {
         padding: 16px 12px 24px;
