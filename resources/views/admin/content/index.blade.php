@@ -3,148 +3,222 @@
 @section('admin-title', 'Оформление сайта')
 
 @section('content')
-    <section class="admin-card admin-content-card">
-        <form method="POST" action="{{ route('admin.content.settings') }}" class="admin-form">
+    <section class="admin-card admin-appearance">
+        <form method="POST" action="{{ route('admin.content.settings') }}" class="admin-form admin-appearance__settings">
             @csrf
-            <h2 class="admin-panel__title">Главный баннер</h2>
-            <input type="hidden" name="banner_enabled" value="0">
-            <label><input type="checkbox" name="banner_enabled" value="1" @checked($values['site.banner_enabled'] ?? true)> Показывать баннер</label>
-            <div class="admin-field">
-                <label class="admin-field__label" for="banner-title">Заголовок</label>
-                <input class="admin-input" id="banner-title" name="banner_title" value="{{ old('banner_title', $values['site.banner_title'] ?? '') }}">
-            </div>
-            <div class="admin-field">
-                <label class="admin-field__label" for="banner-subtitle">Подзаголовок</label>
-                <textarea class="admin-textarea" id="banner-subtitle" name="banner_subtitle" rows="2">{{ old('banner_subtitle', $values['site.banner_subtitle'] ?? '') }}</textarea>
-            </div>
-            <div class="admin-row-2">
+            <section class="admin-appearance__section" aria-labelledby="appearance-banner">
+                <div class="admin-appearance__heading">
+                    <x-admin.icon name="image" :size="24"/>
+                    <div><h2 class="admin-panel__title" id="appearance-banner">Главный баннер</h2>
+                    <p class="admin-field__hint">Первый экран главной страницы: заголовок, изображение и кнопка.</p></div>
+                </div>
+                <input type="hidden" name="banner_enabled" value="0">
+                <label class="admin-appearance__check"><input type="checkbox" name="banner_enabled" value="1" @checked(old('banner_enabled', $values['site.banner_enabled'] ?? true))> Показывать баннер</label>
                 <div class="admin-field">
-                    <label class="admin-field__label" for="banner-btn-text">Текст кнопки</label>
-                    <input class="admin-input" id="banner-btn-text" name="banner_button_text" value="{{ old('banner_button_text', $values['site.banner_button_text'] ?? '') }}">
+                    <label class="admin-field__label" for="banner-title">Заголовок</label>
+                    <input class="admin-input" id="banner-title" name="banner_title" value="{{ old('banner_title', $values['site.banner_title'] ?? '') }}">
                 </div>
                 <div class="admin-field">
-                    <label class="admin-field__label" for="banner-btn-url">Ссылка кнопки (пусто — создать пост)</label>
-                    <input class="admin-input" id="banner-btn-url" name="banner_button_url" value="{{ old('banner_button_url', $values['site.banner_button_url'] ?? '') }}">
+                    <label class="admin-field__label" for="banner-subtitle">Подзаголовок</label>
+                    <textarea class="admin-textarea" id="banner-subtitle" name="banner_subtitle" rows="2">{{ old('banner_subtitle', $values['site.banner_subtitle'] ?? '') }}</textarea>
                 </div>
-            </div>
-            <div class="admin-field">
-                <label class="admin-field__label" for="banner-image">Изображение (путь)</label>
-                <input class="admin-input" id="banner-image" name="banner_image" value="{{ old('banner_image', $values['site.banner_image'] ?? '') }}">
-            </div>
+                <div class="admin-row-2">
+                    <div class="admin-field">
+                        <label class="admin-field__label" for="banner-btn-text">Текст кнопки</label>
+                        <input class="admin-input" id="banner-btn-text" name="banner_button_text" value="{{ old('banner_button_text', $values['site.banner_button_text'] ?? '') }}">
+                    </div>
+                    <div class="admin-field">
+                        <label class="admin-field__label" for="banner-btn-url">Ссылка кнопки</label>
+                        <input class="admin-input" aria-describedby="banner-url-hint" id="banner-btn-url" name="banner_button_url" value="{{ old('banner_button_url', $values['site.banner_button_url'] ?? '') }}">
+                        <span class="admin-field__hint" id="banner-url-hint">Оставьте пустым, чтобы кнопка открывала создание поста.</span>
+                    </div>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-field__label" for="banner-image">Изображение (путь)</label>
+                    <input class="admin-input" id="banner-image" name="banner_image" value="{{ old('banner_image', $values['site.banner_image'] ?? '') }}">
+                </div>
 
-            <h2 class="admin-panel__title">Контакты</h2>
-            <div class="admin-row-2">
-                <div class="admin-field">
-                    <label class="admin-field__label" for="contact-email">Email</label>
-                    <input class="admin-input" id="contact-email" name="contact_email" type="email" value="{{ old('contact_email', $values['site.contact_email'] ?? '') }}">
+            </section>
+            <section class="admin-appearance__section" aria-labelledby="appearance-contacts">
+                <div class="admin-appearance__heading">
+                    <x-admin.icon name="mail" :size="24"/>
+                    <div><h2 class="admin-panel__title" id="appearance-contacts">Контакты</h2>
+                    <p class="admin-field__hint">Контактные данные для посетителей сайта.</p></div>
+                </div>
+                <div class="admin-row-2">
+                    <div class="admin-field">
+                        <label class="admin-field__label" for="contact-email">Email</label>
+                        <input class="admin-input" id="contact-email" name="contact_email" type="email" value="{{ old('contact_email', $values['site.contact_email'] ?? '') }}">
+                    </div>
+                    <div class="admin-field">
+                        <label class="admin-field__label" for="contact-phone">Телефон</label>
+                        <input class="admin-input" id="contact-phone" name="contact_phone" value="{{ old('contact_phone', $values['site.contact_phone'] ?? '') }}">
+                    </div>
                 </div>
                 <div class="admin-field">
-                    <label class="admin-field__label" for="contact-phone">Телефон</label>
-                    <input class="admin-input" id="contact-phone" name="contact_phone" value="{{ old('contact_phone', $values['site.contact_phone'] ?? '') }}">
+                    <label class="admin-field__label" for="contact-address">Адрес</label>
+                    <input class="admin-input" id="contact-address" name="contact_address" value="{{ old('contact_address', $values['site.contact_address'] ?? '') }}">
                 </div>
-            </div>
-            <div class="admin-field">
-                <label class="admin-field__label" for="contact-address">Адрес</label>
-                <input class="admin-input" id="contact-address" name="contact_address" value="{{ old('contact_address', $values['site.contact_address'] ?? '') }}">
-            </div>
 
-            <h2 class="admin-panel__title">Подвал</h2>
-            <div class="admin-row-2">
-                <div class="admin-field">
-                    <label class="admin-field__label" for="footer-tagline">Слоган</label>
-                    <input class="admin-input" id="footer-tagline" name="footer_tagline" value="{{ old('footer_tagline', $values['site.footer_tagline'] ?? '') }}">
+            </section>
+            <section class="admin-appearance__section" aria-labelledby="appearance-footer">
+                <div class="admin-appearance__heading">
+                    <x-admin.icon name="globe" :size="24"/>
+                    <div><h2 class="admin-panel__title" id="appearance-footer">Подвал</h2>
+                    <p class="admin-field__hint">Тексты в нижней части сайта.</p></div>
+                </div>
+                <div class="admin-row-2">
+                    <div class="admin-field">
+                        <label class="admin-field__label" for="footer-tagline">Слоган</label>
+                        <input class="admin-input" id="footer-tagline" name="footer_tagline" value="{{ old('footer_tagline', $values['site.footer_tagline'] ?? '') }}">
+                    </div>
+                    <div class="admin-field">
+                        <label class="admin-field__label" for="footer-copyright">Копирайт</label>
+                        <input class="admin-input" id="footer-copyright" name="footer_copyright" value="{{ old('footer_copyright', $values['site.footer_copyright'] ?? '') }}">
+                    </div>
                 </div>
                 <div class="admin-field">
-                    <label class="admin-field__label" for="footer-copyright">Копирайт</label>
-                    <input class="admin-input" id="footer-copyright" name="footer_copyright" value="{{ old('footer_copyright', $values['site.footer_copyright'] ?? '') }}">
+                    <label class="admin-field__label" for="footer-note">Дополнительный текст</label>
+                    <textarea class="admin-textarea" id="footer-note" name="footer_note" rows="2">{{ old('footer_note', $values['site.footer_note'] ?? '') }}</textarea>
                 </div>
+            </section>
+            <div class="admin-appearance__footer">
+                <span class="admin-field__hint">Баннер, контакты и подвал сохраняются вместе.</span>
+                <button type="submit" class="admin-btn admin-btn--primary">Сохранить оформление</button>
             </div>
-            <div class="admin-field">
-                <label class="admin-field__label" for="footer-note">Дополнительный текст</label>
-                <textarea class="admin-textarea" id="footer-note" name="footer_note" rows="2">{{ old('footer_note', $values['site.footer_note'] ?? '') }}</textarea>
-            </div>
-            <button type="submit" class="admin-btn admin-btn--primary">Сохранить оформление</button>
         </form>
     </section>
 
-    <section class="admin-card admin-content-card">
-        <h2 class="admin-panel__title">Навигация</h2>
-        <form method="POST" action="{{ route('admin.content.navigation.store') }}" class="admin-form admin-form--inline">
-            @csrf
-            <input class="admin-input" name="label" placeholder="Название" required>
-            <input class="admin-input" name="url" placeholder="/url" required>
-            <select class="admin-input" name="icon">
-                <option value="home">home</option>
-                <option value="car">car</option>
-                <option value="pin">pin</option>
-                <option value="posts">posts</option>
-            </select>
-            <input class="admin-input" name="sort_order" type="number" value="0">
-            <input type="hidden" name="is_visible" value="0">
-            <label><input type="checkbox" name="is_visible" value="1" checked> видно</label>
-            <button type="submit" class="admin-btn admin-btn--secondary">Добавить</button>
-        </form>
-        @foreach ($navigation as $item)
-            <div class="admin-row-2" style="align-items:end; margin-top:8px;">
-                <form method="POST" action="{{ route('admin.content.navigation.update', $item) }}" class="admin-form admin-form--inline">
-                    @csrf @method('PUT')
-                    <input class="admin-input" name="label" value="{{ $item->label }}" required>
-                    <input class="admin-input" name="url" value="{{ $item->url }}" required>
+    <section class="admin-card admin-appearance" aria-labelledby="appearance-navigation">
+        <div class="admin-appearance__heading admin-appearance__heading--padded">
+            <x-admin.icon name="link" :size="24"/>
+            <div><h2 class="admin-panel__title" id="appearance-navigation">Навигация</h2>
+            <p class="admin-field__hint">Меньшее значение порядка отображается первым. Каждая строка сохраняется отдельно.</p></div>
+        </div>
+        <div class="admin-appearance__entry admin-appearance__entry--new">
+            <h3 class="admin-appearance__entry-title">Новый пункт меню</h3>
+            <form method="POST" action="{{ route('admin.content.navigation.store') }}" class="admin-appearance__link-form">
+                @csrf
+                <label class="admin-field"><span class="admin-field__label">Название</span>
+                    <input class="admin-input" name="label" type="text" required maxlength="100" value="">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Ссылка</span>
+                    <input class="admin-input" name="url" type="text" required maxlength="255" value="">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Иконка</span>
                     <select class="admin-input" name="icon">
-                        @foreach (['home', 'car', 'pin', 'posts'] as $icon)
-                            <option value="{{ $icon }}" @selected($item->icon === $icon)>{{ $icon }}</option>
-                        @endforeach
+                        <option value="home">Главная</option>
+                        <option value="car">Автомобиль</option>
+                        <option value="pin">Метка</option>
+                        <option value="posts">Публикации</option>
                     </select>
-                    <input class="admin-input" name="sort_order" type="number" value="{{ $item->sort_order }}">
-                    <input type="hidden" name="is_visible" value="0">
-                    <label><input type="checkbox" name="is_visible" value="1" @checked($item->is_visible)> видно</label>
-                    <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Сохранить</button>
-                </form>
-                <form method="POST" action="{{ route('admin.content.navigation.destroy', $item) }}">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="admin-btn admin-btn--sm">Удалить</button>
-                </form>
-            </div>
-        @endforeach
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Порядок</span>
+                    <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="0">
+                </label>
+                <input type="hidden" name="is_visible" value="0">
+                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" checked> Показывать</label>
+                <button type="submit" class="admin-btn admin-btn--secondary">Добавить</button>
+            </form>
+        </div>
+        @forelse ($navigation as $item)
+        <div class="admin-appearance__entry">
+            <form method="POST" action="{{ route('admin.content.navigation.update', $item) }}" class="admin-appearance__link-form">
+                @csrf @method('PUT')
+                <label class="admin-field"><span class="admin-field__label">Название</span>
+                    <input class="admin-input" name="label" type="text" required maxlength="100" value="{{ $item->label }}">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Ссылка</span>
+                    <input class="admin-input" name="url" type="text" required maxlength="255" value="{{ $item->url }}">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Иконка</span>
+                    <select class="admin-input" name="icon">
+                        <option value="home" @selected($item->icon === 'home')>Главная</option>
+                        <option value="car" @selected($item->icon === 'car')>Автомобиль</option>
+                        <option value="pin" @selected($item->icon === 'pin')>Метка</option>
+                        <option value="posts" @selected($item->icon === 'posts')>Публикации</option>
+                    </select>
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Порядок</span>
+                    <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="{{ $item->sort_order }}">
+                </label>
+                <input type="hidden" name="is_visible" value="0">
+                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" @checked($item->is_visible)> Показывать</label>
+                <button type="submit" class="admin-btn admin-btn--secondary">Сохранить</button>
+            </form>
+            <form method="POST" action="{{ route('admin.content.navigation.destroy', $item) }}" class="admin-appearance__delete">
+                @csrf @method('DELETE')
+                <button type="submit" class="admin-btn admin-btn--sm" aria-label="Удалить: {{ $item->label }}">Удалить</button>
+            </form>
+        </div>
+        @empty
+            <p class="admin-appearance__empty">Пунктов меню пока нет. Заполните форму выше, чтобы добавить первый.</p>
+        @endforelse
     </section>
 
-    <section class="admin-card admin-content-card">
-        <h2 class="admin-panel__title">Социальные сети</h2>
-        <form method="POST" action="{{ route('admin.content.social.store') }}" class="admin-form admin-form--inline">
-            @csrf
-            <input class="admin-input" name="name" placeholder="Название" required>
-            <input class="admin-input" name="url" type="url" placeholder="https://..." required>
-            <select class="admin-input" name="icon">
-                <option value="telegram">telegram</option>
-                <option value="vk">vk</option>
-                <option value="youtube">youtube</option>
-            </select>
-            <input class="admin-input" name="sort_order" type="number" value="0">
-            <input type="hidden" name="is_visible" value="0">
-            <label><input type="checkbox" name="is_visible" value="1" checked> видно</label>
-            <button type="submit" class="admin-btn admin-btn--secondary">Добавить</button>
-        </form>
-        @foreach ($socials as $social)
-            <div class="admin-row-2" style="align-items:end; margin-top:8px;">
-                <form method="POST" action="{{ route('admin.content.social.update', $social) }}" class="admin-form admin-form--inline">
-                    @csrf @method('PUT')
-                    <input class="admin-input" name="name" value="{{ $social->name }}" required>
-                    <input class="admin-input" name="url" type="url" value="{{ $social->url }}" required>
+    <section class="admin-card admin-appearance" aria-labelledby="appearance-social">
+        <div class="admin-appearance__heading admin-appearance__heading--padded">
+            <x-admin.icon name="users" :size="24"/>
+            <div><h2 class="admin-panel__title" id="appearance-social">Социальные сети</h2>
+            <p class="admin-field__hint">Меньшее значение порядка отображается первым. Каждая строка сохраняется отдельно.</p></div>
+        </div>
+        <div class="admin-appearance__entry admin-appearance__entry--new">
+            <h3 class="admin-appearance__entry-title">Новая социальная сеть</h3>
+            <form method="POST" action="{{ route('admin.content.social.store') }}" class="admin-appearance__link-form">
+                @csrf
+                <label class="admin-field"><span class="admin-field__label">Название</span>
+                    <input class="admin-input" name="name" type="text" required maxlength="100" value="">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Ссылка</span>
+                    <input class="admin-input" name="url" type="url" required maxlength="255" value="">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Иконка</span>
                     <select class="admin-input" name="icon">
-                        @foreach (['telegram', 'vk', 'youtube'] as $icon)
-                            <option value="{{ $icon }}" @selected($social->icon === $icon)>{{ $icon }}</option>
-                        @endforeach
+                        <option value="telegram">Telegram</option>
+                        <option value="vk">ВКонтакте</option>
+                        <option value="youtube">YouTube</option>
                     </select>
-                    <input class="admin-input" name="sort_order" type="number" value="{{ $social->sort_order }}">
-                    <input type="hidden" name="is_visible" value="0">
-                    <label><input type="checkbox" name="is_visible" value="1" @checked($social->is_visible)> видно</label>
-                    <button type="submit" class="admin-btn admin-btn--secondary admin-btn--sm">Сохранить</button>
-                </form>
-                <form method="POST" action="{{ route('admin.content.social.destroy', $social) }}">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="admin-btn admin-btn--sm">Удалить</button>
-                </form>
-            </div>
-        @endforeach
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Порядок</span>
+                    <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="0">
+                </label>
+                <input type="hidden" name="is_visible" value="0">
+                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" checked> Показывать</label>
+                <button type="submit" class="admin-btn admin-btn--secondary">Добавить</button>
+            </form>
+        </div>
+        @forelse ($socials as $social)
+        <div class="admin-appearance__entry">
+            <form method="POST" action="{{ route('admin.content.social.update', $social) }}" class="admin-appearance__link-form">
+                @csrf @method('PUT')
+                <label class="admin-field"><span class="admin-field__label">Название</span>
+                    <input class="admin-input" name="name" type="text" required maxlength="100" value="{{ $social->name }}">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Ссылка</span>
+                    <input class="admin-input" name="url" type="url" required maxlength="255" value="{{ $social->url }}">
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Иконка</span>
+                    <select class="admin-input" name="icon">
+                        <option value="telegram" @selected($social->icon === 'telegram')>Telegram</option>
+                        <option value="vk" @selected($social->icon === 'vk')>ВКонтакте</option>
+                        <option value="youtube" @selected($social->icon === 'youtube')>YouTube</option>
+                    </select>
+                </label>
+                <label class="admin-field"><span class="admin-field__label">Порядок</span>
+                    <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="{{ $social->sort_order }}">
+                </label>
+                <input type="hidden" name="is_visible" value="0">
+                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" @checked($social->is_visible)> Показывать</label>
+                <button type="submit" class="admin-btn admin-btn--secondary">Сохранить</button>
+            </form>
+            <form method="POST" action="{{ route('admin.content.social.destroy', $social) }}" class="admin-appearance__delete">
+                @csrf @method('DELETE')
+                <button type="submit" class="admin-btn admin-btn--sm" aria-label="Удалить: {{ $social->name }}">Удалить</button>
+            </form>
+        </div>
+        @empty
+            <p class="admin-appearance__empty">Социальные сети пока не добавлены. Заполните форму выше, чтобы добавить первый.</p>
+        @endforelse
     </section>
+
 @endsection
