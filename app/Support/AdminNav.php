@@ -58,7 +58,7 @@ final class AdminNav
             ],
             $reports,
             ['key' => 'statistics', 'label' => 'Статистика', 'icon' => 'bar-chart', 'route' => 'admin.statistics', 'active' => ['admin.statistics*']],
-            ['key' => 'seo', 'label' => 'SEO', 'icon' => 'globe', 'route' => 'admin.seo', 'active' => ['admin.seo', 'seo.*']],
+            ['key' => 'seo', 'label' => 'SEO', 'icon' => 'globe', 'route' => 'admin.seo', 'active' => ['admin.seo', 'admin.seo.*', 'seo.*']],
             ['key' => 'settings', 'label' => 'Настройки', 'icon' => 'settings', 'route' => 'admin.settings', 'active' => ['admin.settings*']],
             ['key' => 'sessions', 'label' => 'Сеансы', 'icon' => 'monitor', 'route' => 'admin.sessions', 'active' => ['admin.sessions*']],
             ['key' => 'logs', 'label' => 'Журнал действий', 'icon' => 'file-check', 'route' => 'admin.logs', 'active' => ['admin.logs*']],
