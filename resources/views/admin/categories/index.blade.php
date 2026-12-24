@@ -7,15 +7,18 @@
 @endpush
 
 @section('content')
-    <section class="admin-card admin-category-form">
+    <details class="admin-card admin-category-form" @if ($errors->any()) open @endif>
+        <summary class="admin-category-form__summary">
+            <span class="admin-category-form__badge" aria-hidden="true">
+                <x-admin.icon name="folder-plus" :size="28"/>
+            </span>
+            <h2 class="admin-panel__title">Новая категория</h2>
+            <span class="admin-category-form__toggle" aria-hidden="true">
+                <x-admin.icon name="chevron-down" :size="20"/>
+            </span>
+        </summary>
         <form method="POST" action="{{ route('admin.categories.store') }}" class="admin-form">
             @csrf
-            <div class="admin-category-form__head">
-                <span class="admin-category-form__badge" aria-hidden="true">
-                    <x-admin.icon name="folder-plus" :size="28"/>
-                </span>
-                <h2 class="admin-panel__title">Новая категория</h2>
-            </div>
             <div class="admin-category-form__grid">
                 <div class="admin-row-2">
                     <div class="admin-field">
@@ -55,7 +58,7 @@
                 <button type="submit" class="admin-btn admin-btn--primary"><x-admin.icon name="plus" :size="18"/> Добавить категорию</button>
             </div>
         </form>
-    </section>
+    </details>
 
     <section class="admin-card admin-content-card">
         <div class="admin-table-wrap">

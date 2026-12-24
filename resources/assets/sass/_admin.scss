@@ -627,12 +627,20 @@
     white-space: nowrap;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 
+    &:disabled,
+    &[aria-disabled="true"] {
+        opacity: .55;
+        cursor: not-allowed;
+        box-shadow: none;
+        filter: none;
+    }
+
     &--primary {
         background: var(--admin-primary);
         color: #fff;
 
         &:hover {
-            background: linear-gradient(110deg, #ef7400, #e65d00);
+            background: linear-gradient(110deg, #a84700, #9c3d00);
         }
     }
 
@@ -1573,6 +1581,11 @@
 
         &--down {
             color: var(--admin-danger-ink);
+        }
+
+        // «—» и «0%» — нет данных для сравнения, нейтральный цвет вместо зелёного
+        &--flat {
+            color: var(--admin-muted);
         }
     }
 
