@@ -367,7 +367,7 @@ class SeoController extends Controller
         $path = public_path('robots.txt');
         $content = File::exists($path)
             ? (string) File::get($path)
-            : (string) $this->settings->get('seo.robots_txt', "User-agent: *\nAllow: /\nDisallow: /admin");
+            : (string) $this->settings->get('seo.robots_txt', "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /user/");
         $history = RobotsHistory::query()->with('user.profile')->orderByDesc('id')->limit(10)->get();
 
         return view('admin.seo.robots', compact('seo', 'user', 'content', 'history'));
