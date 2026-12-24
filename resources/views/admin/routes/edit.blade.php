@@ -28,6 +28,7 @@
 
             <form method="POST" action="{{ route('admin.routes.update', ['id' => $post->id]) }}">
                 @csrf
+                <div class="admin-card__body">
                 <div class="admin-row-2">
                     <div class="admin-field">
                         <label class="admin-field__label" for="route-start">Начальная точка</label>
@@ -81,7 +82,8 @@
                     <p class="admin-field__hint">Точки через «;», внутри точки широта и долгота через запятую.</p>
                 </div>
 
-                <div class="admin-settings-actions">
+                </div>
+                <div class="admin-card__foot">
                     <button type="submit" class="admin-btn admin-btn--primary">
                         <x-admin.icon name="check" :size="18"/>Сохранить характеристики
                     </button>
@@ -98,6 +100,7 @@
                 <x-admin.badge :tone="$statusTone">{{ $statusLabel }}</x-admin.badge>
             </div>
 
+            <div class="admin-card__body">
             <dl class="admin-kv">
                 <div class="admin-kv__row">
                     <dt>Модерация</dt>
@@ -112,8 +115,10 @@
                     <dd>{{ \Illuminate\Support\Carbon::parse($post->getRawOriginal('updated_at'))->format('d.m.Y H:i') }}</dd>
                 </div>
             </dl>
+            </div>
 
-            <div class="admin-report-actions">
+            <div class="admin-card__foot">
+                <div class="admin-report-actions">
                 @if ($post->moderation_status === \App\Post::MODERATION_PENDING)
                     <form method="POST" action="{{ route('admin.posts.moderation', ['id' => $post->id]) }}">
                         @csrf
@@ -148,6 +153,7 @@
                         <button type="submit" class="admin-btn admin-btn--secondary">В архив</button>
                     </form>
                 @endif
+                </div>
             </div>
         </section>
     </div>

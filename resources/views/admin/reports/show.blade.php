@@ -24,6 +24,7 @@
                 <x-admin.badge :tone="$row['tone']">{{ $row['status'] }}</x-admin.badge>
             </div>
 
+            <div class="admin-card__body">
             <dl class="admin-kv">
                 <div class="admin-kv__row">
                     <dt>Причина</dt>
@@ -59,8 +60,10 @@
                     </div>
                 @endif
             </dl>
+            </div>
 
             @if ($isOpen)
+                <div class="admin-card__foot">
                 <div class="admin-report-actions" id="decision">
                     @if ($report->status === \App\Report::STATUS_NEW)
                         <form method="POST" action="{{ route('admin.reports.take', ['report' => $report->id]) }}">
@@ -106,6 +109,7 @@
                         <button type="submit" class="admin-btn admin-btn--secondary admin-btn--danger">Отклонить жалобу</button>
                     </form>
                 </div>
+                </div>
             @endif
         </section>
 
@@ -120,6 +124,7 @@
                 @endif
             </div>
 
+            <div class="admin-card__body">
             <div class="admin-report-object admin-report-object--detail">
                 <img class="admin-thumb admin-thumb--sm" src="{{ $row['image'] }}" alt="" width="104" height="65" loading="lazy">
                 <div class="admin-cell-text">
@@ -147,6 +152,7 @@
                     @endforeach
                 </ul>
             @endif
+            </div>
         </section>
     </div>
 @endsection
