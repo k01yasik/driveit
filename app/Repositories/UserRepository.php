@@ -40,7 +40,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function getUserByUsername(string $username): array
     {
-        return  User::with('profile', 'rip')->where('username', $username)->firstOrFail()->toArray();
+        return  User::with('profile', 'rip', 'roles')->where('username', $username)->firstOrFail()->toArray();
     }
 
     public function getMessageUser(string $username): array

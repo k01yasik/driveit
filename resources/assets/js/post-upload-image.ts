@@ -12,7 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
             preview = document.createElement('img');
             preview.className = 'uploaded-image';
             preview.alt = '';
-            document.querySelector('.block-wrapper')?.after(preview);
+            const container = document.querySelector('.admin-cover__preview') ?? document.querySelector('.block-wrapper');
+            container?.append(preview);
         }
         preview.src = url;
         imageInput.value = url;
