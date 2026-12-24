@@ -17,19 +17,6 @@
     <section class="admin-card admin-seo-card">
         @include('admin.seo._tabs')
 
-        @if ($errors->any())
-            <div class="admin-seo-alert">
-                <div class="admin-flash admin-flash--error" role="alert">
-                    <strong>robots.txt не сохранён:</strong>
-                    <ul class="admin-seo-alert__list">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        @endif
-
         <div class="admin-settings-grid">
             <div class="admin-settings-col">
                 <section class="admin-settings-group">
