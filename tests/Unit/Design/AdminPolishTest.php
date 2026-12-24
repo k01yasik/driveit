@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Полировка админки по итогам UI/UX-аудита:
- *  - M5: белый текст на оранжевом градиенте primary-кнопок давал 2.42–2.77 : 1 (нужно ≥ 4.5);
+ *  - M5: цвет primary-кнопок — фирменный оранжевый (контраст ниже AA принят владельцем);
  *  - M3: таблицы с min-width 1120–1140 px не влезали в контейнер 1114 px на 1440 → лишний скролл;
  *  - M4: заголовки страниц в SEO-таблице рвались посреди слова («Пользов/атели»).
  * Тест смотрит собранный CSS, который отдаётся браузеру.
@@ -25,46 +25,23 @@ class AdminPolishTest extends TestCase
         return $css;
     }
 
-    private function luminance(string $hex): float
-    {
-        $hex = ltrim($hex, '#');
-        $channels = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
 
-        $parts = array_map(static function (int $channel): float {
-            $value = $channel / 255;
-
-            return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
-        }, $channels);
-
-        return 0.2126 * $parts[0] + 0.7152 * $parts[1] + 0.0722 * $parts[2];
-    }
-
-    private function contrast(string $foreground, string $background): float
-    {
-        $first = $this->luminance($foreground);
-        $second = $this->luminance($background);
-
-        return (max($first, $second) + 0.05) / (min($first, $second) + 0.05);
-    }
-
-    public function test_primary_button_gradient_meets_wcag_aa_with_white_text(): void
+    public function test_primary_button_uses_brand_orange(): void
     {
         $css = $this->builtAdminCss();
 
         $this->assertSame(
             1,
-            preg_match('/--admin-primary:\s*linear-gradient\([^;]*?(#[0-9a-fA-F]{6})[^;]*?(#[0-9a-fA-F]{6})/', $css, $match),
+            preg_match('/--admin-primary:\s*linear-gradient\(110deg,\s*(#[0-9a-fA-F]{6}),\s*(#[0-9a-fA-F]{6})\)/', $css, $match),
             'в CSS не найден токен --admin-primary с градиентом из двух цветов'
         );
-
-        foreach ([$match[1], $match[2]] as $color) {
-            $ratio = $this->contrast('#ffffff', $color);
-            $this->assertGreaterThanOrEqual(
-                4.5,
-                $ratio,
-                sprintf('Primary-кнопка: белый текст на %s даёт %.2f : 1 — ниже WCAG AA (4.5)', $color, $ratio)
-            );
-        }
+        // Брендовый оранжевый: белый текст на нём даёт 2.42–2.77 : 1 (ниже WCAG AA),
+        // но это осознанный выбор владельца — не «улучшать» контраст.
+        $this->assertSame(
+            ['#ff860c', '#ff7000'],
+            [strtolower($match[1]), strtolower($match[2])],
+            'Primary-кнопки должны оставаться фирменного оранжевого (#ff860c → #ff7000)'
+        );
     }
 
     public function test_admin_tables_fit_the_desktop_content_column(): void
