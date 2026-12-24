@@ -15,6 +15,7 @@
             <button type="submit" class="admin-btn admin-btn--secondary">Фильтр</button>
         </form>
 
+        <div class="admin-table-wrap">
         <table class="admin-table">
             <thead>
                 <tr>
@@ -45,6 +46,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
 
         {{ $logs->links() }}
     </section>

@@ -58,8 +58,9 @@
     </section>
 
     <section class="admin-card admin-content-card">
-        <table class="admin-table admin-content-table">
-            <thead>
+        <div class="admin-table-wrap">
+            <table class="admin-table admin-content-table">
+                <thead>
                 <tr>
                     <th scope="col">Категория</th>
                     <th scope="col">Slug</th>
@@ -102,6 +103,7 @@
                     <tr><td colspan="4" class="admin-empty-cell">Категорий пока нет</td></tr>
                 @endforelse
             </tbody>
-        </table>
+            </table>
+        </div>
     </section>
 @endsection

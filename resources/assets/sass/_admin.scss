@@ -709,16 +709,11 @@
 
 .admin-tabs {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 28px;
+    gap: 8px 28px;
     padding: 0 24px;
     border-bottom: 1px solid var(--admin-border);
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-        display: none;
-    }
 }
 
 .admin-tabs__item {
@@ -1203,6 +1198,7 @@
 // ── Таблицы ──────────────────────────────────────────────────────────────────
 
 .admin-table-wrap {
+    position: relative;
     width: 100%;
     overflow-x: auto;
 }
@@ -1721,6 +1717,19 @@
 }
 
 // ── Адаптация ────────────────────────────────────────────────────────────────
+
+// Вкладки списков: на 1280–1500 px шесть-восемь вкладок влезают в одну строку
+// только с меньшим кеглем и зазором (иначе переносились на вторую строку).
+@media (max-width: 1500px) {
+    .admin-tabs {
+        gap: 8px 12px;
+        padding: 0 20px;
+    }
+
+    .admin-tabs__item {
+        font-size: 16px;
+    }
+}
 
 @media (max-width: 1439px) {
     .admin-sidebar {
