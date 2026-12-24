@@ -47,23 +47,28 @@ final class AdminNav
             $moderation['alert'] = true;
         }
 
+        $comments = [
+            'key' => 'comments',
+            'label' => 'Комментарии',
+            'icon' => 'message-circle',
+            'route' => 'admin.comments',
+            'active' => ['admin.comments', 'admin.comments.*', 'admin.comment.*'],
+        ];
+        $commentsCount = self::pendingComments();
+        if ($commentsCount > 0) {
+            $comments['count'] = $commentsCount;
+        }
+
         $items = [
             ['key' => 'overview', 'label' => 'Обзор', 'icon' => 'grid', 'route' => 'admin.index', 'active' => ['admin.index']],
             ['key' => 'posts', 'label' => 'Публикации', 'icon' => 'file-text', 'route' => 'admin.posts', 'active' => ['admin.posts', 'admin.posts.*']],
             ['key' => 'journals', 'label' => 'Бортжурналы', 'icon' => 'car', 'route' => 'admin.journals', 'active' => ['admin.journals*']],
             ['key' => 'routes', 'label' => 'Маршруты', 'icon' => 'map-pin', 'route' => 'admin.routes', 'active' => ['admin.routes*']],
-            ['key' => 'categories', 'label' => 'Категории', 'icon' => 'grid', 'route' => 'admin.categories', 'active' => ['admin.categories*']],
-            ['key' => 'pages', 'label' => 'Страницы', 'icon' => 'file-text', 'route' => 'admin.pages', 'active' => ['admin.pages*']],
+            ['key' => 'categories', 'label' => 'Категории', 'icon' => 'folder-plus', 'route' => 'admin.categories', 'active' => ['admin.categories*']],
+            ['key' => 'pages', 'label' => 'Страницы', 'icon' => 'scroll-text', 'route' => 'admin.pages', 'active' => ['admin.pages*']],
             ['key' => 'media', 'label' => 'Медиафайлы', 'icon' => 'image', 'route' => 'admin.media', 'active' => ['admin.media*']],
-            ['key' => 'content', 'label' => 'Оформление', 'icon' => 'globe', 'route' => 'admin.content', 'active' => ['admin.content*']],
-            [
-                'key' => 'comments',
-                'label' => 'Комментарии',
-                'icon' => 'message-circle',
-                'route' => 'admin.comments',
-                'active' => ['admin.comments', 'admin.comments.*', 'admin.comment.*'],
-                'count' => self::pendingComments(),
-            ],
+            ['key' => 'content', 'label' => 'Оформление', 'icon' => 'sliders', 'route' => 'admin.content', 'active' => ['admin.content*']],
+            $comments,
             [
                 'key' => 'users',
                 'label' => 'Пользователи',
@@ -78,7 +83,7 @@ final class AdminNav
             ['key' => 'settings', 'label' => 'Настройки', 'icon' => 'settings', 'route' => 'admin.settings', 'active' => ['admin.settings*']],
             ['key' => 'sessions', 'label' => 'Сеансы', 'icon' => 'monitor', 'route' => 'admin.sessions', 'active' => ['admin.sessions*']],
             ['key' => 'logs', 'label' => 'Журнал действий', 'icon' => 'file-check', 'route' => 'admin.logs', 'active' => ['admin.logs*']],
-            ['key' => 'system', 'label' => 'Состояние системы', 'icon' => 'bar-chart', 'route' => 'admin.system', 'active' => ['admin.system*']],
+            ['key' => 'system', 'label' => 'Состояние системы', 'icon' => 'shield-check', 'route' => 'admin.system', 'active' => ['admin.system*']],
         ];
 
         $authUser = auth()->user();

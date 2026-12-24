@@ -16,7 +16,9 @@
     --admin-accent-hover: #4109A5;
     --admin-tint: #EEE6FF;
     --admin-orange: #FF801F;
-    --admin-primary: linear-gradient(110deg, #ff860c, #ff7000);
+    // Белый текст на оранжевом: #bf5200 → #b34700 даёт 4.75–5.5 : 1 (WCAG AA).
+    // Прежний градиент #ff860c → #ff7000 давал 2.42–2.77 : 1.
+    --admin-primary: linear-gradient(110deg, #bf5200, #b34700);
     --admin-active-ink: #a33e00;
     --admin-active-bg: #fff0e3;
     --admin-radius: 4px;
@@ -1299,7 +1301,8 @@
     line-height: 22px;
     font-weight: 700;
     color: var(--admin-ink);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
 
     a:hover {
         color: var(--admin-accent);
