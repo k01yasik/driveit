@@ -20,19 +20,6 @@
         <form id="seo-templates-form" method="POST" action="{{ route('admin.seo.templates.update') }}">
             @csrf
 
-            @if ($errors->any())
-                <div class="admin-seo-alert">
-                    <div class="admin-flash admin-flash--error" role="alert">
-                        <strong>Шаблоны не сохранены:</strong>
-                        <ul class="admin-seo-alert__list">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-
             <div class="admin-settings-grid">
                 @foreach (array_chunk($templates, 3, true) as $column)
                     <div class="admin-settings-col">

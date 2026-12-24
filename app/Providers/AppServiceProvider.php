@@ -22,6 +22,7 @@ use App\Rating;
 use App\Rip;
 use App\Seo;
 use App\User;
+use Illuminate\Cache\RedisStore;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -62,5 +63,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ImageProcessorInterface::class, ImageProcessor::class);
         $this->app->bind(ImageStorageInterface::class, LocalImageStorage::class);
         $this->app->singleton(SettingsService::class);
+
+        // Сессии при SESSION_DRIVER=redis живут в кэш-сторе «redis» — SessionsService
+        // читает их оттуда (SCAN по префиксу кэша). Стор создаётся лениво, без коннекта.
+        $this->app->bind(RedisStore::class, static function ($app) {
+            $store = $app->make('cache')->store('redis')->getStore();
+
+            if (! $store instanceof RedisStore) {
+                throw new \RuntimeException('Кэш-стор «redis» не сконфигурирован.');
+            }
+
+            return $store;
+        });
     }
 }
