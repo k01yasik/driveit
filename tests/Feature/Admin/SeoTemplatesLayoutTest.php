@@ -109,8 +109,15 @@ class SeoTemplatesLayoutTest extends TestCase
                 $this->assertSame(1, $head->length, 'У группы нет шапки с заголовком');
                 $titles[] = trim($head->item(0)->textContent);
 
-                // Переменные — чипы <code> в своей обёртке.
-                $chips = $xpath->query('./div[contains(@class,"admin-seo-placeholders")]/code[contains(@class,"admin-seo-placeholder")]', $group);
+                // Переменные — видимая подпись «Переменные» + чипы <code> в своей обёртке.
+                $varsField = $xpath->query('./div[contains(concat(" ", normalize-space(@class), " "), " admin-seo-variables ")]', $group);
+                $this->assertSame(1, $varsField->length, 'Нет поля «Переменные»');
+                $this->assertSame(
+                    1,
+                    $xpath->query('./span[contains(@class,"admin-field__label")][normalize-space()="Переменные"]', $varsField->item(0))->length,
+                    'У чипов переменных нет видимой подписи «Переменные»'
+                );
+                $chips = $xpath->query('./div[contains(@class,"admin-seo-placeholders")]/code[contains(@class,"admin-seo-placeholder")]', $varsField->item(0));
                 $this->assertGreaterThanOrEqual(4, $chips->length, 'У группы нет списка переменных-чипов');
                 $this->assertStringStartsWith('{', trim($chips->item(0)->textContent));
 
