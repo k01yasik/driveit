@@ -207,7 +207,8 @@ class StatisticsTest extends TestCase
         $this->assertSame(1, $head->length, 'Не найден блок заголовка страницы');
         $headTitle = $xpath->query('.//h1[contains(@class,"admin-page-title")]', $head->item(0));
         $this->assertSame('Статистика', trim($headTitle->item(0)->textContent));
-        $exportLink = $xpath->query('.//a[contains(@class,"admin-btn--primary")]', $head->item(0));
+        // Экспорт — вторичная кнопка: главное действие экрана — «Применить» у фильтра.
+        $exportLink = $xpath->query('.//a[contains(@class,"admin-btn--secondary")]', $head->item(0));
         $this->assertSame(1, $exportLink->length, 'Кнопка «Скачать отчёт» должна быть в строке заголовка');
         $this->assertStringContainsString('Скачать отчёт', $exportLink->item(0)->textContent);
         $this->assertSame(

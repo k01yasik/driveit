@@ -3,7 +3,7 @@
 @section('admin-title', 'Статистика')
 
 @section('admin-actions')
-    <a class="admin-btn admin-btn--primary" href="{{ route('admin.statistics.export', array_filter(['period' => $period['days'], 'from' => $period['is_custom'] ?? false ? $period['from'] : null, 'to' => $period['is_custom'] ?? false ? $period['to'] : null])) }}">
+    <a class="admin-btn admin-btn--secondary" href="{{ route('admin.statistics.export', array_filter(['period' => $period['days'], 'from' => $period['is_custom'] ?? false ? $period['from'] : null, 'to' => $period['is_custom'] ?? false ? $period['to'] : null])) }}">
         <x-admin.icon name="download" :size="20"/>
         <span>Скачать отчёт</span>
     </a>
@@ -26,7 +26,7 @@
         </div>
         <input class="admin-input" type="date" name="from" value="{{ $period['from'] ?? '' }}" aria-label="С даты">
         <input class="admin-input" type="date" name="to" value="{{ $period['to'] ?? '' }}" aria-label="По дату">
-        <button type="submit" class="admin-btn admin-btn--secondary">Применить</button>
+        <button type="submit" class="admin-btn admin-btn--primary">Применить</button>
     </form>
 @endsection
 
