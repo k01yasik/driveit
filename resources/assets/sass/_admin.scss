@@ -561,6 +561,84 @@
     margin-top: 16px;
 }
 
+// Карточки в сетке не должны получать вертикальный отступ соседа — иначе вторая
+// колонка съезжает вниз на 16 px (было видно на «Бортжурнале», «Жалобе»).
+.admin-grid > .admin-card + .admin-card {
+    margin-top: 0;
+}
+
+// Части карточки: сам .admin-card без отступов (внутри бывают таблицы и обёртки
+// таблиц со своими полями), поэтому шапка, тело и подвал задают их сами.
+// Используется в бортжурналах, маршрутах и жалобах.
+.admin-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-card__title {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+
+    &--sm {
+        font-size: 16px;
+        line-height: 24px;
+    }
+}
+
+.admin-card__sub {
+    margin: 4px 0 0;
+    color: var(--admin-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.admin-card__body {
+    display: grid;
+    gap: 20px;
+    padding: 20px 24px;
+
+    // Внутри уже есть grid-gap, отступы соседних полей не нужны
+    > .admin-field + .admin-field {
+        margin-top: 0;
+    }
+}
+
+.admin-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--admin-border);
+    background: var(--admin-bg);
+
+    > form {
+        margin: 0;
+    }
+}
+
+// Ряд кнопок действий (например, смена статуса бортжурнала)
+.admin-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .admin-btn {
+        min-width: 150px;
+    }
+
+    form {
+        margin: 0;
+    }
+}
+
 .admin-panel {
     padding: 20px 24px;
     background: var(--admin-surface);
@@ -1006,6 +1084,12 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+
+    // В grid-сетке поля выравниваются по строкам — margin-top у соседа ломает
+    // выравнивание второй колонки (было: правый столбец на 18 px ниже левого).
+    > .admin-field + .admin-field {
+        margin-top: 0;
+    }
 }
 
 .admin-check {
