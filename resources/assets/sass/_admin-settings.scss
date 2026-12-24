@@ -352,6 +352,12 @@
 
 // ── SEO · Шаблоны ────────────────────────────────────────────────────────────
 
+.admin-seo-card {
+    .admin-kv__row {
+        grid-template-columns: 200px minmax(0, 1fr);
+    }
+}
+
 .admin-seo-alert {
     padding: 20px 24px 0;
 
@@ -404,6 +410,11 @@
 // ── Адаптация ────────────────────────────────────────────────────────────────
 
 @media (max-width: 767px) {
+    .admin-seo-card .admin-kv__row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
     .admin-seo-alert {
         padding: 16px 16px 0;
     }
