@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Car;
 use App\Comment;
+use App\Post;
 use App\Report;
 use Throwable;
 
@@ -32,6 +34,19 @@ final class AdminNav
             $reports['alert'] = true;
         }
 
+        $moderation = [
+            'key' => 'moderation',
+            'label' => 'Модерация',
+            'icon' => 'clipboard-check',
+            'route' => 'admin.moderation',
+            'active' => ['admin.moderation'],
+        ];
+        $moderationCount = self::pendingModeration();
+        if ($moderationCount > 0) {
+            $moderation['count'] = $moderationCount;
+            $moderation['alert'] = true;
+        }
+
         $items = [
             ['key' => 'overview', 'label' => 'Обзор', 'icon' => 'grid', 'route' => 'admin.index', 'active' => ['admin.index']],
             ['key' => 'posts', 'label' => 'Публикации', 'icon' => 'file-text', 'route' => 'admin.posts', 'active' => ['admin.posts', 'admin.posts.*']],
@@ -56,6 +71,7 @@ final class AdminNav
                 'route' => 'admin.users',
                 'active' => ['admin.users', 'admin.users.*', 'admin.verified', 'admin.unverified', 'admin.banned', 'admin.user.*'],
             ],
+            $moderation,
             $reports,
             ['key' => 'statistics', 'label' => 'Статистика', 'icon' => 'bar-chart', 'route' => 'admin.statistics', 'active' => ['admin.statistics*']],
             ['key' => 'seo', 'label' => 'SEO', 'icon' => 'globe', 'route' => 'admin.seo', 'active' => ['admin.seo', 'admin.seo.*', 'seo.*']],
@@ -67,7 +83,7 @@ final class AdminNav
 
         $authUser = auth()->user();
         if ($authUser === null || ! $authUser->hasRole('admin')) {
-            $adminOnly = ['categories', 'pages', 'media', 'content', 'users', 'statistics', 'seo', 'settings', 'sessions', 'logs', 'system'];
+            $adminOnly = ['categories', 'pages', 'media', 'content', 'users', 'moderation', 'statistics', 'seo', 'settings', 'sessions', 'logs', 'system'];
             $items = array_values(array_filter(
                 $items,
                 static fn (array $item): bool => ! in_array($item['key'], $adminOnly, true),
@@ -75,6 +91,18 @@ final class AdminNav
         }
 
         return $items;
+    }
+
+    public static function pendingModeration(): int
+    {
+        try {
+            return Post::where('moderation_status', Post::MODERATION_PENDING)->count()
+                + Comment::where('status', Comment::STATUS_PENDING)->where('is_verified', false)->count()
+                + Car::where('journal_status', Car::JOURNAL_PENDING)->count()
+                + Report::where('status', Report::STATUS_NEW)->count();
+        } catch (Throwable) {
+            return 0;
+        }
     }
 
     public static function pendingComments(): int
