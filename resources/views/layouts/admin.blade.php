@@ -94,6 +94,15 @@
                 @hasSection('admin-toolbar')
                     <div class="admin-page-toolbar">@yield('admin-toolbar')</div>
                 @endif
+                @if ($errors->any())
+                    <div class="admin-flash admin-flash--error" role="alert">
+                        <ul class="admin-flash__list">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 @yield('content')
                 @if (session('admin_status'))
                     <div class="admin-bulk admin-flash" role="status">{{ session('admin_status') }}</div>

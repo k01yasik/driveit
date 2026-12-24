@@ -1657,6 +1657,11 @@
         background: var(--admin-danger-bg);
         color: var(--admin-danger-ink);
     }
+
+    &__list {
+        margin: 0;
+        padding-left: 20px;
+    }
 }
 
 .admin-empty {
