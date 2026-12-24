@@ -2,14 +2,11 @@
 
 @section('admin-title', 'Модерация')
 
-@section('content')
-    <div class="admin-page-head">
-        <div>
-            <h1 class="admin-page-title">Модерация</h1>
-            <p class="admin-page-subtitle">Все очереди проверки контента в одном месте.</p>
-        </div>
-    </div>
+@section('admin-toolbar')
+    <p class="admin-page-subtitle">Все очереди проверки контента в одном месте.</p>
+@endsection
 
+@section('content')
     <div class="admin-kpi-grid">
         @foreach ($sections as $section)
             <section class="admin-panel" aria-labelledby="moderation-{{ $section['key'] }}-heading">
