@@ -65,17 +65,86 @@ const initAdminTables = (): void => {
     });
 };
 
+const positionAdminMenuPanel = (panel: HTMLElement, trigger: HTMLElement): void => {
+    const gap = 6;
+    const margin = 8;
+    const viewportWidth = document.documentElement?.clientWidth || window.innerWidth;
+    const viewportHeight = document.documentElement?.clientHeight || window.innerHeight;
+    const triggerRect = trigger.getBoundingClientRect();
+
+    panel.style.top = '0px';
+    panel.style.left = '0px';
+    const panelRect = panel.getBoundingClientRect();
+
+    const maxLeft = Math.max(margin, viewportWidth - panelRect.width - margin);
+    const left = Math.min(Math.max(triggerRect.right - panelRect.width, margin), maxLeft);
+
+    let top = triggerRect.bottom + gap;
+    if (top + panelRect.height > viewportHeight - margin) {
+        const above = triggerRect.top - panelRect.height - gap;
+        top = above >= margin ? above : Math.max(margin, viewportHeight - panelRect.height - margin);
+    }
+
+    panel.style.left = `${Math.round(left)}px`;
+    panel.style.top = `${Math.round(top)}px`;
+};
+
+const hideAdminMenuPanel = (menu: HTMLDetailsElement): void => {
+    const panel = menu.querySelector<HTMLElement>('.admin-menu__panel');
+    if (!panel) {
+        return;
+    }
+    if (typeof panel.hidePopover === 'function' && panel.matches(':popover-open')) {
+        panel.hidePopover();
+    }
+    panel.classList.remove('admin-menu__panel--fixed');
+};
+
+const closeAdminMenu = (menu: HTMLDetailsElement): void => {
+    hideAdminMenuPanel(menu);
+    menu.open = false;
+};
+
+const closeAllAdminMenus = (): void => {
+    document.querySelectorAll<HTMLDetailsElement>('details.admin-menu[open]').forEach(closeAdminMenu);
+};
+
 const initAdminMenus = (): void => {
     document.querySelectorAll<HTMLDetailsElement>('details.admin-menu').forEach((menu) => {
+        const panel = menu.querySelector<HTMLElement>('.admin-menu__panel');
+        const supportsPopover = !!panel && typeof panel.showPopover === 'function';
+        if (panel && supportsPopover) {
+            panel.setAttribute('popover', 'manual');
+        }
+
         menu.addEventListener('toggle', () => {
             if (!menu.open) {
+                hideAdminMenuPanel(menu);
                 return;
             }
+
             document.querySelectorAll<HTMLDetailsElement>('details.admin-menu[open]').forEach((other) => {
                 if (other !== menu) {
-                    other.open = false;
+                    closeAdminMenu(other);
                 }
             });
+
+            if (!panel) {
+                return;
+            }
+
+            if (supportsPopover) {
+                if (!panel.matches(':popover-open')) {
+                    panel.showPopover();
+                }
+            } else {
+                panel.classList.add('admin-menu__panel--fixed');
+            }
+
+            const summary = menu.querySelector<HTMLElement>('summary');
+            if (summary) {
+                positionAdminMenuPanel(panel, summary);
+            }
         });
     });
 
@@ -83,10 +152,18 @@ const initAdminMenus = (): void => {
         const target = event.target as HTMLElement;
         document.querySelectorAll<HTMLDetailsElement>('details.admin-menu[open]').forEach((menu) => {
             if (!menu.contains(target)) {
-                menu.open = false;
+                closeAdminMenu(menu);
             }
         });
     });
+
+    document.addEventListener('scroll', closeAllAdminMenus, true);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAllAdminMenus();
+        }
+    });
+    document.defaultView?.addEventListener('resize', closeAllAdminMenus);
 };
 
 const initAdminMediaUpload = (): void => {
