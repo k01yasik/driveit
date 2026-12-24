@@ -1998,3 +1998,11 @@
         font-size: 14px;
     }
 }
+
+// Форма редактирования комментария приходит из публичного rd-слоя;
+// нормализация .admin-page (color: inherit) перебивает цвет .rd-btn--primary.
+.admin-page .rd-comment-edit-form {
+    .rd-btn--primary {
+        color: #fff;
+    }
+}
