@@ -26,6 +26,12 @@
         flex-wrap: wrap;
         gap: 16px 24px;
         background: linear-gradient(110deg, var(--admin-tint), var(--admin-surface) 70%);
+
+        // Файл перетаскивают на карточку загрузки
+        &--dragover {
+            outline: 2px dashed var(--admin-accent);
+            outline-offset: -6px;
+        }
     }
 
     &__upload-head,

@@ -171,12 +171,45 @@ const initAdminMediaUpload = (): void => {
     const fileName = document.querySelector('#media-file-name');
     if (!input || !fileName) return;
 
+    const submit = document.querySelector<HTMLButtonElement>('#media-upload-submit');
+    const dropZone = document.querySelector<HTMLElement>('[data-media-drop]');
+
     const emptyText = fileName.textContent;
     const sync = (): void => {
-        fileName.textContent = input.files?.[0]?.name ?? emptyText;
+        const file = input.files?.[0];
+        fileName.textContent = file?.name ?? emptyText;
+        if (submit) {
+            submit.disabled = !file;
+        }
     };
 
     input.addEventListener('change', sync);
+
+    if (dropZone) {
+        const highlight = (on: boolean): void => {
+            dropZone.classList.toggle('admin-media__upload--dragover', on);
+        };
+        ['dragenter', 'dragover'].forEach(type => {
+            dropZone.addEventListener(type, event => {
+                event.preventDefault();
+                highlight(true);
+            });
+        });
+        ['dragleave', 'drop'].forEach(type => {
+            dropZone.addEventListener(type, event => {
+                event.preventDefault();
+                highlight(false);
+            });
+        });
+        dropZone.addEventListener('drop', event => {
+            const files = (event as DragEvent).dataTransfer?.files;
+            if (files && files.length > 0) {
+                input.files = files;
+                sync();
+            }
+        });
+    }
+
     sync();
 };
 

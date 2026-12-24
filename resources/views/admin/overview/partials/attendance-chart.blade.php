@@ -7,6 +7,9 @@
 @if (empty($current) && empty($previous))
 <div class="admin-chart admin-chart--empty">
     <p class="admin-empty-cell">Нет данных Google Analytics за выбранный период</p>
+    <p class="admin-empty-cell admin-chart__hint">
+        Проверьте подключение счётчика в <a href="{{ route('admin.settings.integrations') }}">настройках интеграций</a>.
+    </p>
 </div>
 @else
 @php

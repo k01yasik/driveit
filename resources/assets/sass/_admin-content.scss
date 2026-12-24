@@ -120,6 +120,39 @@ th.admin-content-count {
     width: 100%;
     margin-bottom: 32px;
 
+    // Свёрнутая форма: <details><summary> в одну строку; стрелка поворачивается при открытии.
+    &__summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 24px;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .admin-panel__title {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0;
+            font-size: 20px;
+            line-height: 28px;
+        }
+    }
+
+    &__toggle {
+        display: inline-flex;
+        flex: 0 0 auto;
+        color: var(--admin-muted);
+        transition: transform .2s ease;
+    }
+
+    &[open] &__toggle {
+        transform: rotate(180deg);
+    }
+
     &__head {
         display: flex;
         align-items: center;

@@ -90,6 +90,18 @@
 }
 
 .admin-chart {
+    &__hint {
+        margin-top: 4px;
+        font-size: 14px;
+        line-height: 20px;
+
+        a {
+            color: var(--admin-accent);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+    }
+
     &__svg {
         display: block;
         width: 100%;

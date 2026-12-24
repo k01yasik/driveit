@@ -59,7 +59,13 @@
                         <div class="admin-kpi__label">{{ $item['label'] }}</div>
                         <div class="admin-kpi__value-row">
                             <span class="admin-kpi__value">{{ $item['value'] }}</span>
-                            <span class="admin-kpi__delta">{{ $item['delta'] }}</span>
+                            @php
+                                $delta = (string) ($item['delta'] ?? '');
+                                $deltaTone = (str_starts_with($delta, '−') || str_starts_with($delta, '-'))
+                                    ? ' admin-kpi__delta--down'
+                                    : (str_starts_with($delta, '+') ? '' : ' admin-kpi__delta--flat');
+                            @endphp
+                            <span class="admin-kpi__delta{{ $deltaTone }}">{{ $item['delta'] }}</span>
                         </div>
                     </div>
                     <span class="admin-kpi__icon admin-kpi__icon--{{ $item['tone'] }}" aria-hidden="true">
@@ -73,6 +79,7 @@
             <section class="admin-panel admin-attendance" aria-labelledby="stats-attendance-heading">
                 <div class="admin-panel__head">
                     <h2 class="admin-panel__title" id="stats-attendance-heading">Посещаемость</h2>
+                    @if (! empty($attendance['current']) || ! empty($attendance['previous']))
                     <div class="admin-chart-legend">
                         <span class="admin-chart-legend__item">
                             <span class="admin-chart-legend__dot admin-chart-legend__dot--current" aria-hidden="true"></span>
@@ -83,6 +90,7 @@
                             {{ $period['days'] <= 7 ? 'Прошлая' : 'Предыдущий период' }}
                         </span>
                     </div>
+                    @endif
                 </div>
                 @include('admin.overview.partials.attendance-chart', ['attendance' => $attendance])
             </section>

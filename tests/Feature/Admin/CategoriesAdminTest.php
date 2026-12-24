@@ -178,14 +178,15 @@ class CategoriesAdminTest extends TestCase
         $html = $this->actingAs($this->admin)->get(route('admin.categories'))->assertOk()->getContent();
         $xpath = $this->xpath($html);
 
-        // Форма создания — отдельная карточка .admin-category-form.
-        $formCard = $xpath->query('//section[contains(concat(" ", normalize-space(@class), " "), " admin-category-form ")]');
+        // Форма создания — сворачиваемая карточка .admin-category-form (<details>),
+        // чтобы не занимать первый экран списка категорий.
+        $formCard = $xpath->query('//details[contains(concat(" ", normalize-space(@class), " "), " admin-category-form ")]');
         $this->assertSame(1, $formCard->length, 'Не найдена карточка формы создания категории');
-        $form = $xpath->query('.//form[@method="POST"]', $formCard->item(0));
+        $form = $xpath->query('./form[@method="POST"]', $formCard->item(0));
         $this->assertSame(1, $form->length, 'В карточке формы не найдена POST-форма');
 
-        // Заголовок карточки — с иконкой-плюсом в персиковом кружке.
-        $head = $xpath->query('./div[contains(@class,"admin-category-form__head")]', $form->item(0));
+        // Заголовок карточки — <summary> с иконкой-плюсом в персиковом кружке.
+        $head = $xpath->query('./summary[contains(@class,"admin-category-form__summary")]', $formCard->item(0));
         $this->assertSame(1, $head->length, 'Не найден заголовок карточки категории');
         $this->assertSame(
             1,

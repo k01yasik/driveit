@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="admin-media">
-        <section class="admin-card admin-media__upload" aria-labelledby="media-upload-title">
+        <section class="admin-card admin-media__upload" aria-labelledby="media-upload-title" data-media-drop>
             <div class="admin-media__upload-head">
                 <span class="admin-media__symbol">
                     <x-admin.icon name="upload" :size="24"/>
@@ -25,7 +25,7 @@
                            aria-describedby="media-formats{{ $errors->has('file') ? ' media-file-error' : '' }}"
                            @if ($errors->has('file')) aria-invalid="true" @endif>
                 </div>
-                <button type="submit" class="admin-btn admin-btn--primary">Загрузить</button>
+                <button type="submit" class="admin-btn admin-btn--primary" id="media-upload-submit" disabled>Загрузить</button>
                 @error('file')
                     <p class="admin-media__error" id="media-file-error" role="alert">{{ $message }}</p>
                 @enderror
