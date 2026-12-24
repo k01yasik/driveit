@@ -1,42 +1,34 @@
 @extends('layouts.admin')
 
-@section('admin-title', __('Delete user'))
+@section('admin-title', 'Блокировка пользователя')
+
+@section('admin-actions')
+    <a class="admin-btn admin-btn--secondary" href="{{ route('admin.users') }}">
+        <x-admin.icon name="arrow-left" :size="20"/>К списку пользователей
+    </a>
+@endsection
 
 @section('content')
-    <div class="row">
-        <div class="col s12 m12 l9">
-            <div class="right-panel">
-                <div class="breadcrumbs flex flex-v-center">
-                    <ul class="flex flex-v-center">
-                        <li class="flex flex-v-center">
-                            <a href="{{ route('admin.index') }}" class="breadcrumbs-home-link">
-                                <svg version="1.1" class="home-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 27.02 27.02" xml:space="preserve">
-                                    <g>
-                                        <path d="M3.674,24.876c0,0-0.024,0.604,0.566,0.604c0.734,0,6.811-0.008,6.811-0.008l0.01-5.581
-                                        c0,0-0.096-0.92,0.797-0.92h2.826c1.056,0,0.991,0.92,0.991,0.92l-0.012,5.563c0,0,5.762,0,6.667,0
-                                        c0.749,0,0.715-0.752,0.715-0.752V14.413l-9.396-8.358l-9.975,8.358C3.674,14.413,3.674,24.876,3.674,24.876z"></path>
-                                        <path d="M0,13.635c0,0,0.847,1.561,2.694,0l11.038-9.338l10.349,9.28c2.138,1.542,2.939,0,2.939,0
-                                        L13.732,1.54L0,13.635z"></path>
-                                        <polygon points="23.83,4.275 21.168,4.275 21.179,7.503 23.83,9.752 	"></polygon>
-                                    </g>
-                                </svg>
-                            </a>
-                        </li>
-                        <li class="flex flex-v-center"><span>/</span></li>
-                        <li class="flex flex-v-center"><a href="{{ route('admin.users') }}">{{ __('Users') }}</a></li>
-                        <li class="flex flex-v-center"><span>/</span></li>
-                        <li class="flex flex-v-center"><a href="{{ route('admin.user.show', ['username' => $data['username']]) }}">{{$data['username']}}</a></li>
-                        <li class="flex flex-v-center"><span>/</span></li>
-                        <li class="flex flex-v-center">{{ __('User lockout') }}</li>
-                    </ul>
-                </div>
-                <div class="main-content-wrapper">
-                    <div class="flex flex-justify-space">
-                        <a href="{{ route('admin.users') }}" class="cancel-delete-button button confirm-button">{{ __('Cancel') }}</a>
-                        <div class="confirm-delete-button button confirm-button right" data-id="{{ $data['id'] }}" data-message="{{ __('User successfully blocked') }}" data-button="{{ __('Back') }}">{{ __('Confirm block') }}</div>
-                    </div>
-                </div>
+    <section class="admin-card admin-user-profile main-content-wrapper">
+        <div class="admin-user-profile__head">
+            <x-admin.avatar :src="$data['profile']['avatar'] ?? null" :name="$data['username']" size="lg"/>
+            <div class="admin-user-profile__names">
+                <span class="admin-user-profile__username">{{ $data['username'] }}</span>
+                <span class="admin-user-profile__email">{{ $data['email'] }}</span>
             </div>
         </div>
-    </div>
+
+        <div class="admin-user-profile__body">
+            <p class="admin-field__hint">
+                Пользователь не сможет войти на сайт и оставлять записи. Разблокировать можно в любой момент в профиле.
+            </p>
+            <div class="admin-report-actions">
+                <a class="admin-btn admin-btn--secondary" href="{{ route('admin.users') }}">Отмена</a>
+                <button type="button" class="admin-btn admin-btn--primary confirm-delete-button"
+                        data-id="{{ $data['id'] }}"
+                        data-message="Пользователь заблокирован"
+                        data-button="К списку">Заблокировать пользователя</button>
+            </div>
+        </div>
+    </section>
 @endsection
