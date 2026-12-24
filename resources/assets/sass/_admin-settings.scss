@@ -15,7 +15,11 @@
 // ── Настройки ────────────────────────────────────────────────────────────────
 
 .admin-settings-card {
-    overflow: hidden;
+    overflow: clip;
+}
+
+.admin-settings-hint {
+    margin: 12px 24px 0;
 }
 
 .admin-settings-group {

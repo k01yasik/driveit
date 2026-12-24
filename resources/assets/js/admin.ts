@@ -237,12 +237,61 @@ const initAdminMediaPreview = (): void => {
     dialog.addEventListener('close', () => image.removeAttribute('src'));
 };
 
+const initAdminDirtyForms = (): void => {
+    const hint = document.querySelector<HTMLElement>('[data-dirty-hint]');
+
+    document.querySelectorAll<HTMLFormElement>('form[data-dirty-guard]').forEach(form => {
+        let dirty = false;
+
+        const setDirty = (on: boolean): void => {
+            if (dirty === on) return;
+            dirty = on;
+            form.classList.toggle('is-dirty', on);
+            if (hint) hint.hidden = !on;
+        };
+
+        form.addEventListener('input', () => setDirty(true));
+        form.addEventListener('change', () => setDirty(true));
+        form.addEventListener('submit', () => setDirty(false));
+
+        window.addEventListener('beforeunload', event => {
+            if (!dirty) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
+    });
+};
+
+const initAdminMediaPicker = (): void => {
+    document.querySelectorAll<HTMLElement>('[data-media-picker]').forEach(picker => {
+        const select = picker.querySelector<HTMLSelectElement>('[data-media-picker-select]');
+        const preview = picker.querySelector<HTMLImageElement>('[data-media-picker-preview]');
+        if (!select || !preview) return;
+
+        const sync = (): void => {
+            const option = select.options[select.selectedIndex];
+            const url = option?.dataset.url ?? '';
+            if (url === '') {
+                preview.hidden = true;
+                preview.removeAttribute('src');
+                return;
+            }
+            preview.src = url;
+            preview.hidden = false;
+        };
+
+        select.addEventListener('change', sync);
+    });
+};
+
 const initAdmin = (): void => {
     initAdminMenu();
     initAdminTables();
     initAdminMenus();
     initAdminMediaUpload();
     initAdminMediaPreview();
+    initAdminDirtyForms();
+    initAdminMediaPicker();
 };
 
 if (document.readyState === 'loading') {

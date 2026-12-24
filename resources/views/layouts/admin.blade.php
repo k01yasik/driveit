@@ -61,7 +61,12 @@
             <nav class="admin-sidebar__nav" aria-label="Разделы админ-панели">
                 <div class="admin-nav-heading">Панель управления</div>
                 <div class="admin-nav">
+                    @php $navGroup = null; @endphp
                     @foreach ($adminNav as $item)
+                        @if (!empty($item['group']) && $item['group'] !== $navGroup)
+                            @php $navGroup = $item['group']; @endphp
+                            <div class="admin-nav-group">{{ $navGroup }}</div>
+                        @endif
                         @if (!empty($item['divider_before']))
                             <span class="admin-nav__divider" role="separator"></span>
                         @endif

@@ -12,6 +12,7 @@ use App\SocialLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -25,14 +26,59 @@ class ContentController extends Controller
 
     public function index(): View
     {
+        $values = $this->settings->all();
+        $bannerImage = (string) ($values['site.banner_image'] ?? '');
+
         return view('admin.content.index', [
-            'values' => $this->settings->all(),
+            'values' => $values,
+            'bannerImages' => $this->bannerImageOptions($bannerImage),
+            'bannerImageUrl' => $bannerImage !== '' ? asset($bannerImage) : '',
             'navigation' => NavigationItem::query()->orderBy('sort_order')->orderBy('id')->get(),
             'socials' => SocialLink::query()->orderBy('sort_order')->orderBy('id')->get(),
             'seo' => ['title' => 'Оформление сайта', 'description' => 'Баннер, навигация, соцсети, контакты и подвал'],
             'user' => $this->userService->getCurrentUserWithProfile(Auth::id()),
             'activeItem' => 'admin.content',
         ]);
+    }
+
+    /**
+     * Варианты для медиа-пикера баннера: стандартный баннер, изображения из
+     * «Медиафайлов» (публичный диск) и текущее значение, если его нет в списке.
+     * Путь в настройках — относительно public: фронтенд подставляет asset($path).
+     *
+     * @return list<array{value:string,label:string,url:string}>
+     */
+    private function bannerImageOptions(string $current): array
+    {
+        $options = [[
+            'value' => 'images/rd/photo/hero-mountains.webp',
+            'label' => 'Стандартный баннер (hero-mountains.webp)',
+            'url' => asset('images/rd/photo/hero-mountains.webp'),
+        ]];
+
+        $storage = Storage::disk('public');
+        $paths = collect($storage->allFiles('media'))
+            ->filter(static fn (string $path): bool => (bool) preg_match('/\.(jpe?g|png|gif|webp)$/i', $path))
+            ->sort()
+            ->values();
+
+        foreach ($paths as $path) {
+            $options[] = [
+                'value' => 'storage/' . $path,
+                'label' => basename($path),
+                'url' => asset('storage/' . $path),
+            ];
+        }
+
+        if ($current !== '' && ! in_array($current, array_column($options, 'value'), true)) {
+            $options[] = [
+                'value' => $current,
+                'label' => basename($current),
+                'url' => asset($current),
+            ];
+        }
+
+        return $options;
     }
 
     public function updateSettings(Request $request): RedirectResponse
