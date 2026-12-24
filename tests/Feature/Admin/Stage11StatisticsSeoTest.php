@@ -135,7 +135,7 @@ class Stage11StatisticsSeoTest extends TestCase
     {
         $this->actingAs($this->admin)->get(route('admin.seo.templates.preview'))
             ->assertOk()
-            ->assertSee('Title');
+            ->assertSee('Замена масла своими руками — DriveIt');
     }
 
     public function test_robots_command_writes_settings_content(): void
