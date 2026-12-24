@@ -16,7 +16,7 @@ use Throwable;
 final class AdminNav
 {
     /**
-     * @return list<array{key:string,label:string,icon:string,route:string,active:list<string>,count?:int,alert?:bool,divider_before?:bool}>
+     * @return list<array{key:string,label:string,icon:string,route:string,active:list<string>,count?:int,alert?:bool}>
      */
     public static function items(): array
     {
@@ -26,7 +26,6 @@ final class AdminNav
             'icon' => 'flag',
             'route' => 'admin.reports',
             'active' => ['admin.reports*'],
-            'divider_before' => true,
         ];
         $reportsCount = self::newReports();
         if ($reportsCount > 0) {

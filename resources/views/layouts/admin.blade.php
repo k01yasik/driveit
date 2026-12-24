@@ -59,16 +59,12 @@
         <div class="admin-nav-backdrop" aria-hidden="true"></div>
         <aside class="admin-sidebar" id="admin-sidebar">
             <nav class="admin-sidebar__nav" aria-label="Разделы админ-панели">
-                <div class="admin-nav-heading">Панель управления</div>
                 <div class="admin-nav">
                     @php $navGroup = null; @endphp
                     @foreach ($adminNav as $item)
                         @if (!empty($item['group']) && $item['group'] !== $navGroup)
                             @php $navGroup = $item['group']; @endphp
                             <div class="admin-nav-group">{{ $navGroup }}</div>
-                        @endif
-                        @if (!empty($item['divider_before']))
-                            <span class="admin-nav__divider" role="separator"></span>
                         @endif
                         @php $isActive = request()->routeIs(...$item['active']); @endphp
                         <a href="{{ route($item['route']) }}"
@@ -82,10 +78,10 @@
                         </a>
                     @endforeach
                 </div>
-                <div class="admin-sidebar__art" aria-hidden="true">
-                    <img src="{{ asset('images/admin/sidebar-art.png') }}" width="284" height="320" alt="">
-                </div>
             </nav>
+            <div class="admin-sidebar__art" aria-hidden="true">
+                <img src="{{ asset('images/admin/sidebar-art.png') }}" width="284" height="320" alt="">
+            </div>
         </aside>
 
         <main class="admin-main" id="admin-content" tabindex="-1">

@@ -323,8 +323,11 @@
     flex: 0 0 var(--admin-sidebar-width);
     width: var(--admin-sidebar-width);
     height: calc(100vh - var(--admin-header-height));
-    overflow-x: hidden;
-    overflow-y: auto;
+    // Колонка: список разделов прокручивается, иллюстрация внизу закреплена.
+    // Иначе при 18 пунктах с группами она уезжает ниже сгиба и её не видно.
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--admin-surface);
     border-right: 1px solid var(--admin-border);
 }
@@ -332,8 +335,11 @@
 .admin-sidebar__nav {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
-    padding: 32px 16px 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 24px 16px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .admin-nav {
@@ -455,25 +461,24 @@
     }
 }
 
-.admin-nav__divider {
-    display: block;
-    height: 1px;
-    margin: 14px 24px;
-    background: var(--admin-border);
-}
-
 .admin-header .admin-avatar {
     background: #6D2BE0;
     color: #fff;
 }
 
 .admin-sidebar__art {
-    margin: auto -16px 0;
-    padding-top: 24px;
+    flex: 0 0 auto;
+    line-height: 0;
 
     img {
+        display: block;
         width: 100%;
         height: auto;
+        // Обычно иллюстрация видна целиком (283×320); только на невысоких окнах
+        // подрезаем её снизу (дорога), сохраняя верх — горы и солнце.
+        max-height: clamp(220px, 36vh, 320px);
+        object-fit: cover;
+        object-position: top center;
     }
 }
 
@@ -1902,7 +1907,6 @@
     margin-top: 10px;
 }
 
-.admin-nav-heading,
 .admin-nav-backdrop {
     display: none;
 }
@@ -1968,13 +1972,6 @@
     }
 
     .admin-sidebar__nav { padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); }
-    .admin-nav-heading {
-        display: block;
-        margin: 0 14px 12px;
-        color: var(--admin-muted);
-        font-size: 13px;
-        font-weight: 600;
-    }
     .admin-nav__link { font-size: 16px; padding: 0 12px; gap: 12px; }
     .admin-nav__label { white-space: normal; }
     .admin-nav__icon svg { width: 21px; height: 21px; }
