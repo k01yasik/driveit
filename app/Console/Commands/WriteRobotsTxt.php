@@ -13,9 +13,9 @@ class WriteRobotsTxt extends Command
 
     public function handle(SettingsService $settings): int
     {
-        $content = (string) $settings->get('seo.robots_txt', "User-agent: *\nAllow: /\nDisallow: /admin\n");
+        $content = (string) $settings->get('seo.robots_txt', "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /user/\n");
         if (trim($content) === '') {
-            $content = "User-agent: *\nAllow: /\nDisallow: /admin\n";
+            $content = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /user/\n";
         }
 
         $target = public_path('robots.txt');
