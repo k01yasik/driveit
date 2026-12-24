@@ -108,9 +108,9 @@ class SeoSitemapLayoutTest extends TestCase
         $sass = (string) file_get_contents(dirname(__DIR__, 3) . '/resources/assets/sass/_admin-settings.scss');
 
         $this->assertMatchesRegularExpression(
-            '/\.admin-seo-card\s*(?:\.admin-kv__row|\{\s*\.admin-kv__row)\s*\{[^}]*grid-template-columns:\s*200px/s',
+            '/\.admin-seo-card\s*(?:\.admin-kv__row|\{\s*\.admin-kv__row)\s*\{[^}]*grid-template-columns:\s*220px/s',
             $sass,
-            'В _admin-settings.scss нет локального расширения колонки подписей .admin-kv__row до 200px'
+            'В _admin-settings.scss нет локального расширения колонки подписей .admin-kv__row до 220px'
         );
     }
 
