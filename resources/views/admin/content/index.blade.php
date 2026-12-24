@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="admin-card admin-appearance">
-        <form method="POST" action="{{ route('admin.content.settings') }}" class="admin-form admin-appearance__settings">
+        <form method="POST" action="{{ route('admin.content.settings') }}" class="admin-form admin-appearance__settings" data-dirty-guard>
             @csrf
             <section class="admin-appearance__section" aria-labelledby="appearance-banner">
                 <div class="admin-appearance__heading">
@@ -34,8 +34,24 @@
                     </div>
                 </div>
                 <div class="admin-field">
-                    <label class="admin-field__label" for="banner-image">Изображение (путь)</label>
-                    <input class="admin-input" id="banner-image" name="banner_image" value="{{ old('banner_image', $values['site.banner_image'] ?? '') }}">
+                    <label class="admin-field__label" for="banner-image">Изображение</label>
+                    <div class="admin-media-picker" data-media-picker>
+                        <img class="admin-media-picker__preview" data-media-picker-preview
+                             src="{{ $bannerImageUrl }}" alt="Превью изображения баннера"
+                             width="240" height="135" @if ($bannerImageUrl === '') hidden @endif>
+                        <div class="admin-media-picker__controls">
+                            <select class="admin-input" id="banner-image" name="banner_image" data-media-picker-select>
+                                <option value="" data-url="">— без изображения —</option>
+                                @foreach ($bannerImages as $image)
+                                    <option value="{{ $image['value'] }}" data-url="{{ $image['url'] }}" @selected(old('banner_image', $values['site.banner_image'] ?? '') === $image['value'])>{{ $image['label'] }}</option>
+                                @endforeach
+                            </select>
+                            <span class="admin-field__hint">
+                                Рекомендуемый размер — 1536×864 (16:9). Новый файл загружается в
+                                <a href="{{ route('admin.media') }}">«Медиафайлы»</a>.
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
             </section>
@@ -84,6 +100,7 @@
             </section>
             <div class="admin-appearance__footer">
                 <span class="admin-field__hint">Баннер, контакты и подвал сохраняются вместе.</span>
+                <span class="admin-dirty-hint" data-dirty-hint hidden>Есть несохранённые изменения</span>
                 <button type="submit" class="admin-btn admin-btn--primary">Сохранить оформление</button>
             </div>
         </form>

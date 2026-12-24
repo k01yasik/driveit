@@ -88,12 +88,12 @@
                             <a class="admin-table__sort" href="{{ $sortUrls['date'] }}">Дата <x-admin.icon name="arrow-down" :size="16"/></a>
                         </th>
                         <th scope="col" class="admin-content-count">
-                            <a class="admin-table__sort" href="{{ $sortUrls['views'] }}" aria-label="Просмотры">
+                            <a class="admin-table__sort" href="{{ $sortUrls['views'] }}" aria-label="Просмотры" title="Просмотры">
                                 <x-admin.icon name="eye" :size="20"/>
                             </a>
                         </th>
                         <th scope="col" class="admin-content-count">
-                            <a class="admin-table__sort" href="{{ $sortUrls['comments'] }}" aria-label="Комментарии">
+                            <a class="admin-table__sort" href="{{ $sortUrls['comments'] }}" aria-label="Комментарии" title="Комментарии">
                                 <x-admin.icon name="message-square" :size="20"/>
                             </a>
                         </th>

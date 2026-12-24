@@ -109,7 +109,7 @@
                 </div>
                 <div class="admin-kv__row">
                     <dt>Обновлён</dt>
-                    <dd>{{ $post->getRawOriginal('updated_at') }}</dd>
+                    <dd>{{ \Illuminate\Support\Carbon::parse($post->getRawOriginal('updated_at'))->format('d.m.Y H:i') }}</dd>
                 </div>
             </dl>
 

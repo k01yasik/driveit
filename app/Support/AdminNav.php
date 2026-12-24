@@ -86,6 +86,21 @@ final class AdminNav
             ['key' => 'system', 'label' => 'Состояние системы', 'icon' => 'shield-check', 'route' => 'admin.system', 'active' => ['admin.system*']],
         ];
 
+        // Группы меню по смыслу: аудит показал 18 пунктов одной простынёй.
+        $groups = [
+            'posts' => 'Контент', 'journals' => 'Контент', 'routes' => 'Контент', 'categories' => 'Контент',
+            'pages' => 'Контент', 'media' => 'Контент', 'content' => 'Контент',
+            'comments' => 'Сообщество', 'users' => 'Сообщество', 'moderation' => 'Сообщество', 'reports' => 'Сообщество',
+            'statistics' => 'Система', 'seo' => 'Система', 'settings' => 'Система', 'sessions' => 'Система',
+            'logs' => 'Система', 'system' => 'Система',
+        ];
+        foreach ($items as &$item) {
+            if (isset($groups[$item['key']])) {
+                $item['group'] = $groups[$item['key']];
+            }
+        }
+        unset($item);
+
         $authUser = auth()->user();
         if ($authUser === null || ! $authUser->hasRole('admin')) {
             $adminOnly = ['categories', 'pages', 'media', 'content', 'users', 'moderation', 'statistics', 'seo', 'settings', 'sessions', 'logs', 'system'];

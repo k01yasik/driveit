@@ -3,6 +3,7 @@
 @section('admin-title', 'Настройки')
 
 @section('admin-actions')
+    <span class="admin-dirty-hint" data-dirty-hint hidden>Есть несохранённые изменения</span>
     <button type="button" class="admin-btn admin-btn--secondary" onclick="window.history.back()">Отмена</button>
     <button type="submit" form="settings-form" class="admin-btn admin-btn--primary">
         <x-admin.icon name="check" :size="20"/>
@@ -29,7 +30,8 @@
 
     <section class="admin-card admin-settings-card">
         <x-admin.tabs :tabs="$settingsTabs" label="Настройки"/>
-        <form id="settings-form" method="POST" action="{{ route('admin.settings.update', ['tab' => $currentTab ?? 'general']) }}" enctype="multipart/form-data">
+        <p class="admin-field__hint admin-settings-hint">Изменения вступают в силу после нажатия «Сохранить изменения».</p>
+        <form id="settings-form" method="POST" action="{{ route('admin.settings.update', ['tab' => $currentTab ?? 'general']) }}" enctype="multipart/form-data" data-dirty-guard>
             @csrf
             @yield('settings-content')
         </form>

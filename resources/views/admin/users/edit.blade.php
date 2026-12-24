@@ -127,7 +127,7 @@
         <div class="admin-user-form__section">
             <h2 class="admin-panel__title">История действий</h2>
             @forelse ($history as $entry)
-                <p><code>{{ $entry->action }}</code> — {{ $entry->created_at }} @if ($entry->moderator) · {{ $entry->moderator->username }} @endif</p>
+                <p><code>{{ $entry->action }}</code> — {{ \Illuminate\Support\Carbon::parse($entry->created_at)->format('d.m.Y H:i') }} @if ($entry->moderator) · {{ $entry->moderator->username }} @endif</p>
             @empty
                 <p class="admin-muted">Записей нет.</p>
             @endforelse
