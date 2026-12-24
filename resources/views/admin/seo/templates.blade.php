@@ -42,10 +42,13 @@
                                     <h2 class="admin-settings-group__title">{{ $template['label'] }}</h2>
                                 </div>
 
-                                <div class="admin-seo-placeholders" aria-label="Доступные переменные">
-                                    @foreach ($template['placeholders'] as $placeholder)
-                                        <code class="admin-seo-placeholder">{{ '{' . $placeholder . '}' }}</code>
-                                    @endforeach
+                                <div class="admin-field admin-seo-variables">
+                                    <span class="admin-field__label">Переменные</span>
+                                    <div class="admin-seo-placeholders">
+                                        @foreach ($template['placeholders'] as $placeholder)
+                                            <code class="admin-seo-placeholder">{{ '{' . $placeholder . '}' }}</code>
+                                        @endforeach
+                                    </div>
                                 </div>
 
                                 <div class="admin-field">
