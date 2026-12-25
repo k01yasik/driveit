@@ -84,7 +84,7 @@
         background: #A7ABBE;
 
         &--current {
-            background: #500BC8;
+            background: var(--admin-accent);
         }
     }
 }
@@ -96,7 +96,7 @@
         line-height: 20px;
 
         a {
-            color: var(--admin-accent);
+            color: var(--admin-accent-ink);
             font-weight: 600;
             text-decoration: underline;
         }
@@ -142,7 +142,7 @@
         padding: 0 9px;
         border-radius: 999px;
         background: var(--admin-tint);
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
         font-size: 16px;
         line-height: 1;
         font-weight: 700;
@@ -170,7 +170,7 @@
         }
 
         &:hover .admin-moderation__chevron {
-            color: var(--admin-accent);
+            color: var(--admin-accent-ink);
         }
     }
 
@@ -183,7 +183,7 @@
         height: 28px;
 
         &--purple {
-            color: var(--admin-accent);
+            color: var(--admin-accent-ink);
         }
 
         &--orange {
@@ -524,7 +524,7 @@
         border-radius: 999px;
 
         &--purple {
-            background: #500BC8;
+            background: var(--admin-accent);
         }
 
         &--blue {

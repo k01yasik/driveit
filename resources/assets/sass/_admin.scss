@@ -12,8 +12,15 @@
     --admin-muted: #53566D;
     --admin-border: #DFE2ED;
     --admin-control-border: #B4B8CF;
-    --admin-accent: #500BC8;
-    --admin-accent-hover: #4109A5;
+    // Пастельная лаванда вместо яркого #500BC8 (владелец: распространить на весь акцент).
+    // --admin-accent — обводки/границы/фокус/графики: 3.27 : 1 на белом (WCAG 3 : 1 для нетекстовых).
+    // --admin-accent-ink — текст, ссылки, иконки: 7.9 : 1 на белом, 7.1 : 1 на тинте.
+    // --admin-accent-soft — пастельные декоративные полосы/заливки (как трек тумблера).
+    --admin-accent: #9480e0;
+    --admin-accent-hover: #7d67d6;
+    --admin-accent-soft: #b9a7f2;
+    --admin-accent-ink: #4a2d9c;
+    --admin-accent-ink-hover: #3a2380;
     --admin-tint: #EEE6FF;
     --admin-orange: #FF801F;
     // Тумблер и чекбоксы: пастельная лаванда с обводкой (утверждено владельцем, вариант «Лаванда»).
@@ -676,14 +683,14 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--admin-accent);
+    color: var(--admin-accent-ink);
     font-size: 16px;
     line-height: 24px;
     font-weight: 600;
     white-space: nowrap;
 
     &:hover {
-        color: var(--admin-accent-hover);
+        color: var(--admin-accent-ink-hover);
     }
 }
 
@@ -752,7 +759,7 @@
 
     &--tinted {
         background: var(--admin-tint);
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
 
         &:hover {
             background: #E3D7FF;
@@ -762,7 +769,7 @@
     &--ghost {
         background: #fff;
         border-color: var(--admin-accent);
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
 
         &:hover {
             background: var(--admin-tint);
@@ -797,7 +804,7 @@
 
     &:hover {
         background: #F1F2F8;
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 
     &--approve {
@@ -835,7 +842,7 @@
     white-space: nowrap;
 
     &:hover {
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 
     &.is-active {
@@ -1076,7 +1083,7 @@
     &:focus {
         outline: 0;
         border-color: var(--admin-accent);
-        box-shadow: 0 0 0 3px rgba(80, 11, 200, .12);
+        box-shadow: 0 0 0 3px rgba(148, 128, 224, .22);
     }
 }
 
@@ -1088,7 +1095,7 @@
 .admin-select select:focus {
     outline: 0;
     border-color: var(--admin-accent);
-    box-shadow: 0 0 0 3px rgba(80, 11, 200, .12);
+    box-shadow: 0 0 0 3px rgba(148, 128, 224, .22);
 }
 
 .admin-row-2 {
@@ -1427,7 +1434,7 @@
     word-break: normal;
 
     a:hover {
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 }
 
@@ -1438,11 +1445,11 @@
 }
 
 .admin-cell-link {
-    color: var(--admin-accent);
+    color: var(--admin-accent-ink);
     font-weight: 600;
 
     &:hover {
-        color: var(--admin-accent-hover);
+        color: var(--admin-accent-ink-hover);
     }
 }
 
@@ -1470,7 +1477,7 @@
     border-radius: 50%;
     overflow: hidden;
     background: var(--admin-tint);
-    color: var(--admin-accent);
+    color: var(--admin-accent-ink);
     font-size: 15px;
     line-height: 1;
     font-weight: 700;
@@ -1594,7 +1601,7 @@
 
         &:hover {
             background: #F1F2F8;
-            color: var(--admin-accent);
+            color: var(--admin-accent-ink);
         }
     }
 }
@@ -1637,7 +1644,7 @@
 
     &:hover {
         background: #F4F2FB;
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 
     &--danger {
@@ -1714,7 +1721,7 @@
 
         &--purple {
             background: var(--admin-tint);
-            color: var(--admin-accent);
+            color: var(--admin-accent-ink);
         }
 
         &--green {
@@ -1762,7 +1769,7 @@
     margin-bottom: 18px;
 
     svg {
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 }
 

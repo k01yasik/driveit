@@ -40,7 +40,7 @@
 
     &:hover {
         background: var(--admin-tint);
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 
     > svg {
@@ -96,7 +96,7 @@
     margin-right: 8px;
     border-radius: 8px;
     background: var(--admin-tint);
-    color: var(--admin-accent);
+    color: var(--admin-accent-ink);
     cursor: pointer;
 
     svg {
@@ -148,7 +148,7 @@
     blockquote {
         margin: 16px 0;
         padding-left: 16px;
-        border-left: 4px solid var(--admin-accent);
+        border-left: 4px solid var(--admin-accent-soft);
         color: var(--admin-muted);
     }
 
@@ -165,7 +165,7 @@
     }
 
     a {
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
         text-decoration: underline;
     }
 }
@@ -333,7 +333,7 @@
         blockquote {
             margin: 16px 0;
             padding-left: 16px;
-            border-left: 4px solid var(--admin-accent);
+            border-left: 4px solid var(--admin-accent-soft);
             color: var(--admin-muted);
         }
 
@@ -350,7 +350,7 @@
         }
 
         a {
-            color: var(--admin-accent);
+            color: var(--admin-accent-ink);
             text-decoration: underline;
         }
     }
