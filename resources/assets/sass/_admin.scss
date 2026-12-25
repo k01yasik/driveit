@@ -1918,7 +1918,7 @@
 @media (max-width: 1023px) {
     .admin-page { --admin-header-height: 64px; }
     .admin-header__left { gap: 10px; }
-    .admin-header__caption, .admin-header__divider, .admin-sidebar__art { display: none; }
+    .admin-header__caption, .admin-header__divider { display: none; }
 
     .admin-menu-toggle {
         display: inline-flex;
@@ -1971,7 +1971,10 @@
         }
     }
 
-    .admin-sidebar__nav { padding: 16px 12px calc(16px + env(safe-area-inset-bottom)); }
+    .admin-sidebar__nav { padding: 16px 12px 8px; }
+    // Иллюстрация видна и в мобильном меню-дровере: на телефоне (844 px) она
+    // помещается целиком (368 px), на низких окнах подрезается, чтобы остался список.
+    .admin-sidebar__art img { max-height: min(45vh, 368px); }
     .admin-nav__link { font-size: 16px; padding: 0 12px; gap: 12px; }
     .admin-nav__label { white-space: normal; }
     .admin-nav__icon svg { width: 21px; height: 21px; }
