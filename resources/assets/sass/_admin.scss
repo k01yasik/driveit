@@ -16,6 +16,10 @@
     --admin-accent-hover: #4109A5;
     --admin-tint: #EEE6FF;
     --admin-orange: #FF801F;
+    // Тумблер: пастельная лаванда с обводкой (утверждено владельцем, вариант «Лаванда»).
+    // Белый бегунок к треку даёт 2.13 : 1, но к обводке #9480E0 — 3.27 : 1 (WCAG 3 : 1).
+    --admin-switch-on: #b9a7f2;
+    --admin-switch-on-ring: #9480e0;
     // Фирменный оранжевый. Осознанное решение: белый текст на этом градиенте даёт
     // 2.42–2.77 : 1 (ниже WCAG AA), но владелец выбрал брендовый цвет — не менять.
     --admin-primary: linear-gradient(110deg, #ff860c, #ff7000);
@@ -1192,7 +1196,9 @@
         height: 100%;
         border-radius: 999px;
         background: #C9CCDB;
-        transition: background-color .15s ease;
+        // Лёгкая обводка: трек не растворяется на белой карточке
+        box-shadow: inset 0 0 0 1px rgba(19, 18, 34, .10);
+        transition: background-color .15s ease, box-shadow .15s ease;
     }
 
     &__track::after {
@@ -1209,11 +1215,13 @@
     }
 
     input:checked + .admin-switch__track {
-        background: var(--admin-accent);
+        background: var(--admin-switch-on);
+        box-shadow: inset 0 0 0 1.5px var(--admin-switch-on-ring);
     }
 
     input:checked + .admin-switch__track::after {
         transform: translateX(26px);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 0 0 1.5px var(--admin-switch-on-ring);
     }
 
     input:focus-visible + .admin-switch__track {
