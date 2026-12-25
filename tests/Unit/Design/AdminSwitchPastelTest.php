@@ -28,30 +28,30 @@ class AdminSwitchPastelTest extends TestCase
         $css = $this->builtAdminCss();
 
         $this->assertMatchesRegularExpression(
-            '/--admin-switch-on:\s*#b9a7f2/i',
+            '/--admin-toggle-on:\s*#b9a7f2/i',
             $css,
-            'Токен --admin-switch-on должен быть утверждённой лавандой #B9A7F2'
+            'Токен --admin-toggle-on должен быть утверждённой лавандой #B9A7F2'
         );
         $this->assertMatchesRegularExpression(
-            '/--admin-switch-on-ring:\s*#9480e0/i',
+            '/--admin-toggle-on-ring:\s*#9480e0/i',
             $css,
-            'Токен --admin-switch-on-ring должен быть #9480E0'
+            'Токен --admin-toggle-on-ring должен быть #9480E0'
         );
 
         $this->assertMatchesRegularExpression(
-            '/input:checked\+\.admin-switch__track\{[^}]*background:\s*var\(--admin-switch-on\)/',
+            '/input:checked\+\.admin-switch__track\{[^}]*background:\s*var\(--admin-toggle-on\)/',
             $css,
-            'Включённый трек тумблера должен краситься в --admin-switch-on'
+            'Включённый трек тумблера должен краситься в --admin-toggle-on'
         );
         $this->assertMatchesRegularExpression(
-            '/input:checked\+\.admin-switch__track\{[^}]*box-shadow:[^}]*var\(--admin-switch-on-ring\)/',
+            '/input:checked\+\.admin-switch__track\{[^}]*box-shadow:[^}]*var\(--admin-toggle-on-ring\)/',
             $css,
-            'У включённого трека должна быть обводка --admin-switch-on-ring'
+            'У включённого трека должна быть обводка --admin-toggle-on-ring'
         );
         $this->assertMatchesRegularExpression(
-            '/input:checked\+\.admin-switch__track::?after\{[^}]*box-shadow:[^}]*var\(--admin-switch-on-ring\)/',
+            '/input:checked\+\.admin-switch__track::?after\{[^}]*box-shadow:[^}]*var\(--admin-toggle-on-ring\)/',
             $css,
-            'У бегунка во включённом состоянии должна быть обводка --admin-switch-on-ring'
+            'У бегунка во включённом состоянии должна быть обводка --admin-toggle-on-ring'
         );
     }
 

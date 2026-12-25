@@ -13,7 +13,7 @@
                     <p class="admin-field__hint">Первый экран главной страницы: заголовок, изображение и кнопка.</p></div>
                 </div>
                 <input type="hidden" name="banner_enabled" value="0">
-                <label class="admin-appearance__check"><input type="checkbox" name="banner_enabled" value="1" @checked(old('banner_enabled', $values['site.banner_enabled'] ?? true))> Показывать баннер</label>
+                <label class="admin-appearance__check"><input class="admin-check" type="checkbox" name="banner_enabled" value="1" @checked(old('banner_enabled', $values['site.banner_enabled'] ?? true))> Показывать баннер</label>
                 <div class="admin-field">
                     <label class="admin-field__label" for="banner-title">Заголовок</label>
                     <input class="admin-input" id="banner-title" name="banner_title" value="{{ old('banner_title', $values['site.banner_title'] ?? '') }}">
@@ -134,7 +134,7 @@
                     <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="0">
                 </label>
                 <input type="hidden" name="is_visible" value="0">
-                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" checked> Показывать</label>
+                <label class="admin-appearance__check"><input class="admin-check" type="checkbox" name="is_visible" value="1" checked> Показывать</label>
                 <button type="submit" class="admin-btn admin-btn--secondary">Добавить</button>
             </form>
         </div>
@@ -160,7 +160,7 @@
                     <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="{{ $item->sort_order }}">
                 </label>
                 <input type="hidden" name="is_visible" value="0">
-                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" @checked($item->is_visible)> Показывать</label>
+                <label class="admin-appearance__check"><input class="admin-check" type="checkbox" name="is_visible" value="1" @checked($item->is_visible)> Показывать</label>
                 <button type="submit" class="admin-btn admin-btn--secondary">Сохранить</button>
             </form>
             <form method="POST" action="{{ route('admin.content.navigation.destroy', $item) }}" class="admin-appearance__delete">
@@ -200,7 +200,7 @@
                     <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="0">
                 </label>
                 <input type="hidden" name="is_visible" value="0">
-                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" checked> Показывать</label>
+                <label class="admin-appearance__check"><input class="admin-check" type="checkbox" name="is_visible" value="1" checked> Показывать</label>
                 <button type="submit" class="admin-btn admin-btn--secondary">Добавить</button>
             </form>
         </div>
@@ -225,7 +225,7 @@
                     <input class="admin-input" name="sort_order" type="number" min="0" max="10000" value="{{ $social->sort_order }}">
                 </label>
                 <input type="hidden" name="is_visible" value="0">
-                <label class="admin-appearance__check"><input type="checkbox" name="is_visible" value="1" @checked($social->is_visible)> Показывать</label>
+                <label class="admin-appearance__check"><input class="admin-check" type="checkbox" name="is_visible" value="1" @checked($social->is_visible)> Показывать</label>
                 <button type="submit" class="admin-btn admin-btn--secondary">Сохранить</button>
             </form>
             <form method="POST" action="{{ route('admin.content.social.destroy', $social) }}" class="admin-appearance__delete">

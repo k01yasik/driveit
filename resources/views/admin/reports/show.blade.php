@@ -90,12 +90,12 @@
                         <label class="admin-field" for="report-confirm-resolution">Подтвердить жалобу</label>
                         <textarea class="admin-input" id="report-confirm-resolution" name="resolution" rows="2" maxlength="2000" placeholder="Комментарий для заявителя и нарушителя"></textarea>
                         <label class="admin-checkbox">
-                            <input type="checkbox" name="hide_content" value="1">
+                            <input class="admin-check" type="checkbox" name="hide_content" value="1">
                             <span>Скрыть контент{{ $target instanceof \App\Comment ? ' (комментарий)' : ($target instanceof \App\Post ? ' (снять публикацию)' : ' (заблокировать пользователя)') }}</span>
                         </label>
                         @if (! ($target instanceof \App\User))
                             <label class="admin-checkbox">
-                                <input type="checkbox" name="ban_author" value="1">
+                                <input class="admin-check" type="checkbox" name="ban_author" value="1">
                                 <span>Заблокировать автора</span>
                             </label>
                         @endif
