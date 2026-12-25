@@ -224,7 +224,7 @@
 
     &--smtp {
         background: var(--admin-tint);
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 }
 
@@ -310,7 +310,7 @@
         align-items: center;
         justify-content: center;
         background: var(--admin-tint);
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
     }
 }
 
@@ -381,7 +381,7 @@
     padding: 2px 8px;
     border-radius: 6px;
     background: var(--admin-tint);
-    color: var(--admin-accent);
+    color: var(--admin-accent-ink);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 14px;
     line-height: 20px;

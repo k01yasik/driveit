@@ -99,7 +99,7 @@ th.admin-content-count {
     color: var(--admin-ink);
 
     &:hover {
-        color: var(--admin-accent);
+        color: var(--admin-accent-ink);
         border-color: var(--admin-control-border);
     }
 
@@ -275,7 +275,7 @@ th.admin-content-count {
         align-items: flex-start;
         gap: 12px;
 
-        > svg { flex-shrink: 0; color: var(--admin-accent); margin-top: 4px; }
+        > svg { flex-shrink: 0; color: var(--admin-accent-ink); margin-top: 4px; }
         p { margin: 6px 0 0; }
         .admin-panel__title { margin: 0; }
 

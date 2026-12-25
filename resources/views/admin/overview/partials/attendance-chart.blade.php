@@ -88,8 +88,8 @@
         <desc id="admin-attendance-desc">{{ $summary }}</desc>
         <defs>
             <linearGradient id="{{ $gradientId }}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#500BC8" stop-opacity=".18"/>
-                <stop offset="100%" stop-color="#500BC8" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#9480E0" stop-opacity=".18"/>
+                <stop offset="100%" stop-color="#9480E0" stop-opacity="0"/>
             </linearGradient>
         </defs>
 
@@ -121,11 +121,11 @@
 
         @if ($currentPath !== '')
             <path class="admin-chart__line admin-chart__line--current" d="{{ $currentPath }}" fill="none"
-                  stroke="#500BC8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  stroke="#9480E0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             @foreach ($current as $index => $value)
                 <circle class="admin-chart__point" cx="{{ sprintf('%.1f', $pointX((int) $index)) }}"
                         cy="{{ sprintf('%.1f', $pointY((float) $value)) }}" r="5" fill="#FFFFFF"
-                        stroke="#500BC8" stroke-width="2.5"/>
+                        stroke="#9480E0" stroke-width="2.5"/>
             @endforeach
         @endif
     </svg>
