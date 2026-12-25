@@ -14,7 +14,7 @@
         "laravel-vite-plugin": "latest"
     },
     "dependencies": {
-        "axios": ">=0.20.0",
+        "axios": ">=1.22.0",
         "chart.js": ">=2.9.4",
         "chartjs-plugin-datalabels": ">=0.7.0",
         "laravel-echo": "^1.10.0",
