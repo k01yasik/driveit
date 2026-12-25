@@ -1116,19 +1116,19 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    border: 1.5px solid var(--admin-control-border);
+    border: 1px solid var(--admin-control-border);
     border-radius: 4px;
     background: #fff;
     appearance: none;
     cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease;
 
-    // Как тумблер: пастельная лаванда с обводкой #9480E0; галочка тёмная (4.6 : 1 на лаванде)
+    // Как тумблер: пастельная лаванда с обводкой #9480E0; галочка тёмная (4.6 : 1 на лаванде).
+    // Обводка 1 px — тонкая, без дополнительной inset-тени (владелец: «толстая обводка»).
     &:checked,
     &:indeterminate {
         background: var(--admin-toggle-on);
         border-color: var(--admin-toggle-on-ring);
-        box-shadow: inset 0 0 0 1px var(--admin-toggle-on-ring);
     }
 
     &:checked::after {
