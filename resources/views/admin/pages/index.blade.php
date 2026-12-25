@@ -90,7 +90,7 @@
                     </label>
                 </details>
                 <input type="hidden" name="is_published" value="0">
-                <label><input type="checkbox" name="is_published" value="1" @checked($retry ? old('is_published') : ($page?->is_published ?? true))> Опубликована</label>
+                <label class="admin-check-label"><input class="admin-check" type="checkbox" name="is_published" value="1" @checked($retry ? old('is_published') : ($page?->is_published ?? true))> Опубликована</label>
                 <footer>
                     @if ($page)
                         <button class="admin-btn" form="delete-{{ $key }}">Удалить</button>

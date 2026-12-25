@@ -16,10 +16,12 @@
     --admin-accent-hover: #4109A5;
     --admin-tint: #EEE6FF;
     --admin-orange: #FF801F;
-    // Тумблер: пастельная лаванда с обводкой (утверждено владельцем, вариант «Лаванда»).
+    // Тумблер и чекбоксы: пастельная лаванда с обводкой (утверждено владельцем, вариант «Лаванда»).
     // Белый бегунок к треку даёт 2.13 : 1, но к обводке #9480E0 — 3.27 : 1 (WCAG 3 : 1).
-    --admin-switch-on: #b9a7f2;
-    --admin-switch-on-ring: #9480e0;
+    // Галочка чекбокса — тёмно-фиолетовая: на лаванде 4.6 : 1 (белая давала бы 2.13 : 1).
+    --admin-toggle-on: #b9a7f2;
+    --admin-toggle-on-ring: #9480e0;
+    --admin-toggle-ink: #4a2d9c;
     // Фирменный оранжевый. Осознанное решение: белый текст на этом градиенте даёт
     // 2.42–2.77 : 1 (ниже WCAG AA), но владелец выбрал брендовый цвет — не менять.
     --admin-primary: linear-gradient(110deg, #ff860c, #ff7000);
@@ -1112,19 +1114,22 @@
     background: #fff;
     appearance: none;
     cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
 
+    // Как тумблер: пастельная лаванда с обводкой #9480E0; галочка тёмная (4.6 : 1 на лаванде)
     &:checked,
     &:indeterminate {
-        background: var(--admin-accent);
-        border-color: var(--admin-accent);
+        background: var(--admin-toggle-on);
+        border-color: var(--admin-toggle-on-ring);
+        box-shadow: inset 0 0 0 1px var(--admin-toggle-on-ring);
     }
 
     &:checked::after {
         content: "";
         width: 10px;
         height: 6px;
-        border-left: 2px solid #fff;
-        border-bottom: 2px solid #fff;
+        border-left: 2px solid var(--admin-toggle-ink);
+        border-bottom: 2px solid var(--admin-toggle-ink);
         transform: rotate(-45deg) translateY(-1px);
     }
 
@@ -1132,7 +1137,12 @@
         content: "";
         width: 10px;
         height: 2px;
-        background: #fff;
+        background: var(--admin-toggle-ink);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
     }
 }
 
@@ -1215,13 +1225,13 @@
     }
 
     input:checked + .admin-switch__track {
-        background: var(--admin-switch-on);
-        box-shadow: inset 0 0 0 1.5px var(--admin-switch-on-ring);
+        background: var(--admin-toggle-on);
+        box-shadow: inset 0 0 0 1.5px var(--admin-toggle-on-ring);
     }
 
     input:checked + .admin-switch__track::after {
         transform: translateX(26px);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 0 0 1.5px var(--admin-switch-on-ring);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 0 0 1.5px var(--admin-toggle-on-ring);
     }
 
     input:focus-visible + .admin-switch__track {
