@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Calculators;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CalculatorPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_index_lists_customs_and_utilization_calculators(): void
+    {
+        $this->get(route('calculators.index'))
+            ->assertOk()
+            ->assertSee('<title>Автомобильные калькуляторы', false)
+            ->assertSee('Калькулятор растаможки')
+            ->assertSee(route('calculators.customs'), false)
+            ->assertSee('Калькулятор утильсбора')
+            ->assertSee(route('calculators.utilization'), false)
+            ->assertSee('rd-friends-crumbs', false);
+    }
+
+    public function test_sitemap_includes_calculator_pages(): void
+    {
+        $base = rtrim((string) config('app.url'), '/');
+
+        $response = $this->get(route('sitemap'))->assertOk();
+
+        $response->assertSee($base . route('calculators.index', [], false), false);
+        $response->assertSee($base . route('calculators.customs', [], false), false);
+        $response->assertSee($base . route('calculators.utilization', [], false), false);
+    }
+
+    public function test_calculator_routes_have_seo_rows(): void
+    {
+        foreach (['calculators.index', 'calculators.customs', 'calculators.utilization'] as $routeName) {
+            $this->assertDatabaseHas('seo', ['route_name' => $routeName]);
+        }
+    }
+}

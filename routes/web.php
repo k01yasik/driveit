@@ -38,6 +38,7 @@ use App\Http\Controllers\{
     SearchController,
     TurboController,
     SitemapController,
+    CalculatorController,
     Auth\LoginController
 };
 
@@ -80,6 +81,13 @@ Route::prefix('category/{category}')->group(function () use ($pageNumberPattern)
 // Публичные статические страницы
 Route::get('/pages/{slug}', [\App\Http\Controllers\PageShowController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')->name('pages.show');
+
+// Автомобильные калькуляторы: растаможка и утильсбор
+Route::prefix('calculators')->name('calculators.')->group(function () {
+    Route::get('/', [CalculatorController::class, 'index'])->name('index');
+    Route::match(['get', 'post'], '/rastamozhka-avto', [CalculatorController::class, 'customs'])->name('customs');
+    Route::match(['get', 'post'], '/utilizacionnyy-sbor', [CalculatorController::class, 'utilization'])->name('utilization');
+});
 
 // Публичная страница бортжурнала автомобиля
 Route::get('/journals/{car}', [JournalPageController::class, 'show'])->whereNumber('car')->name('journals.show');
