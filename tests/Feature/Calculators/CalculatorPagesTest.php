@@ -43,6 +43,19 @@ class CalculatorPagesTest extends TestCase
             ->assertSee('rd-friends-crumbs', false);
     }
 
+    public function test_customs_card_uses_side_view_car_icon(): void
+    {
+        // Иконка автомобиля у карточки растаможки — легковой профиль сбоку (капот, наклонное
+        // лобовое, плоская крыша, багажник, два колеса), а не старая трапеция на балке.
+        $html = $this->get(route('calculators.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('rd-icon--car', $html);
+        $this->assertStringContainsString('M3 17.2V14.6C3 13.9 3.5 13.4 4.2 13.4L6.2 13.2L8.4 9.9H12.6L15.4 13', $html);
+        $this->assertStringContainsString('<circle cx="7.6" cy="17" r="2"/>', $html);
+        $this->assertStringContainsString('<circle cx="16.4" cy="17" r="2"/>', $html);
+        $this->assertStringNotContainsString('M4.6 16v-2.6l2-4.9h10.8l2 4.9V16', $html);
+    }
+
     public function test_sitemap_includes_calculator_pages(): void
     {
         $base = rtrim((string) config('app.url'), '/');
