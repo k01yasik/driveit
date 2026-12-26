@@ -154,6 +154,7 @@
                         <option value="car" @selected($item->icon === 'car')>Автомобиль</option>
                         <option value="pin" @selected($item->icon === 'pin')>Метка</option>
                         <option value="posts" @selected($item->icon === 'posts')>Публикации</option>
+                        <option value="calculator" @selected($item->icon === 'calculator')>Калькулятор</option>
                     </select>
                 </label>
                 <label class="admin-field"><span class="admin-field__label">Порядок</span>

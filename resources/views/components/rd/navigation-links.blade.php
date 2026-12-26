@@ -5,6 +5,7 @@
         ['name' => 'journal', 'label' => 'Бортжурналы', 'icon' => 'car', 'url' => route('category.show', ['category' => 'journal'])],
         ['name' => 'routes', 'label' => 'Маршруты', 'icon' => 'pin', 'url' => route('category.show', ['category' => 'routes'])],
         ['name' => 'posts', 'label' => 'Посты', 'icon' => 'posts', 'url' => route('posts.index')],
+        ['name' => 'calculators', 'label' => 'Калькуляторы', 'icon' => 'calculator', 'url' => route('calculators.index')],
     ];
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('navigation_items')) {

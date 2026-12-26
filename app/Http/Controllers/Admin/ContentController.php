@@ -165,7 +165,7 @@ class ContentController extends Controller
         $data = $request->validate([
             'label' => ['required', 'string', 'max:100'],
             'url' => ['required', 'string', 'max:255'],
-            'icon' => ['nullable', Rule::in(['home', 'car', 'pin', 'posts'])],
+            'icon' => ['nullable', Rule::in(['home', 'car', 'pin', 'posts', 'calculator'])],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ]);
         $data['icon'] = $data['icon'] ?? 'home';
