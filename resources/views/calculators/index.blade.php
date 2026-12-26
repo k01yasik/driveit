@@ -103,6 +103,26 @@
                     </span>
                     <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
                 </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.fuel') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="fire" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор расхода топлива</strong>
+                        <span class="rd-calc-card__text">Стоимость поездки по расходу и цене топлива и фактический
+                            расход по заправке.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.ownership') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="clock" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор стоимости владения</strong>
+                        <span class="rd-calc-card__text">Топливо, страховка, ТО, налог и амортизация — расходы за год,
+                            за срок и на километр.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
             </div>
         </article>
     </div>

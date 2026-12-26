@@ -8,6 +8,9 @@ use App\DTO\Calculators\CreditInput;
 use App\DTO\Calculators\CustomsInput;
 use App\DTO\Calculators\DiskComparisonInput;
 use App\DTO\Calculators\DiskSizeInput;
+use App\DTO\Calculators\FuelActualInput;
+use App\DTO\Calculators\FuelTripInput;
+use App\DTO\Calculators\OwnershipInput;
 use App\DTO\Calculators\LeaseInput;
 use App\DTO\Calculators\OsagoInput;
 use App\DTO\Calculators\TireComparisonInput;
@@ -17,6 +20,8 @@ use App\DTO\Calculators\UtilizationInput;
 use App\Http\Requests\Calculators\CreditCalculationRequest;
 use App\Http\Requests\Calculators\CustomsCalculationRequest;
 use App\Http\Requests\Calculators\DiskCalculationRequest;
+use App\Http\Requests\Calculators\FuelCalculationRequest;
+use App\Http\Requests\Calculators\OwnershipCalculationRequest;
 use App\Http\Requests\Calculators\LeaseCalculationRequest;
 use App\Http\Requests\Calculators\OsagoCalculationRequest;
 use App\Http\Requests\Calculators\TireCalculationRequest;
@@ -25,6 +30,8 @@ use App\Http\Requests\Calculators\UtilizationCalculationRequest;
 use App\Services\Calculators\CreditCalculator;
 use App\Services\Calculators\CustomsCalculator;
 use App\Services\Calculators\DiskCalculator;
+use App\Services\Calculators\FuelCalculator;
+use App\Services\Calculators\OwnershipCalculator;
 use App\Services\Calculators\LeaseCalculator;
 use App\Services\Calculators\OsagoCalculator;
 use App\Services\Calculators\TireCalculator;
@@ -36,7 +43,7 @@ use Illuminate\View\View;
 
 /**
  * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО,
- * автокредит, лизинг, шины и диски.
+ * автокредит, лизинг, шины, диски, расход топлива и стоимость владения.
  */
 class CalculatorController extends Controller
 {
@@ -92,6 +99,8 @@ class CalculatorController extends Controller
         private readonly LeaseCalculator $lease,
         private readonly TireCalculator $tires,
         private readonly DiskCalculator $disks,
+        private readonly FuelCalculator $fuel,
+        private readonly OwnershipCalculator $ownership,
     ) {
     }
 
@@ -352,6 +361,67 @@ class CalculatorController extends Controller
         }
 
         return [(int) $matches[1], (float) str_replace(',', '.', $matches[2])];
+    }
+
+    public function fuel(FuelCalculationRequest $request): View
+    {
+        $mode = 'trip';
+        $trip = null;
+        $actual = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+            $mode = (string) $data['mode'];
+
+            if ($mode === 'actual') {
+                $actual = $this->fuel->actual(new FuelActualInput(
+                    distance: (float) $data['actual_distance'],
+                    liters: (float) $data['actual_liters'],
+                    price: (float) $data['actual_price'],
+                ));
+            } else {
+                $trip = $this->fuel->trip(new FuelTripInput(
+                    consumption: (float) $data['trip_consumption'],
+                    price: (float) $data['trip_price'],
+                    distance: (float) $data['trip_distance'],
+                ));
+            }
+        }
+
+        return view('calculators.fuel', [
+            'seo' => $this->seoService->getSeoData($request),
+            'mode' => $mode,
+            'trip' => $trip,
+            'actual' => $actual,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function ownership(OwnershipCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+
+            $result = $this->ownership->calculate(new OwnershipInput(
+                price: (float) $data['price'],
+                years: (int) $data['years'],
+                annualKm: (float) $data['annual_km'],
+                consumption: (float) $data['consumption'],
+                fuelPrice: (float) $data['fuel_price'],
+                residualPercent: (float) $data['residual'],
+                insurancePerYear: (float) $data['insurance'],
+                servicePerYear: (float) $data['service'],
+                otherPerYear: (float) $data['other'],
+            ));
+        }
+
+        return view('calculators.ownership', [
+            'seo' => $this->seoService->getSeoData($request),
+            'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
     }
 
     /**
