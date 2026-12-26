@@ -68,7 +68,7 @@ class SitemapController extends Controller
         }
 
         if ((bool) $this->settings->get('seo.sitemap_static', true)) {
-            foreach (['posts.rated', 'posts.views', 'posts.comments', 'page.about', 'page.rules', 'login', 'register', 'posts.index', 'calculators.index', 'calculators.customs', 'calculators.utilization', 'calculators.transport-tax', 'calculators.osago'] as $name) {
+            foreach (['posts.rated', 'posts.views', 'posts.comments', 'page.about', 'page.rules', 'login', 'register', 'posts.index', 'calculators.index', 'calculators.customs', 'calculators.utilization', 'calculators.transport-tax', 'calculators.osago', 'calculators.credit', 'calculators.leasing'] as $name) {
                 if ($allowed($name)) {
                     $links[] = $siteUrl($name);
                 }

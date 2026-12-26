@@ -82,13 +82,15 @@ Route::prefix('category/{category}')->group(function () use ($pageNumberPattern)
 Route::get('/pages/{slug}', [\App\Http\Controllers\PageShowController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')->name('pages.show');
 
-// Автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО
+// Автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО, кредит и лизинг
 Route::prefix('calculators')->name('calculators.')->group(function () {
     Route::get('/', [CalculatorController::class, 'index'])->name('index');
     Route::match(['get', 'post'], '/rastamozhka-avto', [CalculatorController::class, 'customs'])->name('customs');
     Route::match(['get', 'post'], '/utilizacionnyy-sbor', [CalculatorController::class, 'utilization'])->name('utilization');
     Route::match(['get', 'post'], '/transportnyy-nalog', [CalculatorController::class, 'transportTax'])->name('transport-tax');
     Route::match(['get', 'post'], '/osago', [CalculatorController::class, 'osago'])->name('osago');
+    Route::match(['get', 'post'], '/avtokredit', [CalculatorController::class, 'credit'])->name('credit');
+    Route::match(['get', 'post'], '/lizing', [CalculatorController::class, 'leasing'])->name('leasing');
 });
 
 // Публичная страница бортжурнала автомобиля

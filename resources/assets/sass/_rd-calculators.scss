@@ -122,6 +122,68 @@
     }
 }
 
+.rd-calc-compare {
+    &__scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    &__table {
+        width: 100%;
+        border-collapse: collapse;
+        @include rd-text(14px);
+
+        th,
+        td {
+            padding: 12px 8px;
+            text-align: left;
+            vertical-align: top;
+            border-bottom: 1px solid $rd-line;
+        }
+
+        thead th {
+            color: #6d627c;
+            @include rd-text(12px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        tbody th {
+            color: #514764;
+            font-weight: 400;
+        }
+
+        td {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tr:last-child th,
+        tr:last-child td {
+            border-bottom: 0;
+        }
+    }
+
+    &__note {
+        display: block;
+        margin-top: 4px;
+        color: #6d627c;
+        @include rd-text(12px);
+        font-weight: 400;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .rd-calc-compare__table {
+        th,
+        td {
+            padding: 12px 4px;
+        }
+    }
+}
+
 .rd-calc-faq {
     padding: 12px 0;
     border-bottom: 1px solid $rd-line;
