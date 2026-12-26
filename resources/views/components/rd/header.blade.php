@@ -7,6 +7,7 @@
         request()->routeIs('page.home', 'page.paginate') => 'home',
         request()->routeIs('category.*') => request()->route('category'),
         request()->routeIs('posts.*', 'best.*') => 'posts',
+        request()->routeIs('calculators.*') => 'calculators',
         default => '',
     };
     // Меню и точка колокольчика — по уведомлениям: непрочитанные личные сообщения

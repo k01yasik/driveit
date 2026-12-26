@@ -18,9 +18,12 @@ class HeaderNavigationTest extends TestCase
     {
         $html = Blade::render('<x-rd.header />');
 
-        foreach (['Главная', 'Бортжурналы', 'Маршруты', 'Посты'] as $label) {
+        foreach (['Главная', 'Бортжурналы', 'Маршруты', 'Посты', 'Калькуляторы'] as $label) {
             $this->assertSame(2, substr_count($html, $label));
         }
+        $this->assertStringContainsString('href="' . route('calculators.index') . '"', $html);
+        $this->assertStringContainsString('images/rd/navigation/calculator.svg', $html);
+        $this->assertStringContainsString('images/rd/navigation/mobile-calculator.svg', $html);
         $this->assertStringContainsString('href="' . route('category.show', ['category' => 'journal']) . '"', $html);
         $this->assertStringContainsString('href="' . route('category.show', ['category' => 'routes']) . '"', $html);
         $this->assertStringContainsString('href="' . route('login') . '"', $html);
@@ -39,6 +42,25 @@ class HeaderNavigationTest extends TestCase
         $this->assertStringNotContainsString('small-first-level', $response->getContent());
         $this->assertStringContainsString('rd-header__logo', $header[1]);
         $this->assertStringNotContainsString('web-rookie', $response->getContent());
+    }
+
+    public function test_calculators_item_exists_in_navigation_items(): void
+    {
+        $this->assertDatabaseHas('navigation_items', [
+            'label' => 'Калькуляторы',
+            'url' => '/calculators',
+            'icon' => 'calculator',
+            'is_visible' => true,
+        ]);
+    }
+
+    public function test_calculators_page_highlights_the_section_in_both_menus(): void
+    {
+        $response = $this->get(route('calculators.index'))->assertOk();
+        preg_match('~<header class="rd-header">(.*?)</header>~s', $response->getContent(), $header);
+
+        $this->assertSame(2, preg_match_all('~class="rd-nav__item is-active" href="[^"]+/calculators"\s+aria-current="page"~', $header[1]));
+        $this->assertSame(2, substr_count($header[1], 'aria-current="page"'));
     }
 
     public function test_mobile_and_desktop_search_submit_the_supported_query_parameter(): void

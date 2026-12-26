@@ -346,16 +346,24 @@ $header-mobile: 980px;
     .rd-account__logout .rd-header__link { min-height: 54px; color: #b01424; }
 }
 
+// Пять пунктов меню (Главная, Бортжурналы, Маршруты, Посты, Калькуляторы) не помещаются
+// в фиксированные пилюли 116px: пункты идут по ширине текста, кегль 13px, зазор 4px.
 @media (min-width: 1200px) {
-    .rd-header .rd-nav__item { width: 116px; padding: 0 8px; gap: 4px; }
-    .rd-header .rd-nav__item:nth-child(2) { margin-right: 36px; }
-    .rd-header .rd-nav__item:nth-child(3) { margin-right: 16px; }
+    .rd-header {
+        .rd-header__inner { gap: 16px; }
+        .rd-nav { gap: 4px; }
+        .rd-nav__item { width: auto; min-width: 0; padding: 0 8px; gap: 4px; @include rd-text(13px); }
+        .rd-search { width: 180px; }
+    }
 }
 
+// Узкий десктоп: чтобы пять пунктов и поиск уместились без горизонтальной прокрутки,
+// пункты 12px с отступом 4px — иначе гостю с «Войти / Зарегистрироваться» не хватает места.
 @media (min-width: 981px) and (max-width: 1199px) {
     .rd-header {
-        .rd-header__inner, .rd-header__inner:has(.rd-guest) { --header-right: 20px; gap: 12px; padding-left: 20px; }
-        .rd-nav__item { min-width: 94px; padding: 0 8px; @include rd-text(13px); }
+        .rd-header__inner, .rd-header__inner:has(.rd-guest) { --header-right: 20px; gap: 8px; padding-left: 20px; }
+        .rd-nav { gap: 4px; }
+        .rd-nav__item { min-width: 0; padding: 0 4px; gap: 4px; @include rd-text(12px); }
         .rd-search { width: 175px; }
         .rd-header__inner:has(.rd-guest) .rd-search { width: clamp(138px, 15vw, 178px); }
     }
