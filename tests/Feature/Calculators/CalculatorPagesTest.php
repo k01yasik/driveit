@@ -36,6 +36,10 @@ class CalculatorPagesTest extends TestCase
             ->assertSee(route('calculators.fuel'), false)
             ->assertSee('Калькулятор стоимости владения')
             ->assertSee(route('calculators.ownership'), false)
+            ->assertSee('Калькулятор окупаемости ГБО')
+            ->assertSee(route('calculators.gbo'), false)
+            ->assertSee('Калькулятор стоимости ТО')
+            ->assertSee(route('calculators.service'), false)
             ->assertSee('rd-friends-crumbs', false);
     }
 
@@ -56,6 +60,8 @@ class CalculatorPagesTest extends TestCase
         $response->assertSee($base . route('calculators.disks', [], false), false);
         $response->assertSee($base . route('calculators.fuel', [], false), false);
         $response->assertSee($base . route('calculators.ownership', [], false), false);
+        $response->assertSee($base . route('calculators.gbo', [], false), false);
+        $response->assertSee($base . route('calculators.service', [], false), false);
     }
 
     public function test_calculator_routes_have_seo_rows(): void
@@ -72,6 +78,8 @@ class CalculatorPagesTest extends TestCase
             'calculators.disks',
             'calculators.fuel',
             'calculators.ownership',
+            'calculators.gbo',
+            'calculators.service',
         ] as $routeName) {
             $this->assertDatabaseHas('seo', ['route_name' => $routeName]);
         }

@@ -10,6 +10,8 @@ use App\DTO\Calculators\DiskComparisonInput;
 use App\DTO\Calculators\DiskSizeInput;
 use App\DTO\Calculators\FuelActualInput;
 use App\DTO\Calculators\FuelTripInput;
+use App\DTO\Calculators\GboInput;
+use App\DTO\Calculators\ServiceInput;
 use App\DTO\Calculators\OwnershipInput;
 use App\DTO\Calculators\LeaseInput;
 use App\DTO\Calculators\OsagoInput;
@@ -21,6 +23,8 @@ use App\Http\Requests\Calculators\CreditCalculationRequest;
 use App\Http\Requests\Calculators\CustomsCalculationRequest;
 use App\Http\Requests\Calculators\DiskCalculationRequest;
 use App\Http\Requests\Calculators\FuelCalculationRequest;
+use App\Http\Requests\Calculators\GboCalculationRequest;
+use App\Http\Requests\Calculators\ServiceCalculationRequest;
 use App\Http\Requests\Calculators\OwnershipCalculationRequest;
 use App\Http\Requests\Calculators\LeaseCalculationRequest;
 use App\Http\Requests\Calculators\OsagoCalculationRequest;
@@ -31,6 +35,8 @@ use App\Services\Calculators\CreditCalculator;
 use App\Services\Calculators\CustomsCalculator;
 use App\Services\Calculators\DiskCalculator;
 use App\Services\Calculators\FuelCalculator;
+use App\Services\Calculators\GboCalculator;
+use App\Services\Calculators\ServiceCalculator;
 use App\Services\Calculators\OwnershipCalculator;
 use App\Services\Calculators\LeaseCalculator;
 use App\Services\Calculators\OsagoCalculator;
@@ -43,7 +49,7 @@ use Illuminate\View\View;
 
 /**
  * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО,
- * автокредит, лизинг, шины, диски, расход топлива и стоимость владения.
+ * автокредит, лизинг, шины, диски, расход топлива, стоимость владения, ГБО и ТО.
  */
 class CalculatorController extends Controller
 {
@@ -101,6 +107,8 @@ class CalculatorController extends Controller
         private readonly DiskCalculator $disks,
         private readonly FuelCalculator $fuel,
         private readonly OwnershipCalculator $ownership,
+        private readonly GboCalculator $gbo,
+        private readonly ServiceCalculator $service,
     ) {
     }
 
@@ -418,6 +426,56 @@ class CalculatorController extends Controller
         }
 
         return view('calculators.ownership', [
+            'seo' => $this->seoService->getSeoData($request),
+            'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function gbo(GboCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+
+            $result = $this->gbo->calculate(new GboInput(
+                consumptionPetrol: (float) $data['petrol_consumption'],
+                pricePetrol: (float) $data['petrol_price'],
+                consumptionGas: (float) $data['gas_consumption'],
+                priceGas: (float) $data['gas_price'],
+                installCost: (float) $data['install_cost'],
+                annualKm: (float) $data['annual_km'],
+                servicePerYear: (float) $data['service'],
+                years: (int) $data['years'],
+            ));
+        }
+
+        return view('calculators.gbo', [
+            'seo' => $this->seoService->getSeoData($request),
+            'maxPaybackMonths' => (float) config('calculators.gbo.max_payback_months', 60),
+            'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function service(ServiceCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+
+            $result = $this->service->calculate(new ServiceInput(
+                intervalKm: (float) $data['interval'],
+                serviceCost: (float) $data['service_cost'],
+                annualKm: (float) $data['annual_km'],
+                years: (int) $data['years'],
+                extraPerYear: (float) $data['extra'],
+            ));
+        }
+
+        return view('calculators.service', [
             'seo' => $this->seoService->getSeoData($request),
             'result' => $result,
             'input' => $request->isMethod('post') ? $request->validated() : [],

@@ -95,6 +95,8 @@ Route::prefix('calculators')->name('calculators.')->group(function () {
     Route::match(['get', 'post'], '/diski', [CalculatorController::class, 'disks'])->name('disks');
     Route::match(['get', 'post'], '/rashod-topliva', [CalculatorController::class, 'fuel'])->name('fuel');
     Route::match(['get', 'post'], '/stoimost-vladeniya', [CalculatorController::class, 'ownership'])->name('ownership');
+    Route::match(['get', 'post'], '/gbo', [CalculatorController::class, 'gbo'])->name('gbo');
+    Route::match(['get', 'post'], '/to', [CalculatorController::class, 'service'])->name('service');
 });
 
 // Публичная страница бортжурнала автомобиля
