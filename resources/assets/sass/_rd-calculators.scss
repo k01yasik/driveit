@@ -83,7 +83,8 @@
         }
 
         dd {
-            flex: 0 0 auto;
+            flex: 0 1 auto;
+            min-width: 0;
             margin: 0;
             @include rd-text(15px);
             font-weight: 700;
@@ -131,6 +132,21 @@
         &--warn {
             background: #fdf1e6;
             color: #8a4b00;
+        }
+
+        &--fail {
+            background: #fdeceb;
+            color: #8a1f1f;
+        }
+
+        p,
+        ul {
+            margin: 0;
+        }
+
+        ul {
+            margin-top: 8px;
+            padding-left: 20px;
         }
     }
 
