@@ -15,11 +15,11 @@
 
             <div class="rd-static-page__card">
                 <div class="rd-static-page__prose">
-                    <p>Онлайн-расчёты для автомобилистов: платежи при ввозе машины в Россию, утилизационный сбор,
-                        транспортный налог по ставке вашего региона и ориентировочная стоимость полиса ОСАГО —
-                        по ставкам 2026 года. Цифры справочные: таможня считает итог по документам на конкретный
-                        автомобиль и курсу валют на дату декларации, а страховщик выбирает базовый тариф внутри
-                        коридора Банка России.</p>
+                    <p>Онлайн-расчёты для автомобилистов по ставкам 2026 года: платежи при ввозе машины в Россию
+                        и утилизационный сбор, транспортный налог по ставке вашего региона, ориентировочная
+                        стоимость полиса ОСАГО, а также автокредит и лизинг. Цифры справочные: таможня считает итог
+                        по документам на конкретный автомобиль и курсу валют на дату декларации, страховщик выбирает
+                        базовый тариф внутри коридора Банка России, а банк — по своему графику платежей.</p>
                 </div>
             </div>
 
@@ -60,6 +60,26 @@
                         <strong class="rd-calc-card__title">Калькулятор ОСАГО</strong>
                         <span class="rd-calc-card__text">Ориентировочная стоимость полиса по тарифам Банка России:
                             территория, КБМ, возраст и стаж, мощность, сезон.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.credit') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="star" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор автокредита</strong>
+                        <span class="rd-calc-card__text">Платёж, переплата и полная стоимость кредита — аннуитетные
+                            или дифференцированные платежи.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.leasing') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="tag" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор лизинга</strong>
+                        <span class="rd-calc-card__text">Лизинговый платёж, сумма выплат и удорожание за срок —
+                            с авансом и выкупной стоимостью.</span>
                     </span>
                     <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
                 </a>

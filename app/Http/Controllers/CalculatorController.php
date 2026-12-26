@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\DTO\Calculators\CreditInput;
 use App\DTO\Calculators\CustomsInput;
+use App\DTO\Calculators\LeaseInput;
 use App\DTO\Calculators\OsagoInput;
 use App\DTO\Calculators\TransportTaxInput;
 use App\DTO\Calculators\UtilizationInput;
+use App\Http\Requests\Calculators\CreditCalculationRequest;
 use App\Http\Requests\Calculators\CustomsCalculationRequest;
+use App\Http\Requests\Calculators\LeaseCalculationRequest;
 use App\Http\Requests\Calculators\OsagoCalculationRequest;
 use App\Http\Requests\Calculators\TransportTaxCalculationRequest;
 use App\Http\Requests\Calculators\UtilizationCalculationRequest;
+use App\Services\Calculators\CreditCalculator;
 use App\Services\Calculators\CustomsCalculator;
+use App\Services\Calculators\LeaseCalculator;
 use App\Services\Calculators\OsagoCalculator;
 use App\Services\Calculators\TransportTaxCalculator;
 use App\Services\Calculators\UtilizationFeeCalculator;
@@ -21,7 +27,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО.
+ * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО,
+ * автокредит и лизинг.
  */
 class CalculatorController extends Controller
 {
@@ -73,6 +80,8 @@ class CalculatorController extends Controller
         private readonly UtilizationFeeCalculator $utilization,
         private readonly TransportTaxCalculator $transportTax,
         private readonly OsagoCalculator $osago,
+        private readonly CreditCalculator $credit,
+        private readonly LeaseCalculator $lease,
     ) {
     }
 
@@ -189,6 +198,74 @@ class CalculatorController extends Controller
             'seasons' => self::SEASONS,
             'base' => config('calculators.osago.base'),
             'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function credit(CreditCalculationRequest $request): View
+    {
+        $result = null;
+        $comparison = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+            $result = $this->credit->calculate(new CreditInput(
+                price: (float) $data['price'],
+                advancePercent: (float) $data['advance'],
+                termMonths: (int) $data['term'],
+                rate: (float) $data['rate'],
+                type: (string) $data['payment_type'],
+            ));
+
+            if (($data['compare_rate'] ?? null) !== null && $data['compare_rate'] !== '') {
+                $comparison = $this->lease->calculate(new LeaseInput(
+                    price: (float) $data['price'],
+                    advancePercent: (float) $data['advance'],
+                    termMonths: (int) $data['term'],
+                    rate: (float) $data['compare_rate'],
+                    buyoutPercent: (float) ($data['compare_buyout'] ?? 0),
+                ));
+            }
+        }
+
+        return view('calculators.credit', [
+            'seo' => $this->seoService->getSeoData($request),
+            'result' => $result,
+            'comparison' => $comparison,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function leasing(LeaseCalculationRequest $request): View
+    {
+        $result = null;
+        $comparison = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+            $result = $this->lease->calculate(new LeaseInput(
+                price: (float) $data['price'],
+                advancePercent: (float) $data['advance'],
+                termMonths: (int) $data['term'],
+                rate: (float) $data['rate'],
+                buyoutPercent: (float) $data['buyout'],
+            ));
+
+            if (($data['compare_rate'] ?? null) !== null && $data['compare_rate'] !== '') {
+                $comparison = $this->credit->calculate(new CreditInput(
+                    price: (float) $data['price'],
+                    advancePercent: (float) $data['advance'],
+                    termMonths: (int) $data['term'],
+                    rate: (float) $data['compare_rate'],
+                    type: CreditInput::ANNUITY,
+                ));
+            }
+        }
+
+        return view('calculators.leasing', [
+            'seo' => $this->seoService->getSeoData($request),
+            'result' => $result,
+            'comparison' => $comparison,
             'input' => $request->isMethod('post') ? $request->validated() : [],
         ]);
     }
