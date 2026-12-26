@@ -5,17 +5,23 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTO\Calculators\CustomsInput;
+use App\DTO\Calculators\OsagoInput;
+use App\DTO\Calculators\TransportTaxInput;
 use App\DTO\Calculators\UtilizationInput;
 use App\Http\Requests\Calculators\CustomsCalculationRequest;
+use App\Http\Requests\Calculators\OsagoCalculationRequest;
+use App\Http\Requests\Calculators\TransportTaxCalculationRequest;
 use App\Http\Requests\Calculators\UtilizationCalculationRequest;
 use App\Services\Calculators\CustomsCalculator;
+use App\Services\Calculators\OsagoCalculator;
+use App\Services\Calculators\TransportTaxCalculator;
 use App\Services\Calculators\UtilizationFeeCalculator;
 use App\Services\SeoService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Публичные автомобильные калькуляторы: растаможка и утильсбор.
+ * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО.
  */
 class CalculatorController extends Controller
 {
@@ -25,10 +31,48 @@ class CalculatorController extends Controller
     /** 0,75 кВт = 1 л. с. — перевод для акциза (ст. 193 НК РФ). */
     private const KW_PER_HP_TAX = 0.75;
 
+    /** Возрастные группы водителя для КВС (порядок строк таблицы Указания № 7204-У). */
+    private const AGE_BANDS = [
+        0 => '18–21 год',
+        1 => '22–24 года',
+        2 => '25–29 лет',
+        3 => '30–34 года',
+        4 => '35–39 лет',
+        5 => '40–49 лет',
+        6 => '50–59 лет',
+        7 => 'старше 59 лет',
+    ];
+
+    /** Группы стажа вождения для КВС (порядок столбцов таблицы Указания № 7204-У). */
+    private const EXP_BANDS = [
+        0 => 'менее 1 года',
+        1 => 'от 1 до 2 лет',
+        2 => 'от 2 до 3 лет',
+        3 => 'от 3 до 5 лет',
+        4 => 'от 5 до 7 лет',
+        5 => 'от 7 до 10 лет',
+        6 => 'от 10 до 15 лет',
+        7 => '15 лет и более',
+    ];
+
+    /** Сезонное использование: месяцев => подпись ('' — круглый год, КС = 1). */
+    private const SEASONS = [
+        '' => 'Круглый год (более 9 месяцев)',
+        3 => '3 месяца',
+        4 => '4 месяца',
+        5 => '5 месяцев',
+        6 => '6 месяцев',
+        7 => '7 месяцев',
+        8 => '8 месяцев',
+        9 => '9 месяцев',
+    ];
+
     public function __construct(
         private readonly SeoService $seoService,
         private readonly CustomsCalculator $customs,
         private readonly UtilizationFeeCalculator $utilization,
+        private readonly TransportTaxCalculator $transportTax,
+        private readonly OsagoCalculator $osago,
     ) {
     }
 
@@ -88,6 +132,62 @@ class CalculatorController extends Controller
 
         return view('calculators.utilization', [
             'seo' => $this->seoService->getSeoData($request),
+            'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function transportTax(TransportTaxCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+
+            $result = $this->transportTax->calculate(new TransportTaxInput(
+                regionCode: (string) $data['region'],
+                powerHp: (float) $data['power'],
+                months: (int) $data['months'],
+                multiplier: (float) $data['multiplier'],
+            ));
+        }
+
+        return view('calculators.transport-tax', [
+            'seo' => $this->seoService->getSeoData($request),
+            'regions' => config('calculators.transport-tax.regions'),
+            'year' => (int) config('calculators.transport-tax.year'),
+            'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function osago(OsagoCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+            $restricted = (bool) $data['restricted'];
+
+            $result = $this->osago->calculate(new OsagoInput(
+                territory: (string) $data['territory'],
+                kbmClass: (string) $data['kbm_class'],
+                ageBand: $restricted ? (int) $data['age_band'] : 0,
+                expBand: $restricted ? (int) $data['exp_band'] : 0,
+                restricted: $restricted,
+                powerHp: (float) $data['power'],
+                seasonMonths: isset($data['season']) && $data['season'] !== '' ? (int) $data['season'] : null,
+            ));
+        }
+
+        return view('calculators.osago', [
+            'seo' => $this->seoService->getSeoData($request),
+            'territories' => config('calculators.osago.territories'),
+            'kbm' => config('calculators.osago.kbm'),
+            'ageBands' => self::AGE_BANDS,
+            'expBands' => self::EXP_BANDS,
+            'seasons' => self::SEASONS,
+            'base' => config('calculators.osago.base'),
             'result' => $result,
             'input' => $request->isMethod('post') ? $request->validated() : [],
         ]);

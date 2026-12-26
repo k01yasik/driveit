@@ -15,9 +15,11 @@
 
             <div class="rd-static-page__card">
                 <div class="rd-static-page__prose">
-                    <p>Онлайн-расчёты для тех, кто ввозит автомобиль в Россию: таможенные платежи и утилизационный сбор
-                        по ставкам 2026 года. Цифры справочные — итоговую сумму таможня считает по документам
-                        на конкретный автомобиль и курсу валют на дату подачи декларации.</p>
+                    <p>Онлайн-расчёты для автомобилистов: платежи при ввозе машины в Россию, утилизационный сбор,
+                        транспортный налог по ставке вашего региона и ориентировочная стоимость полиса ОСАГО —
+                        по ставкам 2026 года. Цифры справочные: таможня считает итог по документам на конкретный
+                        автомобиль и курсу валют на дату декларации, а страховщик выбирает базовый тариф внутри
+                        коридора Банка России.</p>
                 </div>
             </div>
 
@@ -38,6 +40,26 @@
                         <strong class="rd-calc-card__title">Калькулятор утильсбора</strong>
                         <span class="rd-calc-card__text">Коэффициент и сумма сбора для ДВС, гибридов и электромобилей —
                             с учётом мощности, объёма и возраста.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.transport-tax') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="calendar" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор транспортного налога</strong>
+                        <span class="rd-calc-card__text">Ставка вашего региона, мощность, месяцы владения и повышающий
+                            коэффициент для автомобилей от 10 млн ₽.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.osago') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="doc" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор ОСАГО</strong>
+                        <span class="rd-calc-card__text">Ориентировочная стоимость полиса по тарифам Банка России:
+                            территория, КБМ, возраст и стаж, мощность, сезон.</span>
                     </span>
                     <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
                 </a>

@@ -101,6 +101,21 @@
         font-weight: 400;
     }
 
+    &__sum {
+        white-space: nowrap;
+    }
+
+    &__range {
+        margin: 0;
+        @include rd-text(15px);
+
+        strong {
+            color: $rd-purple;
+            @include rd-text(20px);
+            font-weight: 900;
+        }
+    }
+
     &__disclaimer {
         color: #6d627c;
         @include rd-text(13px);
