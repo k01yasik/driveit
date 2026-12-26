@@ -1,0 +1,211 @@
+@use 'rd-exact' as *;
+
+// Автомобильные калькуляторы: растаможка и утильсбор.
+.rd-static-page__lead {
+    margin-top: 8px;
+    color: #6d627c;
+    @include rd-text(15px);
+}
+
+.rd-calc {
+    display: grid;
+    gap: 16px;
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    &__pair {
+        display: flex;
+        gap: 8px;
+
+        input { flex: 1 1 auto; min-width: 0; }
+        select { flex: 0 0 88px; width: 88px; }
+    }
+
+    &__submit {
+        justify-self: start;
+        min-width: 180px;
+    }
+
+    &__disclaimer {
+        color: #6d627c;
+        @include rd-text(13px);
+    }
+}
+
+.rd-calc-result {
+    display: grid;
+    gap: 16px;
+
+    &__title {
+        @include rd-text(20px);
+        font-weight: 900;
+    }
+
+    &__rows {
+        display: grid;
+    }
+
+    &__row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid $rd-line;
+
+        &:last-child { border-bottom: 0; }
+
+        dt {
+            flex: 1 1 auto;
+            min-width: 0;
+            color: #514764;
+            @include rd-text(14px);
+        }
+
+        dd {
+            flex: 0 0 auto;
+            margin: 0;
+            @include rd-text(15px);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        &--total {
+            border-top: 2px solid $rd-line;
+
+            dt { color: $rd-ink; font-weight: 700; }
+            dd { @include rd-text(18px); font-weight: 900; }
+        }
+
+        &--grand {
+            margin-top: 4px;
+            padding: 12px 16px;
+            border-bottom: 0;
+            border-radius: 12px;
+            background: #f4eefb;
+
+            dt { color: $rd-ink; font-weight: 700; }
+            dd { @include rd-text(18px); font-weight: 900; color: $rd-purple; }
+        }
+    }
+
+    &__note {
+        display: block;
+        margin-top: 4px;
+        color: #6d627c;
+        @include rd-text(12px);
+        font-weight: 400;
+    }
+
+    &__disclaimer {
+        color: #6d627c;
+        @include rd-text(13px);
+    }
+}
+
+.rd-calc-faq {
+    padding: 12px 0;
+    border-bottom: 1px solid $rd-line;
+
+    &:first-of-type { padding-top: 0; }
+    &:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    summary {
+        position: relative;
+        padding-right: 28px;
+        font-weight: 700;
+        @include rd-text(15px);
+
+        &::after {
+            content: '+';
+            position: absolute;
+            top: 0;
+            right: 0;
+            color: $rd-purple;
+            font-size: 20px;
+            line-height: 24px;
+        }
+    }
+
+    &[open] summary::after { content: '−'; }
+
+    p {
+        margin-top: 8px;
+        @include rd-text(14px);
+    }
+}
+
+.rd-calc-list {
+    display: grid;
+    gap: 12px;
+}
+
+.rd-calc-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid $rd-line;
+    border-radius: 20px;
+    background: $rd-card;
+    box-shadow: $rd-shadow;
+    transition: border-color .15s, box-shadow .15s;
+
+    &:hover {
+        border-color: #b79be0;
+        box-shadow: 0 4px 14px #4b1c8b1f;
+    }
+
+    &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #f0e6fb;
+        color: $rd-purple;
+
+        .rd-icon { width: 24px; height: 24px; }
+    }
+
+    &__body {
+        display: grid;
+        gap: 4px;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__title {
+        @include rd-text(16px);
+        font-weight: 700;
+    }
+
+    &__text {
+        color: #6d627c;
+        @include rd-text(13px);
+    }
+
+    &__arrow {
+        flex: 0 0 auto;
+        color: #9a90a8;
+
+        .rd-icon { width: 20px; height: 20px; }
+    }
+}
+
+@media (max-width: 600px) {
+    .rd-calc {
+        &__grid { grid-template-columns: minmax(0, 1fr); }
+        &__submit { justify-self: stretch; }
+    }
+
+    .rd-calc-card { padding: 12px; }
+
+    .rd-calc-result__row { gap: 8px; }
+}
