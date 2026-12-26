@@ -6,6 +6,8 @@ namespace App\Http\Controllers;
 
 use App\DTO\Calculators\CreditInput;
 use App\DTO\Calculators\CustomsInput;
+use App\DTO\Calculators\DiskComparisonInput;
+use App\DTO\Calculators\DiskSizeInput;
 use App\DTO\Calculators\LeaseInput;
 use App\DTO\Calculators\OsagoInput;
 use App\DTO\Calculators\TireComparisonInput;
@@ -14,6 +16,7 @@ use App\DTO\Calculators\TransportTaxInput;
 use App\DTO\Calculators\UtilizationInput;
 use App\Http\Requests\Calculators\CreditCalculationRequest;
 use App\Http\Requests\Calculators\CustomsCalculationRequest;
+use App\Http\Requests\Calculators\DiskCalculationRequest;
 use App\Http\Requests\Calculators\LeaseCalculationRequest;
 use App\Http\Requests\Calculators\OsagoCalculationRequest;
 use App\Http\Requests\Calculators\TireCalculationRequest;
@@ -21,6 +24,7 @@ use App\Http\Requests\Calculators\TransportTaxCalculationRequest;
 use App\Http\Requests\Calculators\UtilizationCalculationRequest;
 use App\Services\Calculators\CreditCalculator;
 use App\Services\Calculators\CustomsCalculator;
+use App\Services\Calculators\DiskCalculator;
 use App\Services\Calculators\LeaseCalculator;
 use App\Services\Calculators\OsagoCalculator;
 use App\Services\Calculators\TireCalculator;
@@ -32,7 +36,7 @@ use Illuminate\View\View;
 
 /**
  * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО,
- * автокредит, лизинг и шины.
+ * автокредит, лизинг, шины и диски.
  */
 class CalculatorController extends Controller
 {
@@ -87,6 +91,7 @@ class CalculatorController extends Controller
         private readonly CreditCalculator $credit,
         private readonly LeaseCalculator $lease,
         private readonly TireCalculator $tires,
+        private readonly DiskCalculator $disks,
     ) {
     }
 
@@ -294,6 +299,59 @@ class CalculatorController extends Controller
             'result' => $result,
             'input' => $request->isMethod('post') ? $request->validated() : [],
         ]);
+    }
+
+    public function disks(DiskCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+
+            $result = $this->disks->compare(new DiskComparisonInput(
+                stock: $this->disk($data, 'stock'),
+                new: $this->disk($data, 'new'),
+            ));
+        }
+
+        return view('calculators.disks', [
+            'seo' => $this->seoService->getSeoData($request),
+            'maxOuterShift' => (float) config('calculators.disks.max_outer_shift_mm', 10.0),
+            'maxInnerShift' => (float) config('calculators.disks.max_inner_shift_mm', 10.0),
+            'result' => $result,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function disk(array $data, string $prefix): DiskSizeInput
+    {
+        [$holes, $circle] = $this->parsePcd((string) $data[$prefix . '_pcd']);
+
+        return new DiskSizeInput(
+            widthJ: (float) $data[$prefix . '_j'],
+            et: (float) $data[$prefix . '_et'],
+            diameter: (float) $data[$prefix . '_d'],
+            pcdHoles: $holes,
+            pcdCircle: $circle,
+            centerBore: (float) $data[$prefix . '_dia'],
+        );
+    }
+
+    /**
+     * Разбирает разболтовку «5x114.3» (допустимы «х», «×», «*», десятичная запятая).
+     *
+     * @return array{0: int, 1: float}
+     */
+    private function parsePcd(string $value): array
+    {
+        if (! preg_match(DiskCalculationRequest::PCD_PATTERN, $value, $matches)) {
+            throw new \InvalidArgumentException('Не удалось разобрать разболтовку: ' . $value);
+        }
+
+        return [(int) $matches[1], (float) str_replace(',', '.', $matches[2])];
     }
 
     /**

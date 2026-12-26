@@ -93,6 +93,16 @@
                     </span>
                     <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
                 </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.disks') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="wrench" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор дисков</strong>
+                        <span class="rd-calc-card__text">Смещение колеса при смене диска, колея, проверка
+                            разболтовки и подбор ширины шин.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
             </div>
         </article>
     </div>

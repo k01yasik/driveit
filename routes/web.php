@@ -92,6 +92,7 @@ Route::prefix('calculators')->name('calculators.')->group(function () {
     Route::match(['get', 'post'], '/avtokredit', [CalculatorController::class, 'credit'])->name('credit');
     Route::match(['get', 'post'], '/lizing', [CalculatorController::class, 'leasing'])->name('leasing');
     Route::match(['get', 'post'], '/shiny', [CalculatorController::class, 'tires'])->name('tires');
+    Route::match(['get', 'post'], '/diski', [CalculatorController::class, 'disks'])->name('disks');
 });
 
 // Публичная страница бортжурнала автомобиля
