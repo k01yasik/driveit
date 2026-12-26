@@ -8,18 +8,22 @@ use App\DTO\Calculators\CreditInput;
 use App\DTO\Calculators\CustomsInput;
 use App\DTO\Calculators\LeaseInput;
 use App\DTO\Calculators\OsagoInput;
+use App\DTO\Calculators\TireComparisonInput;
+use App\DTO\Calculators\TireSizeInput;
 use App\DTO\Calculators\TransportTaxInput;
 use App\DTO\Calculators\UtilizationInput;
 use App\Http\Requests\Calculators\CreditCalculationRequest;
 use App\Http\Requests\Calculators\CustomsCalculationRequest;
 use App\Http\Requests\Calculators\LeaseCalculationRequest;
 use App\Http\Requests\Calculators\OsagoCalculationRequest;
+use App\Http\Requests\Calculators\TireCalculationRequest;
 use App\Http\Requests\Calculators\TransportTaxCalculationRequest;
 use App\Http\Requests\Calculators\UtilizationCalculationRequest;
 use App\Services\Calculators\CreditCalculator;
 use App\Services\Calculators\CustomsCalculator;
 use App\Services\Calculators\LeaseCalculator;
 use App\Services\Calculators\OsagoCalculator;
+use App\Services\Calculators\TireCalculator;
 use App\Services\Calculators\TransportTaxCalculator;
 use App\Services\Calculators\UtilizationFeeCalculator;
 use App\Services\SeoService;
@@ -28,7 +32,7 @@ use Illuminate\View\View;
 
 /**
  * Публичные автомобильные калькуляторы: растаможка, утильсбор, транспортный налог, ОСАГО,
- * автокредит и лизинг.
+ * автокредит, лизинг и шины.
  */
 class CalculatorController extends Controller
 {
@@ -82,6 +86,7 @@ class CalculatorController extends Controller
         private readonly OsagoCalculator $osago,
         private readonly CreditCalculator $credit,
         private readonly LeaseCalculator $lease,
+        private readonly TireCalculator $tires,
     ) {
     }
 
@@ -266,6 +271,27 @@ class CalculatorController extends Controller
             'seo' => $this->seoService->getSeoData($request),
             'result' => $result,
             'comparison' => $comparison,
+            'input' => $request->isMethod('post') ? $request->validated() : [],
+        ]);
+    }
+
+    public function tires(TireCalculationRequest $request): View
+    {
+        $result = null;
+
+        if ($request->isMethod('post')) {
+            $data = $request->validated();
+
+            $result = $this->tires->compare(new TireComparisonInput(
+                stock: new TireSizeInput((float) $data['stock_width'], (float) $data['stock_aspect'], (float) $data['stock_diameter']),
+                new: new TireSizeInput((float) $data['new_width'], (float) $data['new_aspect'], (float) $data['new_diameter']),
+            ));
+        }
+
+        return view('calculators.tires', [
+            'seo' => $this->seoService->getSeoData($request),
+            'maxDeviation' => (float) config('calculators.tires.max_diameter_deviation_percent', 3.0),
+            'result' => $result,
             'input' => $request->isMethod('post') ? $request->validated() : [],
         ]);
     }

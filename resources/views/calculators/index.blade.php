@@ -83,6 +83,16 @@
                     </span>
                     <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
                 </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.tires') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="gear" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор шин</strong>
+                        <span class="rd-calc-card__text">Сравнение двух размеров шин: диаметр, клиренс, спидометр
+                            и рекомендуемая ширина диска.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
             </div>
         </article>
     </div>
