@@ -123,6 +123,26 @@
                     </span>
                     <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
                 </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.gbo') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="fire" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор окупаемости ГБО</strong>
+                        <span class="rd-calc-card__text">Экономия на газе, срок окупаемости установки и выгода
+                            за срок владения.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
+
+                <a class="rd-calc-card" href="{{ route('calculators.service') }}">
+                    <span class="rd-calc-card__icon" aria-hidden="true"><x-rd.icon name="wrench" /></span>
+                    <span class="rd-calc-card__body">
+                        <strong class="rd-calc-card__title">Калькулятор стоимости ТО</strong>
+                        <span class="rd-calc-card__text">Плановые обслуживания по интервалу и внеплановый ремонт —
+                            за год, за срок и на километр.</span>
+                    </span>
+                    <span class="rd-calc-card__arrow" aria-hidden="true"><x-rd.icon name="chevron-right" /></span>
+                </a>
             </div>
         </article>
     </div>
